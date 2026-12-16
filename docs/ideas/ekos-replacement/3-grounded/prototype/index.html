@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en" data-type="software">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<title>[Product] TTB Proof: prototype</title>
+<meta name="description" content="See your last TTB report rebuilt from your Ekos data before you switch. Clickable prototype with sample data.">
+<meta name="theme-color" content="#f4efe4">
+<style>
+/* Grounded direction: TTB Proof. Paper, form ink, amber for a difference. System fonts only. */
+:root{
+  --paper:#f4efe4;          /* the desk: kraft-cream */
+  --sheet:#fbf8f1;          /* the form itself */
+  --sheet-raise:#fffdf8;
+  --well:#efe9dc;           /* inputs sit lower than the sheet */
+  --ink:#1b2530;            /* primary text, near-black navy */
+  --ink-2:#3c4a58;
+  --ink-3:#6a7581;
+  --ink-4:#97a0a8;
+  --rule:rgba(27,37,48,.12);
+  --rule-soft:rgba(27,37,48,.07);
+  --rule-strong:rgba(27,37,48,.22);
+  --federal:#1f3d63;        /* form-blue ink: the one action colour */
+  --federal-deep:#162e4b;
+  --federal-wash:rgba(31,61,99,.07);
+  --amber:#a86a00;          /* a difference, like a highlighter on a printout */
+  --amber-ink:#7a4d00;
+  --amber-wash:#fbecc8;
+  --amber-line:#e7c470;
+  --tick:#2f5d46;           /* a match: cellar green ink */
+  --tick-wash:rgba(47,93,70,.09);
+  --serif:"Iowan Old Style","Charter","Bitstream Charter","Sitka Text",Cambria,Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono","SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+  --r-s:4px; --r-m:8px; --r-l:12px;
+  --lift:0 0 0 1px rgba(27,37,48,.07),0 1px 2px -1px rgba(27,37,48,.08),0 4px 14px rgba(27,37,48,.06);
+  --ease:cubic-bezier(.23,1,.32,1);
+  --wrap:1240px;
+  --nav-h:60px;
+}
+*{box-sizing:border-box}
+html{-webkit-font-smoothing:antialiased;scroll-padding-top:calc(var(--nav-h) + 16px)}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--sans)}
+h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.015em;text-wrap:balance;margin:0}
+p{margin:0;text-wrap:pretty}
+a{color:var(--federal)}
+button,input,select{font:inherit;color:inherit}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 32px}
+.skip{position:absolute;left:12px;top:-60px;background:var(--federal);color:#fff;padding:10px 14px;border-radius:var(--r-s);z-index:100}
+.skip:focus{top:10px}
+:focus-visible{outline:2px solid var(--federal);outline-offset:2px}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:40;background:rgba(244,239,228,.92);backdrop-filter:saturate(1.2) blur(8px);border-bottom:1px solid var(--rule)}
+.nav .wrap{height:var(--nav-h);display:flex;align-items:center;gap:28px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.logo-mark{width:28px;height:28px;border-radius:6px;background:var(--federal);display:grid;place-items:center}
+.logo-mark svg{display:block}
+.logo b{font-family:var(--serif);font-size:18px;letter-spacing:-.01em}
+.logo small{font-size:11px;color:var(--ink-3);border:1px solid var(--rule);border-radius:99px;padding:1px 7px;margin-left:2px}
+.tabs{display:flex;gap:2px;margin-left:auto}
+.tabs a{display:flex;align-items:center;height:36px;padding:0 12px;border-radius:var(--r-s);text-decoration:none;color:var(--ink-2);font-size:14px;font-weight:500;transition:background-color .15s var(--ease),color .15s}
+.tabs a:hover{background:var(--rule-soft);color:var(--ink)}
+.tabs a[aria-current="page"]{color:var(--federal);background:var(--federal-wash)}
+.proto-tag{font-size:11.5px;color:var(--amber-ink);background:var(--amber-wash);border:1px solid var(--amber-line);padding:3px 9px;border-radius:99px;white-space:nowrap}
+
+/* buttons: one pair */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:var(--r-s);font-weight:600;font-size:15px;text-decoration:none;cursor:pointer;border:1px solid transparent;transition:transform .14s var(--ease),background-color .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--federal);color:#fff;box-shadow:0 1px 0 rgba(0,0,0,.12)}
+.btn-primary:hover{background:var(--federal-deep)}
+.btn-quiet{background:transparent;color:var(--federal);border-color:var(--rule-strong)}
+.btn-quiet:hover{background:var(--federal-wash)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.btn-sm{min-height:36px;padding:0 14px;font-size:14px}
+
+/* views */
+.view{display:none}
+.view.on{display:block}
+[data-enter]>*{animation:enter .7s var(--ease) both}
+[data-enter]>*:nth-child(2){animation-delay:.07s}
+[data-enter]>*:nth-child(3){animation-delay:.14s}
+[data-enter]>*:nth-child(4){animation-delay:.21s}
+@keyframes enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* landing */
+.sec{min-height:calc(100vh - var(--nav-h));display:flex;align-items:center;padding:96px 0;border-bottom:1px solid var(--rule-soft)}
+.sec>.wrap{width:100%}
+.eyebrow{font:600 12px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);display:flex;align-items:center;gap:10px;margin-bottom:22px}
+.eyebrow::before{content:"";width:18px;height:1px;background:var(--ink-4)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:64px;align-items:center}
+.hero h1{font-size:clamp(34px,3.6vw,50px);line-height:1.08;letter-spacing:-.025em}
+.hero .lede{font-size:18px;color:var(--ink-2);margin-top:22px;max-width:560px}
+.hero .acts{display:flex;gap:12px;margin-top:32px;flex-wrap:wrap}
+.statement{font-family:var(--serif);font-size:clamp(24px,2.4vw,34px);line-height:1.32;letter-spacing:-.012em;max-width:900px;color:var(--ink)}
+.statement em{font-style:normal;color:var(--ink-3)}
+.body-lg{font-size:18px;line-height:1.6;color:var(--ink-2);max-width:680px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:center}
+.fig-price{font-family:var(--serif);font-variant-numeric:lining-nums tabular-nums;display:flex;align-items:baseline;gap:20px;flex-wrap:wrap}
+.fig-price .from{font-size:clamp(40px,4vw,60px);color:var(--ink-4);text-decoration:line-through;text-decoration-thickness:2px}
+.fig-price .to{font-size:clamp(64px,7vw,104px);color:var(--ink);letter-spacing:-.03em;line-height:1}
+.fig-price .arrow{font-size:40px;color:var(--ink-4)}
+.source-note{font-size:13px;color:var(--ink-3);margin-top:22px;font-style:italic}
+.problem p+p{margin-top:18px}
+.pain .statement{max-width:980px}
+.pain .body-lg{margin-top:26px;max-width:760px}
+
+.sol-list{list-style:none;padding:0;margin:36px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
+.sol-list li{padding:18px 0;border-top:1px solid var(--rule);color:var(--ink-2);font-size:15px}
+.sol-list b{display:block;color:var(--ink);font-weight:600;margin-bottom:4px;font-size:16px}
+
+.plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:40px}
+.plan{background:var(--sheet);border-radius:var(--r-l);box-shadow:var(--lift);padding:24px;display:flex;flex-direction:column;gap:14px;transition:transform .18s var(--ease)}
+.plan:hover{transform:translateY(-2px)}
+.plan h3{font-size:18px;line-height:1.25}
+.plan .price{font-family:var(--mono);font-size:28px;font-weight:600;letter-spacing:-.02em}
+.plan .price small{font:500 12px var(--sans);color:var(--ink-3);display:block;letter-spacing:0;margin-top:4px}
+.plan .td{font:500 11.5px var(--sans);color:var(--amber-ink);background:var(--amber-wash);border-radius:99px;padding:2px 8px;align-self:flex-start}
+.plan ul{margin:0;padding:0;list-style:none;font-size:14px;color:var(--ink-2);display:grid;gap:7px}
+.plan li{padding-left:18px;position:relative}
+.plan li::before{content:"";position:absolute;left:2px;top:.6em;width:8px;height:4px;border-left:1.5px solid var(--tick);border-bottom:1.5px solid var(--tick);transform:rotate(-45deg)}
+.plan .btn{margin-top:auto;padding:0 12px;font-size:14px;white-space:nowrap}
+.plan.free{background:transparent;box-shadow:inset 0 0 0 1px var(--rule-strong)}
+.guarantee{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:28px;align-items:center;margin-top:28px;padding:26px 28px;border-radius:var(--r-l);background:var(--sheet);box-shadow:inset 0 0 0 1px var(--rule)}
+.seal{width:64px;height:64px;border-radius:50%;border:1.5px solid var(--federal);display:grid;place-items:center;color:var(--federal);font:700 10px/1.15 var(--sans);text-align:center;letter-spacing:.08em;text-transform:uppercase;outline:4px solid var(--sheet);box-shadow:0 0 0 5px var(--federal-wash)}
+.guarantee p{color:var(--ink-2)}
+.guarantee b{color:var(--ink)}
+.seats{font-size:14px;color:var(--ink-3);margin-top:6px}
+
+.faq{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:64px;align-items:start}
+.faq details{border-top:1px solid var(--rule)}
+.faq details:last-child{border-bottom:1px solid var(--rule)}
+.faq summary{list-style:none;cursor:pointer;padding:20px 0;font-family:var(--serif);font-size:20px;display:flex;justify-content:space-between;gap:20px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font:400 22px var(--sans);color:var(--ink-3);transition:transform .2s var(--ease)}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding:0 0 22px;color:var(--ink-2);max-width:660px}
+
+.foot{padding:28px 0 40px;color:var(--ink-3);font-size:13px}
+.foot .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+
+/* the report frame (hero + proof) */
+.sheet{background:var(--sheet);border-radius:var(--r-l);box-shadow:var(--lift)}
+.mini{display:block;text-decoration:none;color:inherit;padding:0;overflow:hidden;transition:transform .2s var(--ease),box-shadow .2s}
+.mini:hover{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(27,37,48,.09),0 10px 30px rgba(27,37,48,.10)}
+.mini-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--rule)}
+.mini-head .t{font-size:12px;color:var(--ink-3)}
+.mini-head .t b{display:block;color:var(--ink);font-size:13px;font-weight:600}
+.pill{font-family:var(--sans);letter-spacing:0;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--tick-wash);color:var(--tick);white-space:nowrap}
+.pill.amb{background:var(--amber-wash);color:var(--amber-ink)}
+.mini table{width:100%;border-collapse:collapse;font-size:13px}
+.mini th{font:600 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);text-align:right;padding:10px 18px 8px;border-bottom:1px solid var(--rule-soft)}
+.mini th:first-child,.mini td:first-child{text-align:left}
+.mini td{padding:9px 18px;border-bottom:1px solid var(--rule-soft);text-align:right}
+.mini tr.diff td{background:var(--amber-wash)}
+.mini tr.diff td:first-child{box-shadow:inset 3px 0 0 var(--amber)}
+.mini .ln{color:var(--ink-4);font-family:var(--mono);font-size:12px;margin-right:8px}
+.mini-entries{padding:12px 18px 16px;background:var(--sheet-raise);border-top:1px solid var(--rule)}
+.mini-entries .cap{font:600 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--amber-ink);margin-bottom:8px}
+.mini-entries .row{display:grid;grid-template-columns:54px 1fr auto;gap:10px;font-size:12.5px;padding:5px 0;color:var(--ink-2)}
+.mini-entries .row .src{grid-column:2/4;font-family:var(--mono);font-size:11.5px;color:var(--ink-3);margin-top:-3px}
+.mini-entries .row.dup{color:var(--amber-ink)}
+
+/* match marks */
+.mark{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%}
+.mark.ok{color:var(--tick)}
+.mark.ok svg{display:block}
+.mark.no{background:var(--amber);color:#fff;font:700 12px var(--sans)}
+
+/* app screens */
+.app{padding:36px 0 72px}
+.app-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:24px}
+.app-head h1{font-size:30px;line-height:1.15}
+.app-head .sub{color:var(--ink-3);margin-top:6px;font-size:14px}
+.crumbs{font-size:12.5px;color:var(--ink-3);margin-bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.crumbs .sep{color:var(--ink-4)}
+.samp{font-size:11.5px;color:var(--ink-3);border:1px dashed var(--rule-strong);border-radius:99px;padding:1px 8px}
+
+/* proof report */
+.proof-summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:28px;align-items:center;padding:20px 24px;margin-bottom:16px}
+.score{font-family:var(--serif);font-size:30px;line-height:1;letter-spacing:-.02em}
+.score small{display:block;font:500 13px var(--sans);color:var(--ink-3);margin-top:6px;letter-spacing:0}
+.strip{display:flex;gap:3px;align-items:flex-end;height:34px}
+.strip button{flex:1;min-width:0;height:22px;border:0;padding:0;border-radius:2px;background:rgba(47,93,70,.28);cursor:pointer;transition:height .15s var(--ease),background-color .15s}
+.strip button:hover,.strip button.sel{height:34px;background:var(--tick)}
+.strip button.no{background:var(--amber);height:34px}
+.strip button.no:hover,.strip button.no.sel{background:var(--amber-ink)}
+.strip button.gap{margin-left:10px}
+.strip-legend{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-3);margin-top:6px}
+.sum-acts{display:flex;gap:8px;align-items:center}
+.toggle{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink-2);cursor:pointer;min-height:36px;user-select:none}
+.toggle input{width:16px;height:16px;accent-color:var(--federal)}
+
+.proof-grid{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:16px;align-items:start}
+.form-sheet{overflow:visible}
+.form-sheet thead th:first-child{border-top-left-radius:var(--r-l)}
+.form-sheet thead th:last-child{border-top-right-radius:var(--r-l)}
+.form-sheet table{width:100%;border-collapse:collapse}
+.form-sheet thead th{position:sticky;top:var(--nav-h);background:var(--sheet);z-index:2;font:600 11px var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);text-align:right;padding:12px 16px;border-bottom:1px solid var(--rule)}
+.form-sheet thead th.l{text-align:left}
+.part-row th{text-align:left;padding:22px 16px 10px;background:var(--sheet);border-bottom:1px solid var(--rule)}
+.part-row .pn{font:600 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--federal)}
+.part-row .pt{font-family:var(--serif);font-size:17px;font-weight:600;color:var(--ink);margin-left:8px}
+.part-row .pb{float:right;font:500 12px var(--sans);color:var(--ink-3)}
+.line{cursor:pointer;transition:background-color .12s}
+.line td{padding:0 16px;height:44px;vertical-align:middle;line-height:1.3;border-bottom:1px solid var(--rule-soft);font-size:14px;text-align:right}
+.line td.l{text-align:left;color:var(--ink)}
+.line td.n{width:52px;text-align:left;font-family:var(--mono);font-size:12.5px;color:var(--ink-4)}
+.line td.m{width:70px;text-align:center}
+.line .kind{font-size:11.5px;color:var(--ink-4);margin-left:8px}
+.line:hover td{background:var(--federal-wash)}
+.line.sel td{background:rgba(31,61,99,.11)}
+.line.sel td.n{box-shadow:inset 3px 0 0 var(--federal);color:var(--federal)}
+.line.no td{background:var(--amber-wash)}
+.line.no td.n{box-shadow:inset 3px 0 0 var(--amber);color:var(--amber-ink)}
+.line.no:hover td{background:#f8e3b0}
+.line.no.sel td{background:#f5dc9f}
+.line.zero td{color:var(--ink-4)}
+.line.zero td.l{color:var(--ink-3)}
+.line .filed-diff{color:var(--amber-ink);font-weight:600}
+.hide-match .line.ok{display:none}
+.hide-match .part-row.allok{display:none}
+
+.panel{position:sticky;top:calc(var(--nav-h) + 16px);max-height:calc(100vh - var(--nav-h) - 32px);display:flex;flex-direction:column;overflow:hidden}
+.panel-empty{padding:28px 26px}
+.panel-empty h2{font-size:20px;margin-bottom:8px}
+.panel-empty p{color:var(--ink-2);font-size:14px}
+.jump{display:grid;gap:8px;margin-top:20px}
+.jump button{all:unset;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 14px;border-radius:var(--r-m);background:var(--amber-wash);font-size:14px;transition:transform .15s var(--ease)}
+.jump button:hover{transform:translateY(-2px)}
+.jump button:focus-visible{outline:2px solid var(--federal)}
+.jump .num{color:var(--amber-ink);font-weight:600}
+.panel-hd{padding:18px 22px 16px;border-bottom:1px solid var(--rule)}
+.panel-hd .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.panel-hd .lnno{font:600 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--federal)}
+.x{all:unset;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;border-radius:var(--r-s);color:var(--ink-3);margin-right:-8px}
+.x:hover{background:var(--rule-soft);color:var(--ink)}
+.x:focus-visible{outline:2px solid var(--federal)}
+.panel-hd h2{font-size:19px;line-height:1.3;margin-top:4px}
+.figs{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--rule);border-radius:var(--r-m);overflow:hidden;margin-top:14px}
+.figs div{background:var(--sheet-raise);padding:10px 12px}
+.figs span{display:block;font-size:11px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.figs b{font-family:var(--mono);font-size:16px;font-variant-numeric:tabular-nums}
+.figs .d b{color:var(--tick)}
+.figs .d.amb b{color:var(--amber-ink)}
+.cause{margin-top:14px;padding:12px 14px;border-radius:var(--r-m);background:var(--amber-wash);color:var(--amber-ink);font-size:14px;line-height:1.5}
+.cause b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px}
+.matched-note{margin-top:14px;font-size:13.5px;color:var(--ink-2)}
+.entries{overflow:auto;flex:1;padding:4px 0 0}
+.ent{padding:12px 22px;border-bottom:1px solid var(--rule-soft);display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:4px 12px;font-size:13.5px}
+.ent .d{color:var(--ink-3);font-family:var(--mono);font-size:12.5px;padding-top:1px}
+.ent .e{color:var(--ink);font-weight:500}
+.ent .b{font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:600}
+.ent .meta{grid-column:2/4;color:var(--ink-3);font-size:12.5px}
+.ent .src{grid-column:2/4;font-family:var(--mono);font-size:11.5px;color:var(--ink-3);background:var(--well);border-radius:3px;padding:2px 6px;justify-self:start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ent.flag{background:var(--amber-wash)}
+.ent.flag .why{grid-column:2/4;color:var(--amber-ink);font-size:12.5px;font-weight:600}
+.ent.out .b{text-decoration:line-through;color:var(--ink-4)}
+.ent.explains{box-shadow:inset 3px 0 0 var(--amber)}
+.panel-ft{padding:12px 22px;border-top:1px solid var(--rule);display:flex;justify-content:space-between;font-size:13px;color:var(--ink-3);background:var(--sheet-raise)}
+.panel-ft b{color:var(--ink);font-family:var(--mono)}
+.none{padding:24px 22px;color:var(--ink-3);font-size:14px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:#fff;padding:12px 16px;border-radius:var(--r-m);font-size:14px;z-index:80;transition:opacity .2s,transform .2s var(--ease);pointer-events:none;max-width:calc(100vw - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast code{font-family:var(--mono);font-size:12.5px;color:#cfe0f5}
+
+/* checker */
+.verdict{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center;padding:18px 22px;margin-bottom:16px}
+.verdict .big{font-family:var(--serif);font-size:26px;letter-spacing:-.015em}
+.verdict p{color:var(--ink-2);font-size:14.5px}
+.vicon{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--tick-wash);color:var(--tick)}
+.vicon.amb{background:var(--amber-wash);color:var(--amber-ink)}
+.parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.pcard{padding:20px 20px 18px;display:flex;flex-direction:column}
+.pcard h2{font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pcard h2 .pn{font:600 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--federal);display:block;margin-bottom:2px}
+.grp{margin-top:16px}
+.grp-t{font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-bottom:6px;display:flex;justify-content:space-between}
+.grp-t .num{letter-spacing:0;text-transform:none;font-size:12px;color:var(--ink-2)}
+.fld{display:grid;grid-template-columns:minmax(0,1fr) 116px;align-items:center;gap:10px;padding:3px 0}
+.fld label{font-size:13.5px;color:var(--ink-2)}
+.fld input{width:100%;height:36px;border:1px solid var(--rule);background:var(--well);border-radius:var(--r-s);padding:0 10px;text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:14px;transition:border-color .15s,background-color .15s}
+.fld input:hover{border-color:var(--rule-strong)}
+.fld input:focus{outline:none;border-color:var(--federal);background:#fff;box-shadow:0 0 0 3px var(--federal-wash)}
+.fld input.bad{border-color:var(--amber);background:#fff7e3}
+.eq{margin-top:auto;padding-top:16px}
+.beam{margin-top:16px;padding:14px;border-radius:var(--r-m);background:var(--tick-wash);font-size:13.5px;color:var(--tick)}
+.beam.amb{background:var(--amber-wash);color:var(--amber-ink)}
+.beam .row{display:flex;justify-content:space-between;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:13px;color:var(--ink-2)}
+.beam .msg{margin-top:8px;font-weight:600;line-height:1.45}
+.beam .hint{margin-top:4px;font-weight:400;color:var(--ink-2)}
+.check-acts{display:flex;gap:10px;margin-top:20px;align-items:center;flex-wrap:wrap}
+.check-acts .note{color:var(--ink-3);font-size:13px;margin-left:auto}
+.formula{font-size:13.5px;color:var(--ink-3);margin-top:6px}
+.formula b{color:var(--ink-2);font-weight:600}
+
+/* checkout */
+.steps{display:flex;gap:0;margin-bottom:28px;counter-reset:s;list-style:none;padding:0}
+.steps li{flex:1;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink-3);padding:12px 0;border-top:2px solid var(--rule)}
+.steps li::before{counter-increment:s;content:counter(s);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:600 12px var(--sans);background:var(--rule-soft);color:var(--ink-3)}
+.steps li.done{color:var(--ink-2);border-color:var(--tick)}
+.steps li.done::before{content:"\2713";background:var(--tick);color:#fff}
+.steps li.cur{color:var(--ink);font-weight:600;border-color:var(--federal)}
+.steps li.cur::before{background:var(--federal);color:#fff}
+.co-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+.co-grid.solo{grid-template-columns:minmax(0,860px)}
+.co-step{display:none}
+.co-step.on{display:block}
+.co-step h2{font-size:24px;margin-bottom:6px}
+.co-step .lead{color:var(--ink-2);margin-bottom:22px}
+.tiers{display:grid;gap:12px}
+.tier{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:18px 20px;border-radius:var(--r-l);background:var(--sheet);box-shadow:inset 0 0 0 1px var(--rule);cursor:pointer;transition:box-shadow .15s,transform .15s var(--ease)}
+.tier:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px var(--rule-strong),var(--lift)}
+.tier input{width:18px;height:18px;accent-color:var(--federal)}
+.tier:has(input:checked){box-shadow:inset 0 0 0 2px var(--federal),var(--lift)}
+.tier b{font-family:var(--serif);font-size:18px;font-weight:600}
+.tier .p{font-family:var(--mono);font-size:22px;font-weight:600;text-align:right}
+.tier .p small{display:block;font:500 11.5px var(--sans);color:var(--amber-ink)}
+.tier .f{font-size:13px;color:var(--ink-3);margin-top:2px}
+.card-box{padding:24px}
+.proto-banner{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:var(--r-m);background:var(--amber-wash);color:var(--amber-ink);font-size:14px;margin-bottom:20px;border:1px dashed var(--amber-line)}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.f1{grid-column:1/-1}
+.field label{display:block;font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
+.field input[type=text],.field input[type=email],.field select{width:100%;height:44px;border:1px solid var(--rule);background:var(--well);border-radius:var(--r-s);padding:0 12px;font-size:15px}
+.field input:focus,.field select:focus{outline:none;border-color:var(--federal);background:#fff;box-shadow:0 0 0 3px var(--federal-wash)}
+.field .help{font-size:12.5px;color:var(--ink-3);margin-top:5px}
+.field .err{font-size:12.5px;color:#9a3412;margin-top:5px;display:none}
+.field.invalid .err{display:block}
+.field.invalid input{border-color:#c2410c}
+.drop{display:block;border:1.5px dashed var(--rule-strong);border-radius:var(--r-l);padding:22px;background:var(--sheet);cursor:pointer;transition:border-color .15s,background-color .15s}
+.drop:hover{border-color:var(--federal);background:var(--sheet-raise)}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.drop:focus-within{outline:2px solid var(--federal);outline-offset:2px}
+.drop .dt{font-weight:600;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.drop .dh{font-size:13px;color:var(--ink-3);margin-top:4px}
+.drop .pick{font-size:13px;color:var(--federal);font-weight:600;white-space:nowrap}
+.files{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+.files li{display:flex;justify-content:space-between;gap:12px;font-family:var(--mono);font-size:12.5px;background:var(--well);padding:7px 10px;border-radius:var(--r-s);color:var(--ink-2)}
+.files li span:last-child{color:var(--ink-3)}
+.drops{display:grid;gap:14px}
+.co-acts{display:flex;gap:10px;margin-top:24px;align-items:center}
+.co-acts .grow{flex:1}
+.order{padding:22px;position:sticky;top:calc(var(--nav-h) + 20px)}
+.order h3{font-size:17px;margin-bottom:14px}
+.order .ln{display:flex;justify-content:space-between;font-size:14px;padding:8px 0;border-bottom:1px solid var(--rule-soft);color:var(--ink-2)}
+.order .ln b{font-family:var(--mono);color:var(--ink)}
+.order .tot{font-weight:600;color:var(--ink);border:0}
+.order .g{margin-top:16px;font-size:13px;color:var(--ink-2);padding:12px;border-radius:var(--r-m);background:var(--federal-wash)}
+.order .g b{display:block;color:var(--federal);margin-bottom:2px}
+.done-box{padding:36px;text-align:left}
+.done-box .vicon{width:52px;height:52px;margin-bottom:18px}
+.done-box h2{font-size:30px;margin-bottom:10px}
+.timeline{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:0}
+.timeline li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid var(--rule)}
+.timeline .when{font-family:var(--mono);font-size:13px;color:var(--federal);font-weight:600}
+.timeline .what{color:var(--ink-2);font-size:14.5px}
+.timeline .what b{color:var(--ink);display:block;font-weight:600}
+
+/* scrim for phone panel */
+.scrim{display:none}
+
+@media (max-width:1100px){
+  .proof-grid{grid-template-columns:minmax(0,1fr)}
+  .panel{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);max-height:none;border-radius:0;z-index:70;transform:translateX(100%);transition:transform .28s var(--ease)}
+  .panel.open{transform:none}
+  .panel.empty-state{display:none}
+  .scrim{display:block;position:fixed;inset:0;background:rgba(27,37,48,.3);z-index:65;opacity:0;pointer-events:none;transition:opacity .2s}
+  .scrim.on{opacity:1;pointer-events:auto}
+  .plans{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .parts{grid-template-columns:minmax(0,1fr)}
+  .co-grid{grid-template-columns:minmax(0,1fr)}
+  .order{position:static}
+}
+@media (max-width:860px){
+  .wrap{padding:0 20px}
+  .hero .wrap,.split,.faq{grid-template-columns:minmax(0,1fr);gap:40px}
+  .sol-list{grid-template-columns:minmax(0,1fr)}
+  .tabs{display:none}
+  .nav .mobile-tabs{display:flex}
+  .proof-summary,.verdict{grid-template-columns:minmax(0,1fr)}
+  .guarantee{grid-template-columns:minmax(0,1fr)}
+  .sec{min-height:auto;padding:72px 0}
+  .line .kind{display:none}
+}
+.mobile-tabs{display:none;gap:4px;overflow-x:auto;padding:8px 20px;border-top:1px solid var(--rule-soft)}
+.mobile-tabs a{flex:none;display:flex;align-items:center;height:36px;padding:0 12px;border-radius:var(--r-s);text-decoration:none;color:var(--ink-2);font-size:14px;font-weight:500}
+.mobile-tabs a[aria-current="page"]{color:var(--federal);background:var(--federal-wash)}
+@media (max-width:560px){
+  .plans{grid-template-columns:minmax(0,1fr)}
+  .fgrid{grid-template-columns:minmax(0,1fr)}
+  .proto-tag{display:none}
+  .hero .acts .btn{width:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<!-- kind: software. Grounded direction "TTB Proof". Prototype only: sample data, no network, no payment. -->
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#home" aria-label="[Product] home">
+      <span class="logo-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 4h10M3 8h10M3 12h6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M11 11.2l1.3 1.3L15 9.8" stroke="#f2c766" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <b>[Product]</b><small>name TBD</small>
+    </a>
+    <nav class="tabs" aria-label="Prototype screens">
+      <a href="#home" data-route="home">Founding program</a>
+      <a href="#checker" data-route="checker">Free checker</a>
+      <a href="#proof" data-route="proof">Proof report</a>
+      <a href="#checkout" data-route="checkout">Founding checkout</a>
+    </nav>
+    <span class="proto-tag">Prototype, sample data</span>
+  </div>
+  <nav class="mobile-tabs" aria-label="Prototype screens (small screens)">
+    <a href="#home" data-route="home">Founding program</a>
+    <a href="#checker" data-route="checker">Free checker</a>
+    <a href="#proof" data-route="proof">Proof report</a>
+    <a href="#checkout" data-route="checkout">Checkout</a>
+  </nav>
+</header>
+
+<main id="main">
+
+<!-- ============ LANDING ============ -->
+<div class="view" data-view="home">
+  <section class="sec hero" aria-labelledby="h-hero">
+    <div class="wrap">
+      <div data-enter>
+        <div class="eyebrow">TTB Proof for breweries on Ekos</div>
+        <h1 id="h-hero">See your last TTB report rebuilt from your Ekos data before you switch, so leaving Ekos never puts your filing at risk.</h1>
+        <p class="lede">Send me your Ekos exports. Within a week you get your filed form reproduced line by line, every number opening the entries behind it, every difference explained. Then switch in a weekend.</p>
+        <div class="acts">
+          <a class="btn btn-primary" href="#checkout">Become a founding brewery</a>
+          <a class="btn btn-quiet" href="#checker">Check a TTB report free</a>
+        </div>
+      </div>
+      <div data-enter>
+        <a class="sheet mini" href="#proof" aria-label="Open the sample Proof report">
+          <div class="mini-head">
+            <div class="t"><b>Sample Brewing Co.</b>TTB F 5130.9, November 2026, Part 2 kegs</div>
+            <span class="pill amb">31 of 33 match, 2 explained</span>
+          </div>
+          <table>
+            <thead><tr><th>Line</th><th>Filed</th><th>Rebuilt</th><th>Match</th></tr></thead>
+            <tbody id="mini-rows"></tbody>
+          </table>
+          <div class="mini-entries" id="mini-entries"></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-person">
+    <div class="wrap">
+      <div class="eyebrow" id="h-person">Person</div>
+      <p class="statement">You run a brewery that makes somewhere between 500 and 15,000 barrels a year. <em>You sell over the bar, on your own trucks and through a distributor or two. Your bookkeeper closes the month in QuickBooks and you sign the TTB report.</em> And you've been on Ekos long enough to have opinions about it.</p>
+    </div>
+  </section>
+
+  <section class="sec problem" aria-labelledby="h-problem">
+    <div class="wrap split">
+      <div>
+        <div class="eyebrow">Problem</div>
+        <h2 id="h-problem" class="statement" style="font-size:clamp(26px,2.6vw,36px)">Ekos does a lot. It's also "very sluggish," in one CEO's words.</h2>
+        <div class="body-lg" style="margin-top:22px">
+          <p>Forms don't save until you scroll to the top. A wrong batch task "cannot be deleted without a help desk request." The mobile app gets worse with each iOS update. TTB reports, QuickBooks sync and keg tracking aren't in the entry plan, and the POS sync costs extra and posts in batches a few times a week. One brewery watched its bill go from $2,148 a year to $8,700.</p>
+          <p>You've probably looked at the alternatives. Cheaper ones exist. They're built for breweries smaller than yours, and none of them can show you that your numbers will still come out right.</p>
+        </div>
+        <p class="source-note">(Sources: Capterra reviews 2020 to 2023 and a ProBrewer post, collected in research.md.)</p>
+      </div>
+      <div aria-hidden="true">
+        <div class="fig-price"><span class="from">$2,148</span><span class="arrow">&rarr;</span><span class="to">$8,700</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec pain" aria-labelledby="h-pain">
+    <div class="wrap">
+      <div class="eyebrow">Pain</div>
+      <h2 id="h-pain" class="statement">So you stay. Not because Ekos is good, but because switching means trusting a new system with the form you sign and are liable for.</h2>
+      <p class="body-lg">Every month you stay, you pay for the slow saves, the support tickets and the next price increase. And when the Ekos price freeze runs out at your second renewal after October 2025, you'll make this decision anyway, with less time.</p>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-sol">
+    <div class="wrap">
+      <div class="eyebrow">Solution</div>
+      <h2 id="h-sol" class="statement" style="font-size:clamp(24px,2.3vw,32px)"><span>[Product]</span> is a brewery system built on one rule: every number comes from a record of what happened, and you can open it. <em>It starts by proving itself on your own data.</em></h2>
+      <ul class="sol-list">
+        <li><b>See your filed TTB form rebuilt from your Ekos exports.</b>Every line opens the brews, transfers, packaging runs and removals behind it. Every difference from what you filed comes with a cause.</li>
+        <li><b>Get a second check on every TTB period.</b>Upload your exports each month and get a checked draft, with unusual lines flagged against your last six periods. No more signing a number you can't trace.</li>
+        <li><b>Get the full replacement as it ships.</b>A floor app that works on a wet phone with no signal and saves as you type. Any entry undone by the person who made it. Inventory, packaging, kegs, sales, QuickBooks and Square, in one place.</li>
+        <li><b>Switch in a weekend.</b>Friday's count, Saturday's import, Sunday's QR labels, Monday's production. I do the import with you.</li>
+        <li><b>Know your price for three years.</b>One published price, every feature included, monthly, locked.</li>
+        <li><b>Bring your bookkeeper free.</b>They get a seat that shows every TTB line's entries and every QuickBooks sync, across all their brewery clients.</li>
+        <li><b>Keep your data no matter what.</b>Export everything any time. Twelve months of read access if you leave. A written wind-down commitment.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-ask" id="ask">
+    <div class="wrap">
+      <div class="eyebrow">Ask</div>
+      <h2 id="h-ask" class="statement" style="font-size:clamp(24px,2.3vw,32px)">Founding membership is for breweries on Ekos today. <em>You pay half of what your size tier will cost, from the first month, and that price is locked for three years.</em></h2>
+      <div class="plans" id="plans"></div>
+      <div class="guarantee">
+        <div class="seal" aria-hidden="true">Proof<br>14 days</div>
+        <div>
+          <p><b>The Proof Guarantee.</b> Send your Ekos exports and your last filed TTB form. If I can't reproduce that form with every difference explained within 14 days of getting complete exports, you get every dollar back and keep the report. After that, cancel any month.</p>
+          <p class="seats">Founding seats are limited to the number of breweries I can prove by hand: 10 (to decide).</p>
+        </div>
+        <a class="btn btn-primary" href="#checkout">Become a founding brewery</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-faq">
+    <div class="wrap faq">
+      <div>
+        <div class="eyebrow">FAQ</div>
+        <h2 id="h-faq" class="statement" style="font-size:clamp(26px,2.6vw,36px)">FAQ</h2>
+      </div>
+      <div>
+        <details open><summary>Do I have to leave Ekos right away?</summary><p>No. TTB Proof and the monthly check run beside Ekos from its exports. You cut over when your term allows.</p></details>
+        <details><summary>What if Ekos exports don't have enough detail?</summary><p>Then I'll tell you in the first week, and you get your money back under the guarantee. The fallback is two weeks of entering production in both systems before cutover.</p></details>
+        <details><summary>Who's responsible if a number is wrong?</summary><p>You still review and file in Pay.gov, as you do now. The difference is that every number opens its entries, so you can see where it came from. A TTB compliance consultant reviews the line mapping before any customer files from it.</p></details>
+        <details><summary>You're new. What happens to my records if you stop?</summary><p>Full export any time, 12 months of read access after cancelling, and a written wind-down commitment.</p></details>
+        <details><summary>Isn't this just cheaper Ekos?</summary><p>Cheaper exists already. This is the one that proves your numbers first and switches you in a weekend.</p></details>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ CHECKER ============ -->
+<div class="view" data-view="checker">
+  <div class="app"><div class="wrap">
+    <div class="app-head">
+      <div>
+        <div class="crumbs"><span>Free checker</span><span class="sep">/</span><span>Brewer's Report of Operations, TTB F 5130.9</span><span class="samp">Sample figures filled in</span></div>
+        <h1>Check a TTB report for balance</h1>
+        <p class="formula">For each part: <b>opening + produced + received in bond + returned</b> must equal <b>taxpaid + tax-free + transferred + losses + closing</b>. All figures in barrels.</p>
+      </div>
+    </div>
+
+    <div class="sheet verdict" id="verdict" role="status" aria-live="polite"></div>
+
+    <form id="checker-form" class="parts" novalidate></form>
+
+    <div class="check-acts">
+      <button class="btn btn-primary" type="submit" form="checker-form">Check this report</button>
+      <button class="btn btn-quiet" type="button" id="reset-sample">Reset sample figures</button>
+      <span class="note">Nothing leaves this page. The check runs in your browser.</span>
+    </div>
+  </div></div>
+</div>
+
+<!-- ============ PROOF REPORT ============ -->
+<div class="view" data-view="proof">
+  <div class="app"><div class="wrap">
+    <div class="app-head">
+      <div>
+        <div class="crumbs"><span>Sample Brewing Co.</span><span class="sep">/</span><span>Proof report</span><span class="samp">Sample brewery, invented data</span></div>
+        <h1>Brewer's Report of Operations, November 2026</h1>
+        <p class="sub">TTB F 5130.9 as filed, rebuilt from 6 Ekos exports. Read only. Every line opens its entries.</p>
+      </div>
+    </div>
+
+    <div class="sheet proof-summary">
+      <div class="score"><span id="score">31 of 33 lines match</span><small id="score-sub">2 explained, 0 open</small></div>
+      <div>
+        <div class="strip" id="strip" aria-label="All 33 lines; amber lines differ"></div>
+        <div class="strip-legend"><span>Part 1, bulk beer</span><span>Part 2, kegs</span><span>Part 3, bottles and cans</span></div>
+      </div>
+      <div class="sum-acts">
+        <label class="toggle"><input type="checkbox" id="only-diff"> Differences only</label>
+        <button class="btn btn-quiet btn-sm" type="button" id="share">Share with bookkeeper</button>
+      </div>
+    </div>
+
+    <div class="proof-grid">
+      <div class="sheet form-sheet">
+        <table id="proof-table">
+          <thead><tr><th class="l">Line</th><th class="l">Description</th><th>Filed</th><th>Rebuilt</th><th style="text-align:center">Match</th></tr></thead>
+          <tbody id="proof-body"></tbody>
+        </table>
+      </div>
+      <aside class="sheet panel empty-state" id="panel" aria-label="Entries behind the selected line"></aside>
+    </div>
+  </div></div>
+  <div class="scrim" id="scrim"></div>
+</div>
+
+<!-- ============ CHECKOUT ============ -->
+<div class="view" data-view="checkout">
+  <div class="app"><div class="wrap">
+    <div class="app-head">
+      <div>
+        <div class="crumbs"><span>Founding Brewery membership</span><span class="sep">/</span><span>Checkout</span></div>
+        <h1>Become a founding brewery</h1>
+      </div>
+    </div>
+    <ol class="steps" id="steps">
+      <li data-s="1">Size tier</li>
+      <li data-s="2">Payment</li>
+      <li data-s="3">Upload exports</li>
+      <li data-s="4">Confirmation</li>
+    </ol>
+    <div class="co-grid">
+      <div>
+        <!-- step 1 -->
+        <div class="co-step" data-step="1">
+          <h2>Pick your size tier</h2>
+          <p class="lead">Founding members pay half of their tier, from the first month, locked for three years.</p>
+          <div class="tiers" id="tiers"></div>
+          <div class="co-acts"><span class="grow"></span><button class="btn btn-primary" type="button" data-next="2">Continue to payment</button></div>
+        </div>
+        <!-- step 2 -->
+        <div class="co-step" data-step="2">
+          <div class="sheet card-box">
+            <h2>Payment</h2>
+            <div class="proto-banner" role="note"><strong>Prototype.</strong>&nbsp;No payment is taken here. The live version uses Stripe Checkout. Any text works in these fields.</div>
+            <form id="pay-form" class="fgrid" novalidate>
+              <div class="field f1"><label for="p-brew">Brewery name</label><input type="text" id="p-brew" value="Sample Brewing Co." autocomplete="organization"><div class="err">Enter the brewery name.</div></div>
+              <div class="field f1"><label for="p-email">Email for the report</label><input type="email" id="p-email" value="owner@samplebrewing.example" autocomplete="email"><div class="err">Enter an email with an @.</div></div>
+              <div class="field f1"><label for="p-card">Card number</label><input type="text" id="p-card" value="4242 4242 4242 4242" inputmode="numeric"><div class="help">Prototype field. Nothing is charged or stored.</div></div>
+              <div class="field"><label for="p-exp">Expiry</label><input type="text" id="p-exp" value="12 / 29"></div>
+              <div class="field"><label for="p-cvc">CVC</label><input type="text" id="p-cvc" value="123"></div>
+            </form>
+            <div class="co-acts"><button class="btn btn-quiet" type="button" data-next="1">Back</button><span class="grow"></span><button class="btn btn-primary" type="button" id="pay-btn">Pay and continue</button></div>
+          </div>
+        </div>
+        <!-- step 3 -->
+        <div class="co-step" data-step="3">
+          <div class="sheet card-box">
+            <h2>Upload your Ekos exports and filed form</h2>
+            <p class="lead">Export these from Ekos for the month you last filed. CSV is fine. The Proof report arrives within 7 days of complete exports.</p>
+            <div class="drops">
+              <label class="drop" for="f-ekos">
+                <span class="dt">Ekos exports <span class="pick">Choose files</span></span>
+                <span class="dh">inventory_transactions, batches, packaging_runs, invoices, keg_tracking, tank_inventory</span>
+                <input type="file" id="f-ekos" multiple accept=".csv,.xlsx,.xls">
+                <ul class="files" id="l-ekos"></ul>
+              </label>
+              <label class="drop" for="f-form">
+                <span class="dt">Filed TTB F 5130.9 <span class="pick">Choose file</span></span>
+                <span class="dh">The PDF or a photo of the form as you filed it in Pay.gov.</span>
+                <input type="file" id="f-form" accept=".pdf,.png,.jpg,.jpeg">
+                <ul class="files" id="l-form"></ul>
+              </label>
+              <div class="field"><label for="f-period">Period on the filed form</label>
+                <select id="f-period"><option>November 2026</option><option>October 2026</option><option>Third quarter 2026</option></select></div>
+            </div>
+            <div class="co-acts"><button class="btn btn-quiet" type="button" data-next="2">Back</button><span class="grow"></span><span class="note" id="up-note" style="font-size:13px;color:var(--ink-3)">Choose at least one export and the filed form.</span><button class="btn btn-primary" type="button" id="send-btn" disabled>Send for proof</button></div>
+          </div>
+        </div>
+        <!-- step 4 -->
+        <div class="co-step" data-step="4">
+          <div class="sheet done-box">
+            <div class="vicon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <h2>Files received. Your Proof report arrives within 7 days.</h2>
+            <p class="lead" id="done-sum"></p>
+            <ul class="timeline" id="timeline"></ul>
+            <div class="co-acts"><a class="btn btn-primary" href="#proof">See a sample Proof report</a><a class="btn btn-quiet" href="#home">Back to the founding program</a></div>
+          </div>
+        </div>
+      </div>
+      <aside class="sheet order" id="order" aria-label="Order summary"></aside>
+    </div>
+  </div></div>
+</div>
+
+</main>
+
+<footer class="foot"><div class="wrap"><span>[Product] (name TBD). Clickable prototype for review. Sample data only, no real payment.</span><span>Prices marked (to decide) are proposals.</span></div></footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var fmt=function(c){var neg=c<0;c=Math.abs(c);var s=(Math.floor(c/100)).toString().replace(/\B(?=(\d{3})+(?!\d))/g,",")+"."+String(c%100).padStart(2,"0");return (neg?"-":"")+s};
+var esc=function(s){return String(s).replace(/[&<>"]/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[ch]})};
+var CHECK='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* ---------- seeded data ---------- */
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+var R=rng(5130);
+var BEERS=["Harbor Pale","Low Tide Lager","Breakwater IPA","Foghorn Stout","Slack Water Saison","Ebb Pilsner"];
+var FVS=["FV1","FV2","FV3","FV4","FV5","FV6","FV7","FV8"], BTS=["BT1","BT2","BT3","BT4"];
+var DISTS=["Harbor Distributing","Northline Beverage","Coastal Craft Dist."];
+var batchNo=2391;
+function pick(a){return a[Math.floor(R()*a.length)]}
+function batch(){var b=BEERS[Math.floor(R()*BEERS.length)];return "B-"+(batchNo+Math.floor(R()*38))+" "+b}
+function dates(n){var d=[];for(var i=0;i<n;i++)d.push(2+Math.floor(R()*27));d.sort(function(a,b){return a-b});return d}
+function day(d){return "Nov "+String(d).padStart(2,"0")}
+function split(total,n,step){step=step||10;var w=[],s=0;for(var i=0;i<n;i++){var x=.6+R();w.push(x);s+=x}
+  var out=[],acc=0;for(var j=0;j<n-1;j++){var v=Math.max(step,Math.round(total*w[j]/s/step)*step);out.push(v);acc+=v}
+  out.push(total-acc);return out}
+var rowBase={};
+function src(file){if(!rowBase[file])rowBase[file]=20+Math.floor(R()*60);rowBase[file]+=3+Math.floor(R()*40);return "Ekos "+file+" row "+rowBase[file]}
+function gen(total,n,o){if(!total)return [];var parts=split(total,n,o.step),ds=dates(n);
+  return parts.map(function(v,i){return {date:day(ds[i]),event:typeof o.event==="function"?o.event(i):o.event,batch:o.batch?o.batch():"",tank:o.tank?o.tank():"",c:v,src:src(o.file)}})}
+var cache={};
+function shared(key,fn){if(!cache[key])cache[key]=fn();return cache[key]}
+
+var racking=function(){return shared("rack",function(){return gen(52000,18,{event:"Packaged into kegs",file:"packaging_runs.csv",batch:batch,tank:function(){return pick(BTS)}})})};
+var canning=function(){return shared("can",function(){return gen(61030,16,{event:function(){return pick(["Canned, 12 oz","Canned, 16 oz","Bottled, 12 oz"])},file:"packaging_runs.csv",batch:batch,tank:function(){return pick(BTS)}})})};
+var reproc=function(){return shared("reproc",function(){return [
+  {date:"Nov 11",event:"Kegs emptied back to cellar for reprocessing",batch:"B-2402 Breakwater IPA",tank:"BT2",c:160,src:"Ekos inventory_transactions.csv row 309"},
+  {date:"Nov 23",event:"Kegs emptied back to cellar for reprocessing",batch:"B-2409 Harbor Pale",tank:"BT1",c:160,src:"Ekos inventory_transactions.csv row 611"}]})};
+function tanks(total,list,when,file,ev){var parts=split(total,list.length,10);return parts.map(function(v,i){return {date:when,event:ev,batch:batch(),tank:list[i],c:v,src:src(file)}})}
+
+var PARTS=[
+ {n:1,title:"Bulk beer in cellar",short:"bulk beer"},
+ {n:2,title:"Packaged beer in kegs",short:"kegs"},
+ {n:3,title:"Packaged beer in bottles and cans",short:"bottles and cans"}
+];
+/* kind: open, add, rem, loss, close. filed/rebuilt in hundredths of a barrel */
+var LINES=[
+ {n:1,p:1,k:"open",label:"On hand, beginning of month",v:41240,e:function(){return tanks(41240,FVS.slice(0,6).concat(BTS),"Oct 31","tank_inventory.csv","On hand, carried from October report")}},
+ {n:2,p:1,k:"add",label:"Produced by fermentation",v:128650,e:function(){return gen(128650,21,{event:"Brew finished, knocked out to fermenter",file:"batches.csv",batch:function(){batchNo++;return "B-"+batchNo+" "+pick(BEERS)},tank:function(){return pick(FVS)}})}},
+ {n:3,p:1,k:"add",label:"Received in bond from other breweries",v:0},
+ {n:4,p:1,k:"add",label:"Returned from packaging for reprocessing",v:320,e:reproc},
+ {n:5,p:1,k:"rem",label:"Racked to kegs",v:52000,e:racking},
+ {n:6,p:1,k:"rem",label:"Bottled and canned",v:61030,e:canning},
+ {n:7,p:1,k:"rem",label:"Transferred to taproom serving tanks",v:9640,e:function(){return gen(9640,11,{event:"Transferred to taproom",file:"inventory_transactions.csv",batch:batch,tank:function(){return pick(BTS)+" to Taproom T"+(1+Math.floor(R()*4))}})}},
+ {n:8,p:1,k:"rem",label:"Removed tax-free, lab samples",v:110,e:function(){return gen(110,4,{event:"Lab sample pulled",file:"inventory_transactions.csv",batch:batch,tank:function(){return pick(FVS)}})}},
+ {n:9,p:1,k:"rem",label:"Transferred in bond to another brewery",v:0},
+ {n:10,p:1,k:"loss",label:"Losses: trub, yeast, filtering, transfers",v:3860,e:function(){return gen(3860,10,{event:function(){return pick(["Loss recorded: trub and yeast","Loss recorded: filter","Loss recorded: transfer"])},file:"inventory_transactions.csv",batch:batch,tank:function(){return pick(FVS)}})}},
+ {n:11,p:1,k:"close",label:"On hand, end of month",v:43570,e:function(){return tanks(43570,FVS.slice(1,8).concat(BTS.slice(0,3)),"Nov 30","tank_inventory.csv","On hand at month-end count")}},
+
+ {n:12,p:2,k:"open",label:"On hand, beginning of month",v:18600,e:function(){return [
+   {date:"Oct 31",event:"On hand, carried from October report",batch:"302 full 1/2 bbl kegs",tank:"Cold room",c:15100,src:"Ekos keg_tracking.csv row 41"},
+   {date:"Oct 31",event:"On hand, carried from October report",batch:"210 full 1/6 bbl kegs",tank:"Cold room",c:3500,src:"Ekos keg_tracking.csv row 42"}]}},
+ {n:13,p:2,k:"add",label:"Racked from cellar",v:52000,e:racking},
+ {n:14,p:2,k:"add",label:"Returned to brewery from trade",filed:500,v:450,
+   cause:"A half-barrel keg return (keg K-0187, November 14) was entered twice in Ekos, so the filed figure counts it twice.",
+   e:function(){var rows=[["Nov 03","Harbor Distributing","K-0042",188],["Nov 06","Northline Beverage","K-0311",251],["Nov 09","Harbor Distributing","K-0120",330],["Nov 14","Harbor Distributing","K-0187",412],["Nov 17","Coastal Craft Dist.","K-0266",467],["Nov 20","Northline Beverage","K-0098",529],["Nov 24","Harbor Distributing","K-0154",604],["Nov 26","Coastal Craft Dist.","K-0203",688],["Nov 28","Northline Beverage","K-0077",741]];
+     var out=rows.map(function(r){return {date:r[0],event:"Keg returned from trade, "+r[1],batch:"1/2 bbl, unsaleable",tank:"Keg "+r[2],c:50,src:"Ekos inventory_transactions.csv row "+r[3],explains:r[3]===412}});
+     out.splice(4,0,{date:"Nov 14",event:"Keg returned from trade, Harbor Distributing",batch:"1/2 bbl, unsaleable",tank:"Keg K-0187",c:50,src:"Ekos inventory_transactions.csv row 413",out:true,flag:"Same keg, same day, same driver as row 412. Counted once in the rebuild.",explains:true});
+     return out}},
+ {n:15,p:2,k:"add",label:"Received in bond from other breweries",v:0},
+ {n:16,p:2,k:"rem",label:"Removed taxpaid, to distributors",v:40200,e:function(){return gen(40200,15,{event:function(){return "Removed taxpaid, "+pick(DISTS)},file:"invoices.csv",batch:batch,tank:function(){return "Invoice "+(8800+Math.floor(R()*400))},step:50})}},
+ {n:17,p:2,k:"rem",label:"Removed taxpaid, own trucks",v:9850,e:function(){return gen(9850,9,{event:"Removed taxpaid, self-distribution",file:"invoices.csv",batch:batch,tank:function(){return "Truck "+(1+Math.floor(R()*2))},step:50})}},
+ {n:18,p:2,k:"rem",label:"Transferred to taproom",v:4100,e:function(){return gen(4100,8,{event:"Transferred to taproom",file:"inventory_transactions.csv",batch:batch,tank:function(){return "Cold room to taproom"},step:50})}},
+ {n:19,p:2,k:"rem",label:"Returned to cellar for reprocessing",v:320,e:reproc},
+ {n:20,p:2,k:"rem",label:"Removed tax-free, export",v:0},
+ {n:21,p:2,k:"loss",label:"Losses: leakers, breakage",filed:180,v:130,
+   cause:"The filed figure includes a 0.50 bbl adjustment made on November 30 to make the closing count agree; no keg was lost, and it offsets the double-counted return on line 14.",
+   e:function(){return [
+     {date:"Nov 08",event:"Loss recorded: leaking keg dumped",batch:"B-2398 Low Tide Lager",tank:"Keg K-0233",c:50,src:"Ekos inventory_transactions.csv row 296"},
+     {date:"Nov 19",event:"Loss recorded: leaking keg dumped",batch:"B-2405 Harbor Pale",tank:"Keg K-0019",c:50,src:"Ekos inventory_transactions.csv row 498"},
+     {date:"Nov 25",event:"Loss recorded: off flavor, partial keg",batch:"B-2411 Slack Water Saison",tank:"Keg K-0302",c:30,src:"Ekos inventory_transactions.csv row 655"},
+     {date:"Nov 30",event:"Manual adjustment: kegs lost, no reason given",batch:"",tank:"",c:50,src:"Ekos inventory_adjustments.csv row 88",out:true,flag:"No event behind it. Filed, not counted in the rebuild.",explains:true}]}},
+ {n:22,p:2,k:"close",label:"On hand, end of month",v:16450,e:function(){return [
+   {date:"Nov 30",event:"On hand at month-end count",batch:"266 full 1/2 bbl kegs",tank:"Cold room",c:13300,src:"Ekos keg_tracking.csv row 803"},
+   {date:"Nov 30",event:"On hand at month-end count",batch:"189 full 1/6 bbl kegs",tank:"Cold room",c:3150,src:"Ekos keg_tracking.csv row 804"}]}},
+
+ {n:23,p:3,k:"open",label:"On hand, beginning of month",v:24860,e:function(){return tanks(24860,["Warehouse A","Warehouse A","Warehouse B","Warehouse B","Cold room"],"Oct 31","case_inventory.csv","On hand, carried from October report")}},
+ {n:24,p:3,k:"add",label:"Bottled and canned from cellar",v:61030,e:canning},
+ {n:25,p:3,k:"add",label:"Returned to brewery from trade",v:120,e:function(){return gen(120,2,{event:"Cases returned, damaged in transit",file:"inventory_transactions.csv",batch:batch,tank:function(){return "Warehouse B"}})}},
+ {n:26,p:3,k:"add",label:"Received in bond from other breweries",v:0},
+ {n:27,p:3,k:"rem",label:"Removed taxpaid, to distributors",v:45580,e:function(){return gen(45580,16,{event:function(){return "Removed taxpaid, "+pick(DISTS)},file:"invoices.csv",batch:batch,tank:function(){return "Invoice "+(8800+Math.floor(R()*400))}})}},
+ {n:28,p:3,k:"rem",label:"Removed taxpaid, taproom and to-go",v:6240,e:function(){return gen(6240,8,{event:"Removed taxpaid, taproom to-go",file:"inventory_transactions.csv",batch:batch,tank:function(){return "Taproom cooler"}})}},
+ {n:29,p:3,k:"rem",label:"Removed tax-free, export",v:1200,e:function(){return [{date:"Nov 18",event:"Removed tax-free for export, bonded shipment",batch:"B-2400 Breakwater IPA",tank:"Container 2",c:1200,src:"Ekos invoices.csv row 512"}]}},
+ {n:30,p:3,k:"rem",label:"Removed tax-free, samples",v:30,e:function(){return gen(30,3,{event:"Sample cases, quality and lab",file:"inventory_transactions.csv",batch:batch,tank:function(){return "Lab"}})}},
+ {n:31,p:3,k:"rem",label:"Transferred in bond to another brewery",v:0},
+ {n:32,p:3,k:"loss",label:"Losses: breakage, recalls dumped",v:210,e:function(){return gen(210,4,{event:"Loss recorded: breakage",file:"inventory_transactions.csv",batch:batch,tank:function(){return pick(["Warehouse A","Warehouse B"])}})}},
+ {n:33,p:3,k:"close",label:"On hand, end of month",v:32750,e:function(){return tanks(32750,["Warehouse A","Warehouse A","Warehouse B","Warehouse B","Cold room"],"Nov 30","case_inventory.csv","On hand at month-end count")}}
+];
+LINES.forEach(function(l){l.rebuilt=l.v;if(l.filed===undefined)l.filed=l.v;l.ok=l.filed===l.rebuilt;l.entries=l.e?l.e():[]});
+var KIND={open:"opening",add:"addition",rem:"removal",loss:"loss",close:"closing"};
+
+/* ---------- router ---------- */
+var ROUTES=["home","checker","proof","checkout"];
+function route(){var h=(location.hash||"#home").slice(1);if(ROUTES.indexOf(h)<0){h="home"}
+  $$(".view").forEach(function(v){v.classList.toggle("on",v.dataset.view===h)});
+  $$("[data-route]").forEach(function(a){if(a.dataset.route===h)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  window.scrollTo(0,0);
+  if(h!=="proof")closePanel(true);
+}
+window.addEventListener("hashchange",route);
+
+/* ---------- toast ---------- */
+var tt;function toast(html){var t=$("#toast");t.innerHTML=html;t.classList.add("on");clearTimeout(tt);tt=setTimeout(function(){t.classList.remove("on")},3200)}
+
+/* ---------- hero mini ---------- */
+(function(){var rows=[13,14,16,21].map(function(n){return LINES[n-1]});
+  $("#mini-rows").innerHTML=rows.map(function(l){return '<tr class="'+(l.ok?"":"diff")+'"><td><span class="ln">'+l.n+'</span>'+esc(l.label)+'</td><td class="num">'+fmt(l.filed)+'</td><td class="num">'+fmt(l.rebuilt)+'</td><td>'+(l.ok?'<span class="mark ok">'+CHECK+'</span>':'<span class="mark no">!</span>')+'</td></tr>'}).join("");
+  var e=LINES[13].entries.filter(function(x){return x.explains});
+  $("#mini-entries").innerHTML='<div class="cap">Line 14, entries that explain it</div>'+e.map(function(x){return '<div class="row'+(x.out?" dup":"")+'"><span class="num">'+x.date+'</span><span>'+esc(x.event)+(x.out?", entered twice":"")+'</span><span class="num">'+fmt(x.c)+'</span><span class="src">'+esc(x.src)+'</span></div>'}).join("");
+})();
+
+/* ---------- plans ---------- */
+var PLANS=[
+ {id:"checker",name:"Free checker",price:"$0",period:"forever",feat:["Check any Brewer's Report of Operations for balance","See which line breaks and why","The Leaving-Ekos Playbook"],free:true},
+ {id:"founding-small",name:"Founding, under 1,000 bbl",price:"$49",cents:4900,period:"per month"},
+ {id:"founding-mid",name:"Founding, 1,000 to 5,000 bbl",price:"$125",cents:12500,period:"per month"},
+ {id:"founding-large",name:"Founding, 5,000 to 15,000 bbl",price:"$225",cents:22500,period:"per month"}
+];
+var FOUND=["TTB Proof of your last filed form","Monthly TTB check","Full product as it ships","Weekend cutover with me","Price locked three years","Free bookkeeper seat"];
+$("#plans").innerHTML=PLANS.map(function(p){var f=p.feat||FOUND;
+  return '<div class="plan'+(p.free?" free":"")+'"><h3>'+esc(p.name)+'</h3><div class="price">'+p.price+'<small>'+p.period+'</small></div>'+(p.free?"":'<span class="td">(to decide)</span>')+
+  '<ul>'+f.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+'</ul>'+
+  (p.free?'<a class="btn btn-quiet" href="#checker">Check a TTB report free</a>':'<a class="btn btn-primary" href="#checkout" data-tier="'+p.id+'">Become a founding brewery</a>')+'</div>'}).join("");
+
+/* ---------- proof report ---------- */
+var body=$("#proof-body"),sel=null;
+(function(){var html="";PARTS.forEach(function(p){var ls=LINES.filter(function(l){return l.p===p.n});var allok=ls.every(function(l){return l.ok});
+  var add=0,out=0;ls.forEach(function(l){if(l.k==="open"||l.k==="add")add+=l.rebuilt;else out+=l.rebuilt});
+  html+='<tr class="part-row'+(allok?" allok":"")+'"><th colspan="5"><span class="pn">Part '+p.n+'</span><span class="pt">'+esc(p.title)+'</span><span class="pb">'+(add===out?"Rebuilt part balances at "+fmt(add)+" bbl":"Rebuilt part off by "+fmt(add-out))+'</span></th></tr>';
+  ls.forEach(function(l){html+='<tr class="line '+(l.ok?"ok":"no")+(l.rebuilt===0&&l.ok?" zero":"")+'" data-n="'+l.n+'" tabindex="0" aria-label="Line '+l.n+', '+esc(l.label)+', '+(l.ok?"matches":"differs")+'">'+
+    '<td class="n">'+l.n+'</td><td class="l">'+esc(l.label)+'<span class="kind">'+KIND[l.k]+'</span></td>'+
+    '<td class="num'+(l.ok?"":" filed-diff")+'">'+fmt(l.filed)+'</td><td class="num">'+fmt(l.rebuilt)+'</td>'+
+    '<td class="m">'+(l.ok?'<span class="mark ok" title="Matches">'+CHECK+'</span>':'<span class="mark no" title="Differs, explained">!</span>')+'</td></tr>'})});
+  body.innerHTML=html;
+  var s="";LINES.forEach(function(l,i){s+='<button type="button" class="'+(l.ok?"":"no")+(i>0&&LINES[i-1].p!==l.p?" gap":"")+'" data-n="'+l.n+'" aria-label="Line '+l.n+(l.ok?", matches":", differs")+'"></button>'});
+  $("#strip").innerHTML=s;
+  var ok=LINES.filter(function(l){return l.ok}).length;
+  $("#score").textContent=ok+" of "+LINES.length+" lines match";
+  $("#score-sub").textContent=(LINES.length-ok)+" explained, 0 open";
+})();
+var panel=$("#panel");
+function emptyPanel(){var d=LINES.filter(function(l){return !l.ok});
+  panel.className="sheet panel empty-state";
+  panel.innerHTML='<div class="panel-empty"><h2>Pick a line to see its entries</h2><p>Every figure on the rebuilt form adds up from rows in your Ekos exports. Two lines differ from what was filed. Both are explained.</p><div class="jump">'+
+  d.map(function(l){return '<button type="button" data-n="'+l.n+'"><span class="mark no">!</span><span>Line '+l.n+', '+esc(l.label.toLowerCase())+'</span><span class="num">'+(l.filed>l.rebuilt?"+":"")+fmt(l.filed-l.rebuilt)+'</span></button>'}).join("")+'</div></div>'}
+function openLine(n){var l=LINES[n-1];sel=n;
+  $$(".line").forEach(function(r){r.classList.toggle("sel",+r.dataset.n===n)});
+  $$("#strip button").forEach(function(b){b.classList.toggle("sel",+b.dataset.n===n)});
+  var diff=l.filed-l.rebuilt, counted=l.entries.filter(function(x){return !x.out}), sum=counted.reduce(function(a,x){return a+x.c},0);
+  var h='<div class="panel-hd"><div class="top"><span class="lnno">Part '+l.p+', line '+l.n+'</span><button class="x" type="button" id="close-panel" aria-label="Close entries panel"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>'+
+   '<h2>'+esc(l.label)+'</h2>'+
+   '<div class="figs"><div><span>Filed</span><b>'+fmt(l.filed)+'</b></div><div><span>Rebuilt</span><b>'+fmt(l.rebuilt)+'</b></div><div class="d'+(diff?" amb":"")+'"><span>Difference</span><b>'+(diff>0?"+":"")+fmt(diff)+'</b></div></div>'+
+   (l.ok?'<p class="matched-note">'+(counted.length?"Matches. "+counted.length+(counted.length===1?" entry adds":" entries add")+" up to the filed figure.":"Matches. Nothing of this kind happened in November.")+'</p>':'<div class="cause"><b>Why it differs</b>'+esc(l.cause)+'</div>')+'</div>';
+  if(l.entries.length){h+='<div class="entries">'+l.entries.map(function(x){return '<div class="ent'+(x.flag?" flag":"")+(x.out?" out":"")+(x.explains&&!l.ok?" explains":"")+'"><span class="d">'+x.date+'</span><span class="e">'+esc(x.event)+'</span><span class="b">'+fmt(x.c)+'</span>'+
+     ((x.batch||x.tank)?'<span class="meta">'+esc([x.batch,x.tank].filter(Boolean).join(" · "))+'</span>':"")+
+     '<span class="src" title="'+esc(x.src)+'">'+esc(x.src)+'</span>'+(x.flag?'<span class="why">'+esc(x.flag)+'</span>':"")+'</div>'}).join("")+'</div>'+
+     '<div class="panel-ft"><span>'+counted.length+' entries counted</span><span>Sum <b>'+fmt(sum)+'</b> bbl</span></div>'}
+  else h+='<div class="none">No entries. Filed 0.00, rebuilt 0.00.</div>';
+  panel.className="sheet panel open";panel.innerHTML=h;$("#scrim").classList.add("on");
+  var ex=panel.querySelector(".ent.flag");var box=panel.querySelector(".entries");if(ex&&box){box.scrollTop=Math.max(0,ex.offsetTop-box.offsetTop-box.clientHeight/2+ex.offsetHeight)}
+  var row=$('.line[data-n="'+n+'"]');if(row&&window.innerWidth>1100){var r=row.getBoundingClientRect();if(r.top<80||r.bottom>window.innerHeight)row.scrollIntoView({block:"center",behavior:"smooth"})}
+}
+function closePanel(silent){sel=null;$$(".line.sel,#strip button.sel").forEach(function(r){r.classList.remove("sel")});$("#scrim").classList.remove("on");emptyPanel()}
+body.addEventListener("click",function(e){var r=e.target.closest(".line");if(r)openLine(+r.dataset.n)});
+body.addEventListener("keydown",function(e){var r=e.target.closest(".line");if(!r)return;
+  if(e.key==="Enter"||e.key===" "){e.preventDefault();openLine(+r.dataset.n)}
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();var rows=$$(".line").filter(function(x){return x.offsetParent});var i=rows.indexOf(r)+(e.key==="ArrowDown"?1:-1);if(rows[i]){rows[i].focus();openLine(+rows[i].dataset.n)}}});
+$("#strip").addEventListener("click",function(e){var b=e.target.closest("button");if(b)openLine(+b.dataset.n)});
+panel.addEventListener("click",function(e){if(e.target.closest("#close-panel")){closePanel();return}var j=e.target.closest(".jump button");if(j)openLine(+j.dataset.n)});
+$("#scrim").addEventListener("click",function(){closePanel()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&sel)closePanel()});
+$("#only-diff").addEventListener("change",function(e){$("#proof-table").classList.toggle("hide-match",e.target.checked)});
+$("#share").addEventListener("click",function(){var link="https://proof.example/r/sample-brewing-2026-11";try{navigator.clipboard&&navigator.clipboard.writeText(link).catch(function(){})}catch(_){}
+  toast('Read-only link for your bookkeeper: <code>'+link+'</code> (prototype, not live)')});
+emptyPanel();
+
+/* ---------- checker ---------- */
+var FIELDS=[
+ {g:"in",k:"open",label:"Opening inventory"},
+ {g:"in",k:"prod",label:{1:"Produced (fermented)",2:"Produced (racked to kegs)",3:"Produced (bottled, canned)"}},
+ {g:"in",k:"recv",label:"Received in bond"},
+ {g:"in",k:"ret",label:"Returned"},
+ {g:"out",k:"taxpaid",label:"Removed taxpaid"},
+ {g:"out",k:"taxfree",label:"Removed tax-free"},
+ {g:"out",k:"xfer",label:"Transferred"},
+ {g:"out",k:"loss",label:"Losses"},
+ {g:"out",k:"close",label:"Closing inventory"}
+];
+var SAMPLE={
+ 1:{open:"412.40",prod:"1,286.50",recv:"0.00",ret:"3.20",taxpaid:"96.40",taxfree:"1.10",xfer:"1,130.30",loss:"38.60",close:"435.70"},
+ 2:{open:"186.00",prod:"520.00",recv:"0.00",ret:"4.50",taxpaid:"541.50",taxfree:"0.00",xfer:"3.20",loss:"1.30",close:"166.50"},
+ 3:{open:"248.60",prod:"610.30",recv:"0.00",ret:"1.20",taxpaid:"518.20",taxfree:"12.30",xfer:"0.00",loss:"2.10",close:"327.50"}
+};
+var form=$("#checker-form");
+form.innerHTML=PARTS.map(function(p){
+  var f=function(g){return FIELDS.filter(function(x){return x.g===g}).map(function(x){var id="c"+p.n+x.k,lab=typeof x.label==="string"?x.label:x.label[p.n];
+    return '<div class="fld"><label for="'+id+'">'+lab+'</label><input id="'+id+'" data-p="'+p.n+'" data-k="'+x.k+'" inputmode="decimal" autocomplete="off" spellcheck="false"></div>'}).join("")};
+  return '<fieldset class="sheet pcard" style="border:0;margin:0" data-part="'+p.n+'"><legend class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Part '+p.n+', '+p.title+'</legend>'+
+   '<h2><span><span class="pn">Part '+p.n+'</span>'+esc(p.title)+'</span><span class="pill" data-badge="'+p.n+'">Balances</span></h2>'+
+   '<div class="grp"><div class="grp-t">In <span class="num" data-sum="in'+p.n+'"></span></div>'+f("in")+'</div>'+
+   '<div class="grp"><div class="grp-t">Out <span class="num" data-sum="out'+p.n+'"></span></div>'+f("out")+'</div>'+
+   '<div class="eq"><div class="beam" data-beam="'+p.n+'"></div></div></fieldset>'}).join("");
+function parse(s){s=String(s||"").replace(/[,\s]/g,"");if(s==="")return 0;if(!/^-?\d*\.?\d*$/.test(s))return NaN;return Math.round(parseFloat(s)*100)||0}
+function fill(){PARTS.forEach(function(p){FIELDS.forEach(function(x){$("#c"+p.n+x.k).value=SAMPLE[p.n][x.k]})})}
+function check(){var broke=[],bad=false;
+  PARTS.forEach(function(p){var inn=0,out=0,nan=false;
+    FIELDS.forEach(function(x){var el=$("#c"+p.n+x.k),v=parse(el.value);el.classList.toggle("bad",isNaN(v));if(isNaN(v)){nan=true;return}if(x.g==="in")inn+=v;else out+=v});
+    var beam=$('[data-beam="'+p.n+'"]'),badge=$('[data-badge="'+p.n+'"]');
+    $('[data-sum="in'+p.n+'"]').textContent=nan?"":fmt(inn)+" bbl";$('[data-sum="out'+p.n+'"]').textContent=nan?"":fmt(out)+" bbl";
+    if(nan){bad=true;beam.className="beam amb";beam.innerHTML='<div class="msg">A figure in this part is not a number. Use digits and a decimal point, like 412.40.</div>';badge.className="pill amb";badge.textContent="Check figures";broke.push({p:p,d:null});return}
+    var d=out-inn;
+    var rows='<div class="row"><span>In</span><span>'+fmt(inn)+'</span></div><div class="row"><span>Out, losses, closing</span><span>'+fmt(out)+'</span></div>';
+    if(d===0){beam.className="beam";beam.innerHTML=rows+'<div class="msg">Balances. What came in equals what went out plus what is left.</div>';badge.className="pill";badge.textContent="Balances"}
+    else{var closeEl=$("#c"+p.n+"close"),fix=parse(closeEl.value)-d;
+      beam.className="beam amb";
+      beam.innerHTML=rows+'<div class="msg">Breaks by '+fmt(Math.abs(d))+' bbl. '+(d>0?"More went out than came in.":"Less went out than came in.")+'</div>'+
+        '<div class="hint">'+(d>0?"One of the out lines is "+fmt(d)+" bbl too high, or an in line is that much too low.":"One of the in lines is "+fmt(-d)+" bbl too high, or an out line is that much too low.")+(fix>=0?" Check the closing count first: "+fmt(fix)+" would make it balance.":"")+'</div>';
+      badge.className="pill amb";badge.textContent="Off by "+fmt(Math.abs(d));broke.push({p:p,d:d})}
+  });
+  var v=$("#verdict"),okc=3-broke.length;
+  if(!broke.length){v.innerHTML='<div class="vicon">'+CHECK.replace(/16/g,"22")+'</div><div><div class="big">All 3 parts balance.</div><p>The arithmetic holds. A balanced form can still differ from your records: TTB Proof rebuilds each line from your Ekos exports.</p></div><a class="btn btn-quiet" href="#proof">See a sample Proof report</a>'}
+  else{var b=broke[0];v.innerHTML='<div class="vicon amb"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M11 6v6M11 15.5v.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></div><div><div class="big">'+okc+' of 3 parts balance. '+broke.map(function(b){return "Part "+b.p.n+(b.d===null?" has a figure that is not a number":" breaks by "+fmt(Math.abs(b.d))+" bbl")}).join(". ")+'.</div><p>'+(b.d===null?"Fix the marked figure and check again.":"In part "+b.p.n+", "+esc(b.p.title.toLowerCase())+", "+(b.d>0?"what went out, was lost and is left adds up to more than what came in.":"what came in adds up to more than what went out, was lost and is left.")+" The part card below shows where to look.")+'</p></div><a class="btn btn-primary" href="#checkout">Become a founding brewery</a>'}
+}
+form.addEventListener("input",check);
+form.addEventListener("submit",function(e){e.preventDefault();check();toast("Checked. "+$("#verdict .big").textContent)});
+$("#reset-sample").addEventListener("click",function(){fill();check()});
+fill();check();
+
+/* ---------- checkout ---------- */
+var tier="founding-mid",step=1,files={ekos:[],form:[]};
+$("#tiers").innerHTML=PLANS.filter(function(p){return !p.free}).map(function(p){return '<label class="tier"><input type="radio" name="tier" value="'+p.id+'"'+(p.id===tier?" checked":"")+'><span><b>'+esc(p.name)+'</b><div class="f">'+FOUND.slice(0,3).join(", ")+', and more</div></span><span class="p">'+p.price+'<small>per month (to decide)</small></span></label>'}).join("");
+$("#tiers").addEventListener("change",function(e){tier=e.target.value;order()});
+document.addEventListener("click",function(e){var a=e.target.closest("[data-tier]");if(a){tier=a.dataset.tier;var r=$('#tiers input[value="'+tier+'"]');if(r)r.checked=true;go(1);order()}});
+function plan(){return PLANS.filter(function(p){return p.id===tier})[0]}
+function order(){var p=plan();$("#order").innerHTML='<h3>Order summary</h3><div class="ln"><span>'+esc(p.name)+'</span><b>'+p.price+'</b></div><div class="ln"><span>Billed</span><span>monthly, locked three years</span></div><div class="ln tot"><span>Due today</span><b>'+p.price+' <small style="font:500 11.5px var(--sans);color:var(--amber-ink)">(to decide)</small></b></div>'+
+  '<div class="g"><b>The Proof Guarantee</b>If I can\'t reproduce your filed form with every difference explained within 14 days of getting complete exports, you get every dollar back and keep the report.</div>'}
+function go(s){step=s;$$(".co-step").forEach(function(el){el.classList.toggle("on",+el.dataset.step===s)});
+  $$("#steps li").forEach(function(li){var n=+li.dataset.s;li.className=n<s?"done":n===s?"cur":""});
+  $("#order").style.display=s===4?"none":"";$(".co-grid").classList.toggle("solo",s===4);
+  var top=$('[data-view="checkout"] .app');if(top&&location.hash==="#checkout")window.scrollTo({top:0})}
+$$("[data-next]").forEach(function(b){b.addEventListener("click",function(){go(+b.dataset.next)})});
+$("#pay-btn").addEventListener("click",function(){var ok=true;
+  var brew=$("#p-brew"),em=$("#p-email");
+  [[brew,brew.value.trim().length>1],[em,/@/.test(em.value)]].forEach(function(x){x[0].closest(".field").classList.toggle("invalid",!x[1]);if(!x[1])ok=false});
+  if(!ok)return;var b=$("#pay-btn");b.disabled=true;b.textContent="Processing (prototype)";
+  setTimeout(function(){b.disabled=false;order();go(3);toast("Prototype payment step done. No card was charged.")},700)});
+function listFiles(input,key,ul){input.addEventListener("change",function(){files[key]=Array.prototype.slice.call(input.files);
+  $(ul).innerHTML=files[key].map(function(f){return '<li><span>'+esc(f.name)+'</span><span>'+(f.size>1048576?(f.size/1048576).toFixed(1)+" MB":Math.max(1,Math.round(f.size/1024))+" KB")+'</span></li>'}).join("");upState()})}
+listFiles($("#f-ekos"),"ekos","#l-ekos");listFiles($("#f-form"),"form","#l-form");
+function upState(){var ok=files.ekos.length>0&&files.form.length>0;$("#send-btn").disabled=!ok;
+  $("#up-note").textContent=ok?files.ekos.length+" export"+(files.ekos.length>1?"s":"")+" and the filed form ready.":"Choose at least one export and the filed form."}
+$("#send-btn").addEventListener("click",function(){var p=plan(),n=files.ekos.length;
+  var now=new Date(2026,11,16),add=function(d){var x=new Date(now);x.setDate(x.getDate()+d);return x.toLocaleDateString("en-US",{month:"short",day:"numeric"})};
+  $("#done-sum").textContent=$("#p-brew").value+", "+p.name+". "+n+" Ekos export"+(n>1?"s":"")+" and your filed form for "+$("#f-period").value+" are in. You'll get an email at "+$("#p-email").value+" when the report is ready.";
+  $("#timeline").innerHTML=[
+    [add(0),"Files received","I check the exports are complete for the period."],
+    [add(2),"Line mapping","Each Ekos row is matched to a line on the form."],
+    [add(7),"Proof report arrives","Your filed form rebuilt line by line, every difference with its cause. Shareable with your bookkeeper."],
+    [add(14),"Proof Guarantee date","If the form can't be reproduced with every difference explained, every dollar back."]
+  ].map(function(r){return '<li><span class="when">'+r[0]+'</span><span class="what"><b>'+r[1]+'</b>'+r[2]+'</span></li>'}).join("");
+  go(4)});
+order();go(1);
+
+route();
+})();
+</script>
+</body>
+</html>

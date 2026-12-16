@@ -1,0 +1,177 @@
+# Plan
+
+The whole product, built in order, with no phase gates (Rob, Dec 16, 2026). Each sprint ends with something Rob and his friend can click. Order: first what earns money, then what the friend needs to run real operations, then what replaces their other systems. Spec: `docs/spec.md`. Decisions: `docs/decisions.md`.
+
+Status: todo · doing · done · blocked.
+
+## Sprint 1: Landing page and founding membership
+Goal: the pitch is live and the friend can pay. → F1, D-002, D-003
+Needs: Rob's choices on price and name (placeholders until then). Status: todo
+- [ ] P-001 · Home page shows the `landing.md` copy in order (hero, person, problem, pain, solution, ask, FAQ) · todo
+  - Given a visitor, when the home page loads, then each `landing.md` section appears in order and Story and Struggle are absent.
+- [ ] P-002 · Founding plans in `src/billing/plans.ts` with Stripe prices · todo
+  - Given the pricing section, when it renders, then four founding tiers show their name, price, period and features.
+- [ ] P-003 · Account page states the founding price lock and its end date · todo
+  - Given a founding member, when they open the account page, then it shows "Price locked until <date>".
+- [ ] P-004 · App name and placeholder product name in one place · todo
+  - Given the name changes, when one config value is edited, then every page shows the new name.
+
+## Sprint 2: Ledger core and the sample distillery
+Goal: the event ledger exists and a sample distillery renders from it. → F3 (server side), F2 sample, D-004
+Needs: nothing. Status: todo
+- [ ] P-010 · Event model, units and idempotency in `src/core/ledger` · todo
+  - Given an event posted twice with one id, when both arrive, then one event is stored.
+- [ ] P-011 · Reversal events · todo
+  - Given an entry, when its author reverses it, then a reversal is stored and the original stays in history.
+- [ ] P-012 · Conservation check per vessel, account and period · todo
+  - Given events that overdraw a tank, when projections update, then a conservation exception is listed.
+- [ ] P-013 · Ledger property tests: projections equal full replay · todo
+  - Given 1,000 random event sequences, when replayed, then conservation holds and projections match.
+- [ ] P-014 · Sample distillery seeded on first sign-in · todo
+  - Given a new owner with no site, when the dashboard loads, then a sample distillery with a mash fermenting, barrels aging and a month to close appears.
+
+## Sprint 3: Setup and labels
+Goal: the friend's real distillery is set up and labelled. → F2
+Needs: the friend's site details. Status: todo
+- [ ] P-020 · DSP site with registry number and its three TTB accounts · todo
+  - Given an owner, when they add a DSP site, then production, storage and processing accounts exist for it.
+- [ ] P-021 · Locations: fermenters, stills, tanks, racks · todo
+  - Given a site, when a location is added, then it appears in the vessel list.
+- [ ] P-022 · Items and lots; receiving with supplier lot codes · todo
+  - Given a receipt, when quantities and lot codes are confirmed, then lots are created and stock rises.
+- [ ] P-023 · Printable QR labels for every location and barrel · todo
+  - Given locations, when the owner prints labels, then a printable sheet has one QR per location.
+- [ ] P-024 · Roles and unlimited users · todo
+  - Given an owner, when they invite a distiller, then the distiller can sign in with the floor role.
+
+## Sprint 4: Floor app and gauging
+Goal: the distiller logs a mash, a still run and gauges on a phone, offline. → F3 (device), F4, F5
+Needs: a source for the TTB Gauging Manual tables. Status: todo
+- [ ] P-030 · Installable floor app shell with local store and outbox · todo
+  - Given airplane mode, when 500 events are entered, then each shows at once and all sync within 10 seconds of reconnecting.
+- [ ] P-031 · Gauging tables as dated data; proof gallon calculation · todo
+  - Given wine gallons, observed proof and temperature, when gauged, then proof gallons match the table's golden cases.
+- [ ] P-032 · Mash from a recipe with a step checklist and lot deduction · todo
+  - Given a recipe, when a mash starts, then a batch with steps and targets is created and scanned grain lots deducted.
+- [ ] P-033 · Still run with heads, hearts, tails and feints · todo
+  - Given a run, when cuts are recorded with volume and proof, then proof gallons per cut are computed and hearts post to production.
+- [ ] P-034 · Readings typed or spoken · todo
+  - Given "fermenter 3, gravity 1.010, 82 degrees", when parsed, then a reading posts to fermenter 3.
+- [ ] P-035 · Undo on the floor · todo
+  - Given my own entry, when I tap undo, then a reversal posts and the entry shows struck through.
+
+## Sprint 5: Barrels and warehouse
+Goal: every barrel is in the system with its history. → F6
+Needs: nothing. Status: todo
+- [ ] P-040 · Barrel fill by scan (production to storage) · todo
+  - Given hearts in production, when a barrel is scanned and filled, then proof gallons move to storage with fill date, entry proof and rack.
+- [ ] P-041 · Regauge and dump (storage to processing) · todo
+  - Given a barrel, when regauged, then the difference posts as a storage loss or gain; when dumped, its proof gallons move to processing.
+- [ ] P-042 · Warehouse view by rack, age, spirit · todo
+  - Given barrels, when the warehouse opens, then each shows age, location, last gauge and proof gallons, filterable.
+- [ ] P-044 · ✨ "Turning 2 this month" barrel list · todo
+  - Given barrels filled about two years ago, when the warehouse opens that month, then they are listed. → D-006
+- [ ] P-043 · Barrel import from a spreadsheet · todo
+  - Given the friend's barrel spreadsheet, when imported, then each barrel lands as opening events and unmatched rows are listed.
+
+## Sprint 6: Processing and bottling
+Goal: blends, proofing and bottling runs make case goods. → F7
+Needs: nothing. Status: todo
+- [ ] P-050 · Blend and proof down · todo
+  - Given spirits in processing, when blended and proofed, then the result's proof gallons follow from its inputs.
+- [ ] P-051 · Bottling run to case goods lots · todo
+  - Given a bottling run, when units by SKU are recorded, then case goods lots exist and yield and loss are shown.
+- [ ] P-052 · After bottling, show yield against target and cost per case · todo
+  - Given a posted bottling run, when the next screen loads, then yield against target and cost per case are shown.
+
+## Sprint 7: Compliance engine and period close
+Goal: the friend closes a month and gets the four report drafts with traced lines. → F8, D-005
+Needs: a DSP compliance consultant for the mapping review before anyone files. Status: todo
+- [ ] P-060 · Form line mapping tables per form version (5110.40, 5110.11, 5110.28, 5000.24) · todo
+  - Given golden event sets, when drafts compute, then every line equals the hand-checked value.
+- [ ] P-061 · Period dashboard with live drafts; every line opens its events · todo
+  - Given an open period, when a line is clicked, then the events behind it are listed and sum to the line.
+- [ ] P-062 · Close checklist and refusal with open exceptions · todo
+  - Given an open exception, when close is tried, then it is refused with the list to clear.
+- [ ] P-063 · Filing packet and submitted status · todo
+  - Given a clear checklist, when closed, then events lock and the packet (facsimile, Pay.gov field order, events per line) is stored.
+- [ ] P-064 · Prior-period flags · todo
+  - Given a line twice its six-period average, when the draft loads, then it is flagged with the comparison.
+- [ ] P-066 · ✨ Copy button per field in Pay.gov order on the filing packet · todo
+  - Given a closed period, when the packet opens, then each field has a copy button in Pay.gov order. → D-006
+- [ ] P-067 · ✨ Countdown to the 15th with what's left to close · todo
+  - Given an open prior period on the 10th, when the dashboard loads, then it shows the days left and the open items. → D-006
+- [ ] P-065 · Tax rates, thresholds and retention as dated data · todo
+  - Given a rate change date, when a period after it computes, then the new rate applies.
+
+## Sprint 8: Migration and proof before cutover
+Goal: the friend's last filed month is reproduced from their data; they cut over. → F9
+Needs: the friend's exports and last filed reports. Status: todo
+- [ ] P-070 · Migration agent builds an import plan (matched, unmatched, conflicting) · todo
+  - Given the friend's files, when the agent runs, then every row is in one of the three lists.
+- [ ] P-071 · Replay the last filed month and diff against the filed reports · todo
+  - Given opening balances and that month's transactions, when replayed, then each line is compared and each difference has a cause.
+- [ ] P-072 · Cutover checklist at a month boundary · todo
+  - Given the diff is explained, when the owner starts cutover, then opening events post and the old system is marked read-only in the checklist.
+
+## Sprint 9: Sales and distributors
+Goal: orders, invoices and taxpaid removals. → F10
+Needs: nothing. Status: todo
+- [ ] P-080 · Customer accounts and price lists · todo
+- [ ] P-081 · Orders reserve stock by lot, oldest first · todo
+  - Given an order, when entered, then stock is reserved by lot, oldest first unless overridden.
+- [ ] P-082 · Delivery creates the invoice and the taxpaid removal · todo
+  - Given a delivered order, when invoiced, then the removal appears on the excise draft.
+- [ ] P-083 · Distributor ordering portal · todo
+  - Given a distributor, when they sign in, then they see only their products, prices and quantities.
+
+## Sprint 10: QuickBooks Online
+Goal: no retyping into QuickBooks. → F12
+Needs: an Intuit developer app. Status: todo
+- [ ] P-090 · Chart of accounts mapping, confirmed once · todo
+- [ ] P-091 · Invoices, receipts, cost of goods and excise accruals sync, idempotent · todo
+  - Given an entry sent twice, when QuickBooks receives it, then it appears once.
+- [ ] P-092 · Sync status screen with plain-word failures and fixes · todo
+  - Given a failed sync, when the screen opens, then the reason and the fix are shown.
+
+## Sprint 11: Tasting room on Square
+Goal: tasting-room sales deplete stock within minutes. → F11
+Needs: a Square developer app. Status: todo
+- [ ] P-100 · Self-serve Square connect with proposed item mapping · todo
+- [ ] P-101 · Sales deplete case goods or pours within 5 minutes · todo
+  - Given a bottle sold on Square, when the sale arrives, then case goods fall within 5 minutes.
+- [ ] P-102 · Bond to tasting room move posts a taxpaid removal · todo
+
+## Sprint 12: Costing, reports and the question box
+Goal: cost per case, margins and twenty standard reports. → F13
+Status: todo
+- [ ] P-110 · Cost per batch, barrel, blend and case; margin by SKU and channel · todo
+- [ ] P-111 · Twenty standard reports with filters, saved views and CSV · todo
+  - Given a year of data, when any report loads, then it renders in under 2 seconds.
+- [ ] P-112 · Question box answers with a table and the rows used · todo
+
+## Sprint 13: Agents
+Goal: the back office runs itself and a person approves. → F14
+Status: todo
+- [ ] P-120 · Agent inbox: drafts with source, rows used, approve, edit, reject · todo
+- [ ] P-121 · Reconciler: POS to stock, counts to stock, product to accounting · todo
+- [ ] P-122 · Close agent: runs the checklist and explains flagged lines · todo
+- [ ] P-123 · Capture: supplier invoice PDFs and speech into draft events · todo
+  - Given an agent, when it acts, then it writes a draft and never files, pays, sends or posts to a closed period.
+
+## Sprint 14: Admin, export, API and self-serve
+Goal: the product stands on its own for founding distilleries two to ten. → F15
+Status: todo
+- [ ] P-130 · Full export of events and projections, also after cancelling · todo
+- [ ] P-131 · Audit log of every write and export · todo
+- [ ] P-132 · Public API with OpenAPI and scoped keys · todo
+- [ ] P-133 · MCP server over the same operations · todo
+- [ ] P-134 · Free DSP report checker on the website · todo
+- [ ] P-135 · Planning board: vessels on a timeline, drag to reschedule, shortage flags · todo
+
+## Sprint 15: Breweries
+Goal: the second segment on the same ledger. → F16
+Status: todo
+- [ ] P-140 · Beer production model and 5130.9 / beer excise mapping · todo
+- [ ] P-141 · Ekos import and proof before cutover for breweries · todo
+- [ ] P-142 · Brewery landing page from `landing-breweries.md` · todo
