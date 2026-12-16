@@ -1,0 +1,18 @@
+import type { Metadata, Viewport } from "next";
+import { wire } from "@/wiring";
+import "./globals.css";
+
+export function generateMetadata(): Metadata {
+  const name = wire().appName;
+  return { title: { default: name, template: `%s · ${name}` }, description: `${name}: sign in, pick a plan, get to work.`, icons: { icon: "/favicon.svg" } };
+}
+
+export const viewport: Viewport = { width: "device-width", initialScale: 1 };
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="en">
+      <body className="min-h-dvh font-sans">{children}</body>
+    </html>
+  );
+}

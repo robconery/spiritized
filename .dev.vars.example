@@ -1,0 +1,42 @@
+# Copy this file to .dev.vars and fill in what you have.
+#   cp .dev.vars.example .dev.vars
+# The app runs with every key below left blank. Each feature switches on
+# when its keys are set. Never commit .dev.vars.
+
+# The name shown in the header, emails and Stripe checkout.
+APP_NAME=Starter Kit
+
+# ---- Sessions (required, any long random string) ----
+# Make one with:  openssl rand -base64 32
+BETTER_AUTH_SECRET=replace-me-with-a-long-random-string
+# Where the app runs. Locally this is the dev server.
+BETTER_AUTH_URL=http://localhost:5173
+
+# ---- Email (Resend) ----
+# Sign-in codes go out by email. Leave blank and, under `bun run dev`,
+# the code prints in the terminal instead.
+# Key: https://resend.com/api-keys   Domain: https://resend.com/domains
+RESEND_API_KEY=
+# A sender on a domain you verified in Resend.
+MAIL_FROM=Starter Kit <hello@example.com>
+
+# ---- Sign in with GitHub (optional) ----
+# https://github.com/settings/developers -> New OAuth App
+# Callback URL: http://localhost:5173/api/auth/callback/github
+GITHUB_CLIENT_ID=
+GITHUB_CLIENT_SECRET=
+
+# ---- Sign in with Google (optional) ----
+# https://console.cloud.google.com/apis/credentials -> OAuth client ID (Web)
+# Redirect URI: http://localhost:5173/api/auth/callback/google
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+
+# ---- Billing (Stripe, optional) ----
+# Use test-mode keys while you build: https://dashboard.stripe.com/test/apikeys
+STRIPE_SECRET_KEY=
+# From `stripe listen --forward-to localhost:5173/api/stripe/webhook`
+# or the webhook endpoint you add in the Stripe dashboard.
+STRIPE_WEBHOOK_SECRET=
+# The price id (price_...) of your Pro plan: Product catalog -> your product -> Pricing.
+STRIPE_PRICE_PRO=

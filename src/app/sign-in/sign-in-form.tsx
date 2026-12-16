@@ -1,0 +1,149 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { authClient } from "../lib/auth-client";
+import { sendSignInCode } from "./actions";
+
+type Step = { name: "email" } | { name: "code"; email: string };
+
+export function SignInForm({ providers }: { providers: { github: boolean; google: boolean } }) {
+  const [step, setStep] = useState<Step>({ name: "email" });
+  const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+
+  const requestCode = (address: string) =>
+    start(async () => {
+      setError(null);
+      setNotice(null);
+      const result = await sendSignInCode(address);
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      setStep({ name: "code", email: result.email });
+      setCode("");
+      setNotice(`Code sent to ${result.email}.`);
+    });
+
+  const verify = (email: string) =>
+    start(async () => {
+      setError(null);
+      const { error } = await authClient.signIn.emailOtp({ email, otp: code.trim() });
+      if (error) {
+        setError(error.message ?? "That code didn't work. Check it, or ask for a new one.");
+        return;
+      }
+      window.location.assign("/dashboard");
+    });
+
+  const social = (provider: "github" | "google") =>
+    start(async () => {
+      setError(null);
+      const { error } = await authClient.signIn.social({ provider, callbackURL: "/dashboard", errorCallbackURL: "/sign-in" });
+      if (error) setError(error.message ?? "That sign-in didn't work.");
+    });
+
+  const anySocial = providers.github || providers.google;
+
+  return (
+    <div className="mt-6 space-y-5">
+      {step.name === "email" ? (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            requestCode(email);
+          }}
+          className="space-y-3"
+        >
+          <label className="block text-sm font-medium" htmlFor="email">
+            Email
+          </label>
+          <input
+            id="email"
+            type="email"
+            autoComplete="email"
+            required
+            autoFocus
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+            className="field"
+          />
+          <button type="submit" disabled={pending} className="btn-primary w-full">
+            {pending ? "Sending…" : "Email me a code"}
+          </button>
+        </form>
+      ) : (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            verify(step.email);
+          }}
+          className="space-y-3"
+        >
+          <label className="block text-sm font-medium" htmlFor="code">
+            6-digit code
+          </label>
+          <input
+            id="code"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="[0-9]{6}"
+            maxLength={6}
+            required
+            autoFocus
+            value={code}
+            onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+            placeholder="123456"
+            className="field text-center font-mono text-lg tracking-[0.4em]"
+          />
+          <button type="submit" disabled={pending || code.length !== 6} className="btn-primary w-full">
+            {pending ? "Checking…" : "Sign in"}
+          </button>
+          <div className="flex justify-between text-sm">
+            <button type="button" className="text-ink-2 hover:text-ink" onClick={() => setStep({ name: "email" })}>
+              Use another email
+            </button>
+            <button type="button" disabled={pending} className="text-accent hover:text-accent-2" onClick={() => requestCode(step.email)}>
+              Send a new code
+            </button>
+          </div>
+        </form>
+      )}
+
+      <div aria-live="polite">
+        {notice && !error && <p className="rounded-lg bg-good/5 px-3 py-2 text-sm text-good">{notice}</p>}
+        {error && (
+          <p role="alert" className="rounded-lg bg-bad/5 px-3 py-2 text-sm text-bad">
+            {error}
+          </p>
+        )}
+      </div>
+
+      {anySocial && step.name === "email" && (
+        <>
+          <div className="flex items-center gap-3 text-xs text-ink-3">
+            <span className="h-px flex-1 bg-line" />
+            or
+            <span className="h-px flex-1 bg-line" />
+          </div>
+          <div className="space-y-2">
+            {providers.github && (
+              <button type="button" disabled={pending} onClick={() => social("github")} className="btn-secondary w-full">
+                Continue with GitHub
+              </button>
+            )}
+            {providers.google && (
+              <button type="button" disabled={pending} onClick={() => social("google")} className="btn-secondary w-full">
+                Continue with Google
+              </button>
+            )}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

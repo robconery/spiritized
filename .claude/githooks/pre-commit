@@ -1,0 +1,15 @@
+#!/bin/sh
+# The one git hook: no secrets, and no broken architecture. `bun install` turns it on.
+if git diff --cached --name-only | grep -Eq '(^|/)\.dev\.vars$|(^|/)\.env(\.|$)' ; then
+  echo "⛔ .dev.vars / .env files never get committed (.dev.vars.example is fine)." >&2
+  exit 1
+fi
+if git diff --cached -U0 | grep -E '^\+' | grep -Eq '(sk-ant-[A-Za-z0-9_-]{20,}|sk_live_[A-Za-z0-9]{16,}|rk_live_[A-Za-z0-9]{16,}|whsec_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|CLOUDFLARE_API_TOKEN\s*=\s*\S{20,})'; then
+  echo "⛔ that looks like a secret. Move it to .dev.vars / a Worker secret." >&2
+  exit 1
+fi
+# The architecture holds in every commit: layers and command-query separation (bun run arch).
+if [ -f scripts/arch.mjs ] && [ -d node_modules/typescript ] && git diff --cached --name-only | grep -q '^src/'; then
+  node scripts/arch.mjs >&2 || { echo "⛔ fix the architecture problems above, then commit." >&2; exit 1; }
+fi
+exit 0

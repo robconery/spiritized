@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+
+# Secrets (only the example file is committed)
+.env*
+.dev.vars*
+!.dev.vars.example
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+service-account*.json
+.npmrc
+
+# Build output
+dist/
+.next/
+.vinext/
+next-env.d.ts
+*.tsbuildinfo
+
+# Cloudflare local state and generated types
+.cloudflare/
+.wrangler/
+.mf/
+
+# Local databases
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.db
+
+# Tooling and OS junk
+.claude/settings.local.json
+.claude/worktrees/
+coverage/
+*.log
+.DS_Store
+.vscode/
+.idea/

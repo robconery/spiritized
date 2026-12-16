@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+/*
+  One small token set. Change these to make the app yours.
+  ink: text, paper: surfaces, line: borders, accent: the one primary action.
+*/
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  --color-paper: #fbfbfa;
+  --color-card: #ffffff;
+  --color-sunk: #f3f3f1;
+  --color-line: #e4e4e0;
+  --color-line-2: #cfcfc9;
+  --color-ink: #18181b;
+  --color-ink-2: #52525b;
+  --color-ink-3: #8a8a93;
+  --color-accent: #2554d9;
+  --color-accent-2: #1d44b3;
+  --color-good: #157f3b;
+  --color-warn: #a15c00;
+  --color-bad: #b42318;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--color-accent) 20%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+@utility btn {
+  @apply inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-accent text-white hover:bg-accent-2;
+}
+@utility btn-secondary {
+  @apply btn border border-line-2 bg-card text-ink hover:bg-sunk;
+}
+@utility btn-danger {
+  @apply btn border border-bad/30 bg-card text-bad hover:bg-bad/5;
+}
+@utility field {
+  @apply h-10 w-full rounded-lg border border-line-2 bg-card px-3 text-sm text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none;
+}
+@utility card {
+  @apply rounded-xl border border-line bg-card;
+}

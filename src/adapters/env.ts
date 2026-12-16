@@ -1,0 +1,32 @@
+import { env } from "cloudflare:workers";
+
+/** The secrets and bindings from cloudflare.config.ts. Blank strings count as missing. */
+type AppEnv = {
+  DB: D1Database;
+  FILES: R2Bucket;
+  APP_NAME?: string;
+  BETTER_AUTH_SECRET?: string;
+  BETTER_AUTH_URL?: string;
+  RESEND_API_KEY?: string;
+  MAIL_FROM?: string;
+  GITHUB_CLIENT_ID?: string;
+  GITHUB_CLIENT_SECRET?: string;
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
+  STRIPE_SECRET_KEY?: string;
+  STRIPE_WEBHOOK_SECRET?: string;
+  STRIPE_PRICE_PRO?: string;
+};
+
+export const appEnv = env as unknown as AppEnv;
+
+/** The value of a secret, or undefined when it is missing or blank. */
+export function secret(name: Exclude<keyof AppEnv, "DB" | "FILES">): string | undefined {
+  const v = appEnv[name]?.trim();
+  return v ? v : undefined;
+}
+
+export const appName = () => secret("APP_NAME") ?? "Starter Kit";
+
+/** True only under `bun run dev`. A production build can never turn on dev-only behaviour. */
+export const isDev = () => import.meta.env.DEV === true;
