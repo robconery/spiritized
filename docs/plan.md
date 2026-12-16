@@ -6,7 +6,7 @@ Status: todo · doing · done · blocked.
 
 ## Sprint 1: Landing page and founding membership
 Goal: the pitch is live and the friend can pay. → F1, D-002, D-003
-Needs: Rob's choices on price and name (placeholders until then). Status: todo
+Needs: Rob's choices on price and name (placeholders until then; the friend is free and needs no checkout). Status: todo
 - [ ] P-001 · Home page shows the `landing.md` copy in order (hero, person, problem, pain, solution, ask, FAQ) · todo
   - Given a visitor, when the home page loads, then each `landing.md` section appears in order and Story and Struggle are absent.
 - [ ] P-002 · Founding plans in `src/billing/plans.ts` with Stripe prices · todo
@@ -106,7 +106,7 @@ Needs: a DSP compliance consultant for the mapping review before anyone files. S
 
 ## Sprint 8: Migration and proof before cutover
 Goal: the friend's last filed month is reproduced from their data; they cut over. → F9
-Needs: the friend's exports and last filed reports. Status: todo
+Needs: the friend's Ekos exports and last filed reports (ask early; they decide whether the replay works). Status: todo
 - [ ] P-070 · Migration agent builds an import plan (matched, unmatched, conflicting) · todo
   - Given the friend's files, when the agent runs, then every row is in one of the three lists.
 - [ ] P-071 · Replay the last filed month and diff against the filed reports · todo

@@ -29,3 +29,14 @@ Not stated in the PDF. Rob researched the problem rather than living it, as far 
 "No, I want to tackle the whole thing. There are no phases here. I think that was just the way the document was put together. I'm going to start with a distillery because that's my friend's use case, so I'm going to go with them. Ideally, they're going to tell their other distiller friends, and I'll reach out to other breweries and whatever later on once I figure this out, but go with distilleries straight away."
 
 What this changes: the first customer is a craft distillery (Rob's friend), the first segment is craft distilleries, and the plan builds the whole product without phase gates. Breweries move to the second segment.
+
+## Rob's answers about the friend, 2026-12-16 21:23 UTC (voice-transcribed)
+- The friend's distillery uses **Ekos** today.
+- Proof gallons a year: unknown. "A midsize, normal-size distillery," all equipment in a warehouse.
+- They **barrel age**.
+- They sell in their **tasting room**, through **distributors**, and in **their own shop**. They are in **Hawaii**.
+- They file **their own TTB reports**.
+- The friend uses the product **free** as a design partner.
+- Prices: the top tier ($799) "seems a little bit high, especially to get off the ground"; work out pricing later.
+- Name: Spiritized was just the first thing that came to mind; asked the Rescuer for ideas (`names.md`).
+- Commits go to `main`.

@@ -99,8 +99,8 @@ One subscription per producer. No add-ons, no setup fee, no payment margin.
 Would the buyer feel stupid saying no? **Yes for a distillery compiling TTB by hand or across several systems:** one price under what an ERP costs, their own reports reproduced first, money back if not. **Not yet for a distillery happy with Whiskey Systems:** the missing piece is proof of hours saved at close, which needs the friend's numbers.
 
 ## For the user to decide
-- **The friend:** pays founding price from month one (keeps kill criterion 3 passing), or free as a design partner in exchange for data, feedback and a quote.
-- **Price:** four proof-gallon tiers in the $149 to $799 range (proposed), half price for founders.
+- **The friend:** decided Dec 16: free, as a design partner. Ask in return for their Ekos exports, their last filed reports, feedback each sprint, introductions to other distillers, and a quote once it works.
+- **Price:** open. Rob finds the proposed $799 top tier high for getting off the ground and wants to work pricing out later. Proposal stands only as a starting point.
 - **Guarantee:** the Proof Guarantee as written.
 - **Limit and date:** 10 founding seats; when the founding price ends.
-- **Name:** the product has none. Is it "Spiritized"?
+- **Name:** Spiritized was a placeholder; the Rescuer's ideas are in `names.md` (pick: Proofline, backup: Bondhouse).

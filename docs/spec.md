@@ -8,7 +8,7 @@ A craft distillery files four monthly federal reports (TTB F 5110.40 production,
 ## Who it's for
 - **Payer:** the owner of a US craft distillery (a TTB distilled spirits plant) that distills, ages in barrels, bottles, sells through a tasting room and distributors.
 - **Daily users:** the distiller and cellar staff on the floor (phone), the owner or manager at the desk, and the person who closes the month: the owner or an outside bookkeeper.
-- **First customer:** Rob's friend's distillery. Then their distiller friends.
+- **First customer:** Rob's friend's distillery, free as a design partner (D-007). On Ekos today; mid-size; barrel-ages; sells in its tasting room, through distributors and in its own shop; in Hawaii; files its own TTB reports. Then their distiller friends, who pay.
 - **Second segment:** US craft breweries on Ekos (brewery research and offer kept in `docs/ideas/ekos-replacement/`).
 
 ## Goals
@@ -119,7 +119,7 @@ Drafts of 5110.40, 5110.11, 5110.28 and 5000.24 computed from events; every line
 - Golden tests: fixed event sets with hand-checked report values, reviewed by a DSP compliance consultant, pass for every form.
 
 ### F9. Migration and proof before cutover
-- Given the friend's current data (spreadsheet or system export) and last filed reports, when the migration agent runs, then it produces an import plan with every row matched, unmatched or conflicting.
+- Given the friend's Ekos exports (and any barrel spreadsheet) and last filed reports, when the migration agent runs, then it produces an import plan with every row matched, unmatched or conflicting. Ekos is the first import source (D-009).
 - Given opening balances at the start of the last filed month and that month's transactions, when they are replayed, then the drafted reports are compared line by line with the filed ones and every difference is listed with a cause.
 - Given barrel history in a spreadsheet, when imported, then each barrel lands with fill date, entry proof, cooperage and location as opening events.
 
@@ -176,7 +176,8 @@ The beer production model and the 5130.9 and beer excise forms on the same ledge
 ## How it makes money
 - **Who pays:** the distillery owner, one subscription per organization. Every feature in every plan; unlimited users.
 - **Founding Distillery membership:** half of the size tier from the first month, locked three years; includes reproduced reports before cutover, cutover done with Rob, free bookkeeper seat, barrel labels on day one. Proof Guarantee as written in `offer.md` (full refund if the last filed reports can't be reproduced with every difference explained within 14 days of complete data).
-- **Public tiers** (by annual proof gallons produced): four tiers, proposed $149 to $799 a month `(to decide)`.
+- **Public tiers** (by annual proof gallons produced): four tiers. Prices open: Rob finds the proposed $149 to $799 range too high at the top for getting started and will set prices later `(to decide)`.
+- **The friend:** free, as a design partner (D-007).
 - Payments on invoices at Stripe cost. No add-ons, no setup fee.
 - **Plans in `src/billing/plans.ts`** (all prices to decide): `founding-1` under 5,000 PG, `founding-2` 5,000 to 25,000, `founding-3` 25,000 to 100,000, `founding-4` over 100,000. Each unlocks the whole product; the plan only sets the price. The kit's free plan stays as the state before payment (sample distillery only).
 
@@ -206,15 +207,14 @@ The beer production model and the 5130.9 and beer excise forms on the same ledge
 ## Open questions
 | Question | Owner |
 | --- | --- |
-| Product name (is it "Spiritized"?) | Rob |
-| What the friend uses today, their size in proof gallons, barrel aging, channels, state, who files TTB | Rob (ask the friend) |
-| Does the friend pay from month one, or free as a design partner? | Rob |
-| Prices and proof-gallon tier boundaries; founding seat limit; founding end date | Rob |
+| Product name: Rescuer's ideas in `docs/ideas/ekos-replacement/names.md` (pick Proofline, backup Bondhouse); trademark and domain unchecked | Rob |
+| The friend's annual proof gallons (sets their tier and test data volume) | Rob (ask the friend) |
+| What the friend's Ekos account can export (transactions, barrels, TTB reports) | Rob (ask the friend), Claude checks the files |
+| Prices and proof-gallon tier boundaries; founding seat limit; founding end date | Rob, later |
 | Guarantee terms as written in `offer.md` | Rob |
 | Which DSP compliance consultant reviews the mapping, and when | Rob |
 | Machine-readable source for the TTB Gauging Manual tables | Claude (research in sprint 4) |
 | Excise return filing frequency rules for small DSPs | Claude (research in sprint 7) |
 | Record retention period for DSP records | Claude (research in sprint 7) |
 | The friend's story for the landing page, with permission | Rob |
-| State report template for the friend's state | Rob, then Claude |
-| Commits to `main` or a branch? | Rob |
+| Hawaii liquor reporting (state and county) for the friend | Claude (research), Rob confirms with the friend |

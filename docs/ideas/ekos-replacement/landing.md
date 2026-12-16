@@ -93,5 +93,5 @@ Founding seats: 10 `(to decide)`.
 - The friend's story, with permission. (Story, Struggle)
 - Tier boundaries in proof gallons and prices, seat limit, founding end date. (Ask)
 - Which TTB consultant reviews the spirits mapping, and when. (FAQ)
-- The friend's state, for state reports. (FAQ)
+- Hawaii state liquor reporting for the friend (state and county requirements). (FAQ)
 - A quote from the friend once they've used it. (Solution)
