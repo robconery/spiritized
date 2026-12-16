@@ -1,22 +1,22 @@
-# Brief 3, Grounded: TTB Proof
+# Brief 3, Grounded: Proof Before You Switch (distilleries)
 
-**Who it's for:** the owner of an Ekos brewery, 500 to 15,000 barrels, and their bookkeeper.
+Rewritten Dec 16, 2026 for craft distilleries. The brewery version is in `breweries/`.
 
-**The one thing it does:** rebuilds the brewery's last filed TTB Brewer's Report of Operations (5130.9) from its Ekos exports, and shows every line's entries and every difference from what was filed.
+**Who it's for:** the owner of a craft distillery on Ekos (like Rob's friend), and whoever files their TTB reports.
 
-**Why they pay:** from `offer.md`: proof that switching won't break their filing, a monthly second check, and a founding price on the full replacement locked for three years. Proof Guarantee: full refund if the form can't be reproduced with every difference explained within 14 days.
+**The one thing it does:** rebuilds the distillery's last filed month of TTB reports (5110.40 production, 5110.11 storage, 5110.28 processing) from its Ekos exports, and shows every line's entries and every difference from what was filed, including where the three accounts disagree with each other.
 
-**Core screen:** the Proof report. Left: the form, part by part, line by line, with "filed" and "rebuilt" columns and a match mark per line. Click a line and a panel opens on the right listing the entries behind it (date, type, batch, tank, barrels, source row in the Ekos export). Lines that differ are amber, with the cause in one sentence and the entries that explain it. A header shows the period, the brewery, "31 of 33 lines match, 2 explained".
+**Why they pay:** from `offer.md`: proof that switching won't break their filing, then the whole product at a founding price locked three years. Proof Guarantee: full refund if the reports can't be reproduced with every difference explained within 14 days.
+
+**Core screen:** the Proof report. Tabs for the three reports. Each shows lines with Filed, Rebuilt and Match columns in proof gallons. Click a line and a side panel lists the entries behind it (date, event such as barrel filled, regauge, dump, bottling, taxpaid removal to tasting room, source row in the Ekos export). A strip across the top shows the three accounts and the transfers between them (production to storage, storage to processing), so a mismatch between accounts is visible. Two lines differ, amber, each with a one-sentence cause. Header: "41 of 43 lines match, 2 explained".
 
 **Three features in:**
-1. **Free checker:** enter the figures from a 5130.9; see whether each part balances (opening + additions = removals + losses + closing) and which line breaks.
-2. **Founding checkout:** pick a size tier, pay by Stripe, upload Ekos exports and the filed form.
-3. **Proof report:** the core screen above, read-only, shareable with the bookkeeper by link.
+1. **Landing page** from `landing.md` (distillery copy).
+2. **Proof report** (core screen above), on a sample distillery.
+3. **Founding checkout:** pick a proof-gallon tier, mock payment, upload Ekos exports and the filed reports, confirmation that the report arrives within 7 days.
 
-Everything else is out (see `later.md`).
+**Price and channel:** founding tiers from `landing.md` (to decide). The friend is free; their distiller friends are the channel.
 
-**Price and channel:** founding tiers from `offer.md` (half of the eventual tier, about $49 to $225 a month, to decide). Free checker as the lead source. Channel: Rob's direct messages to ten breweries and ten bookkeepers, two ProBrewer posts, the Leaving-Ekos guide.
+**First user action:** open the sample Proof report and click a storage line.
 
-**First user action:** paste last month's 5130.9 totals into the free checker.
-
-**Moment of delight:** clicking a matched line on their own report and seeing the exact packaging runs from their own Ekos export that add up to it.
+**Moment of delight:** clicking the storage account's "losses" line and seeing the exact barrel regauges from their own Ekos export that add up to it, with one barrel's angel's share flagged as unusually high.

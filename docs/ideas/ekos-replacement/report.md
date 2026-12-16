@@ -27,23 +27,21 @@ Run Dec 16, 2026, from Rob's "Ekos Replacement: Teardown and Build Spec" (Dec 5,
 - Re-vote after Rob's update: in `verdict.md`.
 
 ## Directions and briefs
-`expand.md`, `directions.md`. Written for breweries before Rob's update:
-1. Dreamy: the back office that runs itself, through bookkeepers. `1-dreamy/brief.md`
-2. Confident: the full Ekos replacement, proof first. `2-confident/brief.md`
-3. Grounded: TTB Proof only. `3-grounded/brief.md`
+`expand.md`, `directions.md`. Rewritten for distilleries on Dec 16 (brewery versions kept in each direction's `breweries/` folder):
+1. Dreamy: the distillery back office that runs itself; agents draft, the owner approves. `1-dreamy/brief.md`
+2. Confident: the whole distillery on one ledger. `2-confident/brief.md` (Rob's choice, D-001)
+3. Grounded: Proof Before You Switch, the last filed month rebuilt from Ekos exports. `3-grounded/brief.md`
 
-Rob's choice is the Confident direction, the whole product, aimed at distilleries.
+## Prototypes (distilleries)
+Each passed a smoke test (loads, core action works, no console errors, no sideways scroll on a phone). They are also private claude.ai pages Rob can click through.
+- Dreamy, `1-dreamy/prototype/index.html`: agent inbox for Sample Distilling Co., approve all drafts and the month flips to ready to close; owner approval email; bookkeeper view. https://claude.ai/artifact/TbcMUdzdEkzwC38wZ84nEb
+- Confident, `2-confident/prototype/index.html`: offline floor app (still run with cuts, barrel fill, regauge, dump) beside the desk close with the three reports, every line opening its events. https://claude.ai/artifact/TptpoANJwco75Vnh1DLdvB
+- Grounded, `3-grounded/prototype/index.html`: landing page, Proof report of 43 lines across 5110.40, .11, .28 with two explained differences, mock founding checkout. https://claude.ai/artifact/1eSE9NbotsJtHhe5Zu621j
 
-## Prototypes
-Built for breweries before the re-aim. They still show the core ideas (traced TTB lines, the offline floor app, agent drafts) and are throwaway sketches.
-- `1-dreamy/prototype/index.html`: bookkeeper console and agent inbox.
-- `2-confident/prototype/index.html`: offline floor app beside the period close, every TTB line opening its events.
-- `3-grounded/prototype/index.html`: landing page, free checker, reproduced TTB form with two explained differences, mock founding checkout.
-
-Open them with `open docs/ideas/ekos-replacement/*/prototype/index.html`. All three passed a smoke test (loads, core action works, no console errors).
+Open locally with `open docs/ideas/ekos-replacement/*/prototype/index.html`. Brewery versions: `*/breweries/prototype/index.html`.
 
 ## Notes on the run
 - The PDF answered every idea question, so the interview only covered the operator profile, which was assumed.
 - The council's main finding was about money timing, not the idea.
-- Rob's re-aim came mid-run, so the prototypes, briefs and `offer-breweries.md` / `landing-breweries.md` are brewery versions, kept for the second segment.
+- Rob's re-aim came mid-run. The briefs and prototypes were rebuilt for distilleries; the brewery versions and `offer-breweries.md` / `landing-breweries.md` are kept for the second segment.
 - Unverified and important: what data the friend's current system can export, machine-readable TTB gauging tables, and which TTB consultant reviews the spirits mapping.

@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[Product] prototype 2, Confident: floor and desk on one ledger</title>
+<meta name="description" content="Clickable prototype. A brewery floor app and a month-end close for Sample Brewing Co., both reading one append-only ledger.">
+<style>
+:root{
+  /* floor: a cellar at 6am, stainless, wet concrete, amber wort, glycol lines */
+  --cellar:#0B0D0E; --steel:#14181A; --steel-2:#1C2124; --steel-3:#262C30; --steel-4:#323A3F;
+  --rim:rgba(255,255,255,.08); --rim-2:rgba(255,255,255,.15);
+  --chalk:#F4F2EC; --chalk-2:rgba(244,242,236,.74); --chalk-3:rgba(244,242,236,.52);
+  --wort:#F5A524; --wort-ink:#1C1305; --glycol:#7CD4EA; --hop:#A9DA72; --tape-red:#FF6E5E; --tape-yellow:#FFD24A;
+  /* desk: the bookkeeper's ledger paper */
+  --bench:#E3DFD5; --paper:#FCFBF7; --paper-2:#F5F2EA; --paper-3:#EDE9DE;
+  --ink:#1D1C19; --ink-2:#47443D; --ink-3:#77736A; --ink-4:#A29E94;
+  --rule:rgba(29,28,25,.09); --rule-2:rgba(29,28,25,.17);
+  --copper:#A4501B; --copper-2:#8A4115; --copper-soft:rgba(164,80,27,.09);
+  --pass:#2C7649; --pass-soft:rgba(44,118,73,.10); --flag:#B12B20; --flag-soft:rgba(177,43,32,.08);
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --serif:ui-serif,"New York",Charter,"Iowan Old Style",Georgia,serif;
+  --ease:cubic-bezier(.23,1,.32,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bench);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* top bar */
+.top{display:flex;align-items:center;gap:20px;max-width:1720px;margin:0 auto;padding:18px 32px 10px}
+.mark{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:-.01em;font-size:15px}
+.mark i{width:26px;height:26px;border-radius:7px;background:var(--ink);position:relative;display:block}
+.mark i::before,.mark i::after{content:"";position:absolute;left:6px;right:6px;height:2px;background:var(--wort);border-radius:1px}
+.mark i::before{top:9px}.mark i::after{top:15px;right:10px;background:var(--paper)}
+.mark small{font-weight:500;color:var(--ink-3);font-size:13px}
+.top .rule{color:var(--ink-2);font-size:13px;flex:1;text-wrap:balance}
+.top .rule b{font-weight:600;color:var(--ink)}
+.btn-ghost{height:36px;padding:0 14px;border-radius:9px;color:var(--ink-2);font-size:13px;font-weight:550;box-shadow:inset 0 0 0 1px var(--rule-2);transition:background-color .15s,transform .12s}
+.btn-ghost:hover{background:var(--paper)}
+.btn-ghost:active{transform:scale(.97)}
+
+/* stage */
+.stage{display:grid;grid-template-columns:430px 64px minmax(0,1fr);max-width:1720px;margin:0 auto;padding:6px 32px 48px;align-items:start}
+.phone-col{position:sticky;top:14px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.col-label{font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);align-self:flex-start;padding-left:10px}
+.col-label b{color:var(--ink);font-weight:650}
+
+/* the wire between floor and desk */
+.wire{position:sticky;top:14px;height:868px;margin-top:29px;display:flex;justify-content:center}
+.wire::before{content:"";position:absolute;top:40px;bottom:40px;left:50%;width:2px;margin-left:-1px;background:repeating-linear-gradient(to bottom,var(--rule-2) 0 6px,transparent 6px 12px)}
+.wire .pulse{position:absolute;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--wort);top:40px;opacity:0}
+.wire.syncing .pulse{animation:run 0.9s linear infinite}
+@keyframes run{0%{top:40px;opacity:0}10%{opacity:1}90%{opacity:1}100%{top:calc(100% - 40px);opacity:0}}
+.wire .pill{position:relative;margin-top:380px;writing-mode:vertical-rl;transform:rotate(180deg);background:var(--paper);box-shadow:0 0 0 1px var(--rule-2);border-radius:99px;padding:14px 7px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);white-space:nowrap;height:max-content}
+.wire .pill .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--pass);margin-bottom:6px}
+.wire.off .pill .dot{background:var(--tape-yellow);box-shadow:0 0 0 1px #b59100}
+.wire.syncing .pill .dot{background:var(--wort)}
+
+/* ---------- PHONE ---------- */
+.phone{width:414px;height:868px;border-radius:60px;background:#050606;padding:12px;box-shadow:0 0 0 1px #2a2f33,0 0 0 3px #0f1213,0 30px 60px -20px rgba(20,18,12,.45),0 12px 24px -12px rgba(20,18,12,.35);position:relative}
+.screen{width:390px;height:844px;border-radius:48px;background:var(--cellar);color:var(--chalk);overflow:hidden;position:relative;display:flex;flex-direction:column;font-size:16px}
+.island{position:absolute;top:11px;left:50%;width:120px;height:34px;margin-left:-60px;background:#000;border-radius:20px;z-index:5}
+.sbar{height:50px;flex:none;display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 8px 36px;font-size:15px;font-weight:600;letter-spacing:-.01em}
+.sbar .ic{display:flex;gap:6px;align-items:center}
+.sbar svg{display:block}
+.appbar{flex:none;display:flex;align-items:center;gap:10px;padding:6px 16px 12px 18px}
+.appbar .ttl{flex:1;min-width:0}
+.appbar .ttl small{display:block;font-size:12px;color:var(--chalk-3);font-weight:550;letter-spacing:.02em}
+.appbar .ttl h2{margin:0;font-size:26px;line-height:1.1;font-weight:700;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back{width:48px;height:48px;border-radius:14px;background:var(--steel-2);display:grid;place-items:center;flex:none}
+.back:active{transform:scale(.96)}
+.net{height:44px;border-radius:99px;padding:0 14px 0 12px;display:flex;align-items:center;gap:8px;background:var(--steel-2);box-shadow:inset 0 0 0 1px var(--rim-2);font-size:14px;font-weight:650;flex:none;transition:background-color .2s}
+.net .d{width:10px;height:10px;border-radius:50%;background:var(--hop);box-shadow:0 0 0 3px rgba(169,218,114,.18)}
+.net[aria-checked="true"]{background:var(--tape-yellow);color:#1b1500;box-shadow:none}
+.net[aria-checked="true"] .d{background:#1b1500;box-shadow:none;border-radius:2px;transform:rotate(45deg);width:9px;height:9px}
+.net:active{transform:scale(.97)}
+.offbar{flex:none;margin:0 12px 10px;border-radius:14px;background:rgba(255,210,74,.12);box-shadow:inset 0 0 0 1px rgba(255,210,74,.35);color:var(--tape-yellow);padding:10px 14px;font-size:14px;font-weight:550;display:none;line-height:1.35}
+.offbar b{color:#fff3c4}
+.screen.offline .offbar{display:block}
+.content{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 12px 24px;scrollbar-width:none}
+.content::-webkit-scrollbar{display:none}
+.tabbar{flex:none;height:86px;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(20,24,26,.96);border-top:1px solid var(--rim);padding:6px 6px 22px}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--chalk-3);border-radius:14px;position:relative}
+.tab svg{width:24px;height:24px}
+.tab[aria-current="page"]{color:var(--wort)}
+.tab .badge{position:absolute;top:2px;left:50%;margin-left:6px;min-width:22px;height:22px;border-radius:11px;background:var(--tape-yellow);color:#1b1500;font-size:12px;font-weight:800;display:grid;place-items:center;padding:0 6px;font-family:var(--mono)}
+.tab .badge[hidden]{display:none}
+.tab .badge.sent{background:var(--hop)}
+
+.sect{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--chalk-3);margin:18px 6px 8px}
+.sect:first-child{margin-top:4px}
+
+/* task cards */
+.tasks{display:flex;flex-direction:column;gap:8px}
+.task{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 14px;border-radius:16px;background:var(--steel);box-shadow:inset 0 0 0 1px var(--rim);text-align:left;width:100%}
+.task .k{width:36px;height:36px;border-radius:10px;background:rgba(245,165,36,.14);color:var(--wort);display:grid;place-items:center;flex:none}
+.task .t{flex:1;font-size:16px;font-weight:600;line-height:1.25}
+.task .t small{display:block;font-size:13px;color:var(--chalk-3);font-weight:500}
+.task.done .k{background:rgba(169,218,114,.14);color:var(--hop)}
+.task.done .t{color:var(--chalk-3)}
+.task:active,.trow:active{transform:scale(.985)}
+
+/* tank rows */
+.tlist{display:flex;flex-direction:column;gap:8px}
+.trow{display:grid;grid-template-columns:52px 1fr auto 14px;align-items:center;gap:12px;min-height:84px;padding:12px 14px 12px 12px;border-radius:18px;background:var(--steel);box-shadow:inset 0 0 0 1px var(--rim);text-align:left;width:100%;transition:transform .12s var(--ease)}
+.vessel{width:46px;height:60px;border-radius:12px 12px 16px 16px;background:var(--steel-3);position:relative;overflow:hidden;box-shadow:inset 0 0 0 1.5px var(--rim-2)}
+.vessel .lvl{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(to top,#C97A10,var(--wort));transition:height .6s var(--ease)}
+.vessel .lvl.dark{background:linear-gradient(to top,#2a160c,#5b3419)}
+.vessel .lvl.pale{background:linear-gradient(to top,#c9a227,#f1d46a)}
+.vessel b{position:absolute;inset:0;display:grid;place-items:center;font-size:24px;font-weight:800;letter-spacing:-.03em;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55)}
+.vessel small{position:absolute;top:3px;left:0;right:0;text-align:center;font-size:9px;font-weight:800;letter-spacing:.08em;color:rgba(255,255,255,.75)}
+.trow .who{min-width:0}
+.trow .who b{display:block;font-size:17px;font-weight:650;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trow .who span{display:block;font-size:13px;color:var(--chalk-3);margin:1px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trow .who .tape{display:inline-flex;margin:0;color:var(--wort-ink)}
+.trow .who .tape.cold{color:#06222a}.trow .who .tape.hop{color:#13200a}.trow .who .tape.clean{color:var(--chalk-2)}.trow .who .tape.cip{color:#2a0703}
+.tape{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:4px;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;background:var(--wort);color:var(--wort-ink)}
+.tape.cold{background:var(--glycol);color:#06222a}
+.tape.hop{background:var(--hop);color:#13200a}
+.tape.clean{background:var(--steel-4);color:var(--chalk-2)}
+.tape.cip{background:var(--tape-red);color:#2a0703}
+.read{text-align:right}
+.read .g{font-family:var(--mono);font-size:21px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.read .tp{font-family:var(--mono);font-size:14px;color:var(--glycol);font-weight:600}
+.read .vol{font-family:var(--mono);font-size:12px;color:var(--chalk-3)}
+.chev{color:var(--chalk-3)}
+
+/* detail */
+.hero{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;padding:6px 6px 14px}
+.hero .vessel{width:74px;height:100px;border-radius:18px 18px 26px 26px}
+.hero .vessel b{font-size:38px}
+.hero h3{margin:0 0 2px;font-size:24px;line-height:1.15;letter-spacing:-.02em}
+.hero p{margin:0 0 8px;color:var(--chalk-3);font-size:14px}
+.stats{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px}
+.stat{background:var(--steel);border-radius:16px;padding:12px 14px;box-shadow:inset 0 0 0 1px var(--rim)}
+.stat small{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--chalk-3)}
+.stat b{display:block;font-family:var(--mono);font-size:24px;font-weight:700;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums}
+.stat b.c{color:var(--glycol)}
+.stat span{font-size:12px;color:var(--chalk-3)}
+.spark{margin-top:8px;background:var(--steel);border-radius:16px;padding:12px 14px 8px;box-shadow:inset 0 0 0 1px var(--rim)}
+.spark .h{display:flex;justify-content:space-between;font-size:12px;color:var(--chalk-3);font-weight:600}
+.spark svg{display:block;width:100%;height:74px;margin-top:4px}
+.logcard{margin-top:12px;background:var(--steel-2);border-radius:20px;padding:14px;box-shadow:inset 0 0 0 1px var(--rim-2)}
+.logcard label{display:block;font-size:13px;font-weight:650;color:var(--chalk-2);margin:0 0 8px 2px}
+.logrow{display:flex;gap:10px;align-items:stretch}
+.logrow input{flex:1;min-width:0;height:64px;border-radius:14px;border:0;background:#07090A;color:var(--chalk);font:600 18px/1.2 var(--sans);padding:0 14px;box-shadow:inset 0 0 0 1px var(--rim-2)}
+.logrow input::placeholder{color:rgba(244,242,236,.32);font-weight:500}
+.logrow input:focus{outline:none;box-shadow:inset 0 0 0 2px var(--wort)}
+.mic{width:64px;height:64px;border-radius:50%;background:var(--wort);color:var(--wort-ink);display:grid;place-items:center;flex:none;position:relative;transition:transform .12s}
+.mic:active{transform:scale(.95)}
+.mic.listening{background:var(--tape-red);color:#fff}
+.mic.listening::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--tape-red);animation:ring 1s var(--ease) infinite}
+@keyframes ring{from{transform:scale(.9);opacity:1}to{transform:scale(1.25);opacity:0}}
+.parsed{display:flex;gap:6px;margin-top:10px}
+.pchip{flex:1;border-radius:12px;padding:7px 10px;background:#07090A;box-shadow:inset 0 0 0 1px var(--rim)}
+.pchip small{display:block;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--chalk-3)}
+.pchip b{font-family:var(--mono);font-size:17px;font-variant-numeric:tabular-nums}
+.pchip.ok{box-shadow:inset 0 0 0 1.5px rgba(169,218,114,.55)}
+.pchip.ok b{color:var(--hop)}
+.pchip.miss b{color:var(--chalk-3);font-family:var(--sans);font-size:14px;font-weight:600}
+.listen-note{font-size:13px;color:var(--tape-red);margin:8px 2px 0;font-weight:600;min-height:18px}
+.big{width:100%;min-height:64px;border-radius:18px;background:var(--wort);color:var(--wort-ink);font-size:18px;font-weight:750;letter-spacing:-.01em;margin-top:12px;transition:transform .12s,opacity .2s}
+.big:active{transform:scale(.98)}
+.big:disabled{opacity:.35}
+.big.alt{background:var(--steel-3);color:var(--chalk);box-shadow:inset 0 0 0 1px var(--rim-2)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.actions .big{margin-top:0;font-size:15px;min-height:58px}
+.mine{display:flex;flex-direction:column;gap:6px}
+.entry{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px 12px 12px 14px;border-radius:16px;background:var(--steel);box-shadow:inset 0 0 0 1px var(--rim)}
+.entry b{display:block;font-size:15px;font-weight:650}
+.entry span{display:block;font-size:13px;color:var(--chalk-3)}
+.entry .st{display:inline-block;margin-top:4px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:4px}
+.st.q{background:rgba(255,210,74,.16);color:var(--tape-yellow)}
+.st.s{background:rgba(169,218,114,.14);color:var(--hop)}
+.st.r{background:var(--steel-3);color:var(--chalk-3)}
+.entry.reversed b{text-decoration:line-through;text-decoration-color:var(--chalk-3);color:var(--chalk-2)}
+.undo{height:48px;min-width:84px;padding:0 14px;border-radius:13px;background:var(--steel-3);font-size:15px;font-weight:700;color:var(--chalk);box-shadow:inset 0 0 0 1px var(--rim-2);display:flex;align-items:center;gap:6px;justify-content:center}
+.undo:active{transform:scale(.97)}
+.empty{padding:22px 16px;text-align:center;color:var(--chalk-3);font-size:14px;border-radius:16px;box-shadow:inset 0 0 0 1px var(--rim)}
+
+/* transfer */
+.pick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ptile{height:84px;border-radius:16px;background:var(--steel);box-shadow:inset 0 0 0 1px var(--rim);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .12s}
+.ptile b{font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.ptile small{font-size:11px;color:var(--chalk-3);font-weight:650;max-width:80px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ptile[aria-pressed="true"]{background:var(--wort);color:var(--wort-ink);box-shadow:none}
+.ptile[aria-pressed="true"] small{color:rgba(28,19,5,.72)}
+.ptile:disabled{opacity:.3}
+.ptile:not(:disabled):active{transform:scale(.96)}
+.volbox{background:var(--steel);border-radius:20px;padding:14px;box-shadow:inset 0 0 0 1px var(--rim)}
+.volbox .v{text-align:center;font-family:var(--mono);font-size:46px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1}
+.volbox .v small{font-size:18px;color:var(--chalk-3);font-weight:600;letter-spacing:0}
+.volbox .of{text-align:center;font-size:13px;color:var(--chalk-3);margin-bottom:10px}
+.steps4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.steps4 button,.stp{height:56px;border-radius:14px;background:var(--steel-3);font-family:var(--mono);font-size:17px;font-weight:700;box-shadow:inset 0 0 0 1px var(--rim-2)}
+.steps4 button:active,.stp:active{transform:scale(.96)}
+.toggle{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin-top:10px;padding:10px 14px;border-radius:16px;background:var(--steel);box-shadow:inset 0 0 0 1px var(--rim);text-align:left;font-size:15px;font-weight:600}
+.toggle .sw{width:50px;height:30px;border-radius:15px;background:var(--steel-4);position:relative;flex:none;transition:background-color .2s}
+.toggle .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s var(--ease)}
+.toggle[aria-checked="true"] .sw{background:var(--hop)}
+.toggle[aria-checked="true"] .sw::after{transform:translateX(20px)}
+.toggle small{display:block;font-size:13px;color:var(--chalk-3);font-weight:500}
+.pk{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:12px 12px 12px 14px;border-radius:18px;background:var(--steel);box-shadow:inset 0 0 0 1px var(--rim);margin-bottom:8px}
+.pk b{display:block;font-size:16px}
+.pk span{font-size:13px;color:var(--chalk-3)}
+.pk .ctl{display:flex;align-items:center;gap:8px}
+.pk .ctl .stp{width:52px}
+.pk .ctl output{min-width:52px;text-align:center;font-family:var(--mono);font-size:22px;font-weight:700}
+.sum{display:flex;justify-content:space-between;padding:4px 6px;font-size:14px;color:var(--chalk-2)}
+.sum b{font-family:var(--mono)}
+.warn{color:var(--tape-red);font-size:14px;font-weight:600;margin:6px 6px 0}
+
+/* brew day */
+.recipe{background:var(--steel-2);border-radius:20px;padding:14px 16px;box-shadow:inset 0 0 0 1px var(--rim-2)}
+.recipe small{font-size:12px;color:var(--chalk-3);font-weight:650;letter-spacing:.04em;text-transform:uppercase}
+.recipe h3{margin:2px 0 2px;font-size:22px;letter-spacing:-.02em}
+.recipe p{margin:0;color:var(--chalk-2);font-size:14px}
+.prog{height:8px;border-radius:4px;background:var(--steel-4);margin-top:12px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--wort);border-radius:4px;transition:width .4s var(--ease)}
+.steps{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.step{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start;width:100%;text-align:left;padding:14px 14px 14px 12px;border-radius:18px;background:var(--steel);box-shadow:inset 0 0 0 1px var(--rim);min-height:72px}
+.step .box{width:36px;height:36px;border-radius:11px;box-shadow:inset 0 0 0 2px var(--steel-4);display:grid;place-items:center;font-family:var(--mono);font-size:14px;font-weight:700;color:var(--chalk-3)}
+.step b{display:block;font-size:16px;font-weight:650;line-height:1.25}
+.step .tg{display:block;font-family:var(--mono);font-size:14px;color:var(--glycol);margin-top:3px}
+.step .lot{display:block;font-size:13px;color:var(--chalk-3);margin-top:3px}
+.step .lot em{font-style:normal;color:var(--chalk-2);font-family:var(--mono)}
+.step.next{background:var(--steel-2);box-shadow:inset 0 0 0 2px var(--wort)}
+.step.next .box{background:var(--wort);box-shadow:none;color:var(--wort-ink)}
+.step.next .cta{display:block;margin-top:8px;font-size:13px;font-weight:750;color:var(--wort);letter-spacing:.02em}
+.step .cta{display:none}
+.step.done .box{background:var(--hop);box-shadow:none;color:#13200a}
+.step.done b{color:var(--chalk-2)}
+.step.done .tg{color:var(--chalk-3)}
+.step:disabled{opacity:.42}
+.step.done:disabled{opacity:1}
+.step.done{padding-right:100px}
+.step:not(:disabled):active{transform:scale(.985)}
+.stepwrap{position:relative}
+.stepwrap .undo{position:absolute;right:10px;top:12px;height:40px;min-width:70px;font-size:13px}
+.step .when{display:block;font-size:12px;color:var(--hop);margin-top:4px;font-weight:600}
+
+/* toast */
+.toast{position:absolute;left:12px;right:12px;bottom:96px;background:#F4F2EC;color:#111;border-radius:18px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 12px 30px rgba(0,0,0,.45);transform:translateY(20px);opacity:0;pointer-events:none;transition:transform .25s var(--ease),opacity .2s;z-index:6}
+.toast.show{transform:none;opacity:1;pointer-events:auto}
+.toast p{margin:0;flex:1;font-size:15px;font-weight:600;line-height:1.3}
+.toast p small{display:block;font-size:12px;color:#5d5a52;font-weight:550}
+.toast button{height:46px;padding:0 16px;border-radius:12px;background:#111;color:#fff;font-weight:700;font-size:15px}
+
+/* ---------- DESK ---------- */
+.desk-col{min-width:0}
+.desk{background:var(--paper);border-radius:16px;box-shadow:0 0 0 1px var(--rule),0 1px 2px rgba(29,28,25,.04),0 12px 32px -16px rgba(29,28,25,.18);position:relative;overflow:hidden;min-height:868px}
+.dhead{display:flex;align-items:flex-end;gap:24px;padding:26px 30px 20px;border-bottom:1px solid var(--rule)}
+.dhead .t{flex:1;min-width:0}
+.eyebrow{font-size:11px;font-weight:650;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3)}
+.dhead h1{margin:4px 0 4px;font-size:30px;line-height:1.1;letter-spacing:-.025em;font-weight:700}
+.dhead p{margin:0;color:var(--ink-3);font-size:13px}
+.ready{display:flex;align-items:center;gap:14px}
+.segs{display:flex;gap:4px}
+.segs i{width:22px;height:6px;border-radius:3px;background:var(--paper-3);box-shadow:inset 0 0 0 1px var(--rule)}
+.segs i.on{background:var(--pass);box-shadow:none}
+.ready .lbl{font-size:13px;color:var(--ink-2);font-weight:550;white-space:nowrap}
+.btn{height:40px;padding:0 16px;border-radius:10px;background:var(--ink);color:var(--paper);font-size:14px;font-weight:650;white-space:nowrap;transition:transform .12s,background-color .15s,opacity .2s}
+.btn:hover:not(:disabled){background:#000}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn:disabled{opacity:.32}
+.btn.sm{height:32px;padding:0 12px;font-size:13px;border-radius:8px}
+.btn.line{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1px var(--rule-2)}
+.btn.line:hover:not(:disabled){background:var(--paper-2)}
+.stamp{display:none;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:10px;background:var(--pass-soft);color:var(--pass);font-weight:650;font-size:14px;box-shadow:inset 0 0 0 1px rgba(44,118,73,.3)}
+.closed .stamp{display:flex}
+
+.checks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-bottom:1px solid var(--rule)}
+.ck{padding:16px 18px 18px 30px;border-right:1px solid var(--rule);display:flex;flex-direction:column;gap:6px;min-width:0}
+.ck:first-child{padding-left:30px}
+.ck:last-child{border-right:0;padding-right:30px}
+.ck .h{display:flex;align-items:center;gap:8px;font-weight:650;font-size:14px}
+.ck .ico{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ck.ok .ico{background:var(--pass);color:#fff}
+.ck.no .ico{background:var(--flag-soft);color:var(--flag);box-shadow:inset 0 0 0 1.5px rgba(177,43,32,.45)}
+.ck p{margin:0;font-size:13px;color:var(--ink-3);line-height:1.4}
+.ck p b{color:var(--ink-2);font-weight:600}
+.ck .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:4px}
+.linkbtn{font-size:13px;font-weight:600;color:var(--copper);text-decoration:underline;text-decoration-color:rgba(164,80,27,.35);text-underline-offset:3px;min-height:32px}
+.linkbtn:hover{text-decoration-color:var(--copper)}
+
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px}
+.formcol{padding:24px 30px 32px;border-right:1px solid var(--rule);min-width:0}
+.formhead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding-bottom:14px;border-bottom:2px solid var(--ink)}
+.formhead h2{margin:0;font-family:var(--serif);font-size:22px;font-weight:600;letter-spacing:-.01em}
+.formhead p{margin:2px 0 0;font-size:12px;color:var(--ink-3)}
+.formhead .col{font-size:11px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);text-align:right;white-space:nowrap}
+.fsec{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);padding:16px 0 6px}
+.fline{display:grid;grid-template-columns:34px minmax(0,1fr) auto 18px;align-items:center;gap:10px;width:100%;text-align:left;min-height:38px;padding:0 6px 0 0;border-bottom:1px solid var(--rule);position:relative;transition:background-color .15s}
+.fline:hover{background:var(--paper-2)}
+.fline .n{font-family:var(--mono);font-size:12px;color:var(--ink-3);text-align:center;height:22px;line-height:22px;border-radius:5px;box-shadow:inset 0 0 0 1px var(--rule-2)}
+.fline .l{font-size:14px;color:var(--ink);display:flex;align-items:center;gap:8px;min-width:0}
+.fline .l span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fline .l em{font-style:normal;font-size:11px;color:var(--ink-4);white-space:nowrap}
+.fline .v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:14px;font-weight:600;text-align:right;min-width:84px}
+.fline .v.zero{color:var(--ink-4);font-weight:500}
+.fline .c{color:var(--ink-4);transition:transform .15s var(--ease),color .15s}
+.fline:hover .c{color:var(--copper);transform:translateX(2px)}
+.fline.calc .l span{font-weight:650}
+.fline.calc{background:var(--paper-2)}
+.fline.calc:hover{background:var(--paper-3)}
+.fline.memo .l span{color:var(--ink-2);font-style:italic}
+.fline .delta{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--copper);background:var(--copper-soft);padding:1px 6px;border-radius:4px;white-space:nowrap}
+.fline.flash{animation:flash 1.8s var(--ease)}
+@keyframes flash{0%{background:rgba(245,165,36,.38)}100%{background:transparent}}
+.fline.calc.flash{animation:flash 1.8s var(--ease)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;margin-top:14px;font-size:12px;color:var(--ink-3)}
+.foot b{color:var(--ink-2);font-weight:600;white-space:nowrap}
+.foot>span{white-space:nowrap}
+.balance{display:inline-flex;align-items:center;gap:6px;color:var(--pass);font-weight:650}
+.balance.bad{color:var(--flag)}
+
+.feedcol{padding:24px 0 0;display:flex;flex-direction:column;min-width:0;background:linear-gradient(var(--paper),var(--paper))}
+.feedhead{padding:0 22px 12px;display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--rule)}
+.feedhead h2{margin:0;font-size:15px;font-weight:700;letter-spacing:-.01em}
+.feedhead small{font-size:12px;color:var(--ink-3)}
+.feed{list-style:none;margin:0;padding:0;max-height:820px;overflow-y:auto}
+.fe{display:grid;grid-template-columns:52px 1fr auto;gap:2px 10px;padding:11px 22px 11px 22px;border-bottom:1px solid var(--rule);font-size:13px}
+.fe .sq{font-family:var(--mono);font-size:11px;color:var(--ink-4);padding-top:2px}
+.fe .ty{font-weight:650;color:var(--ink)}
+.fe .bb{font-family:var(--mono);font-size:12px;font-weight:650;text-align:right;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.fe .meta{grid-column:2 / 4;color:var(--ink-3);font-size:12px;line-height:1.4}
+.fe .src{display:inline-flex;align-items:center;gap:4px}
+.fe .src i{width:6px;height:6px;border-radius:50%;background:var(--ink-4);display:inline-block}
+.fe.o-floor .src i{background:var(--wort)}
+.fe.o-desk .src i{background:var(--copper)}
+.fe .tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border-radius:4px;margin-left:4px;vertical-align:1px}
+.fe .tag.rev{background:var(--flag-soft);color:var(--flag)}
+.fe .tag.dec{background:var(--paper-3);color:var(--ink-3)}
+.fe.reversed .ty,.fe.reversed .bb{text-decoration:line-through;text-decoration-color:var(--ink-4);color:var(--ink-3)}
+.fe.new{animation:arrive 2.4s var(--ease)}
+@keyframes arrive{0%{background:rgba(245,165,36,.30)}100%{background:transparent}}
+
+/* drawer */
+.scrim{position:absolute;inset:0;background:rgba(29,28,25,.16);opacity:0;pointer-events:none;transition:opacity .2s;z-index:8}
+.drawer{position:absolute;top:0;right:0;bottom:0;width:min(600px,100%);background:var(--paper);box-shadow:-1px 0 0 var(--rule-2),-24px 0 48px -24px rgba(29,28,25,.25);transform:translateX(102%);transition:transform .26s var(--ease);z-index:9;display:flex;flex-direction:column}
+.desk.open .scrim{opacity:1;pointer-events:auto}
+.desk.open .drawer{transform:none}
+.drawer .dh{padding:22px 24px 16px;border-bottom:1px solid var(--rule);display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:start}
+.drawer .dh h3{margin:2px 0 0;font-size:19px;letter-spacing:-.015em;line-height:1.25}
+.drawer .dh .tot{grid-column:1/2;display:flex;align-items:baseline;gap:8px;margin-top:6px}
+.drawer .dh .tot b{font-family:var(--mono);font-size:26px;letter-spacing:-.02em}
+.drawer .dh .tot span{font-size:13px;color:var(--ink-3)}
+.x{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;box-shadow:inset 0 0 0 1px var(--rule-2);grid-row:1/3;grid-column:2}
+.x:hover{background:var(--paper-2)}
+.dbody{flex:1;overflow:auto;padding:6px 24px 24px}
+.dbody p.note{font-size:13px;color:var(--ink-3);margin:12px 0}
+table.ev{width:100%;border-collapse:collapse;font-size:13px}
+table.ev th{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);text-align:left;padding:12px 6px 8px;border-bottom:1px solid var(--rule-2);position:sticky;top:0;background:var(--paper)}
+table.ev td{padding:9px 6px;border-bottom:1px solid var(--rule);vertical-align:top}
+table.ev td.r,table.ev th.r{text-align:right}
+table.ev td.m{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+table.ev td small{display:block;color:var(--ink-3);font-size:11.5px}
+table.ev tr.rv td{color:var(--ink-3)}
+table.ev tr.rv td.m{color:var(--flag)}
+table.ev tr.struck td.m,table.ev tr.struck td.t{text-decoration:line-through;text-decoration-color:var(--ink-4)}
+table.ev tr.new td{animation:arrive 2.4s var(--ease)}
+table.ev tfoot td{font-weight:700;border-bottom:0;border-top:2px solid var(--ink);padding-top:10px}
+.formula{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+.formula button{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;text-align:left;padding:10px 12px;border-radius:10px;box-shadow:inset 0 0 0 1px var(--rule);font-size:13px}
+.formula button:hover{background:var(--paper-2)}
+.formula .op{font-family:var(--mono);color:var(--ink-3);font-weight:700;text-align:center}
+.formula .m{font-family:var(--mono);font-weight:650}
+.pass{color:var(--pass);font-weight:650}
+.fail{color:var(--flag);font-weight:650}
+
+/* flying event chip */
+.chip{position:fixed;z-index:50;pointer-events:none;display:flex;align-items:center;gap:8px;height:34px;padding:0 14px 0 10px;border-radius:99px;background:#111;color:#fff;font-size:13px;font-weight:650;white-space:nowrap;box-shadow:0 10px 24px rgba(0,0,0,.3)}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--wort)}
+
+/* narrow: stack */
+@media (max-width:1240px){
+  .stage{grid-template-columns:1fr;padding:6px 20px 40px}
+  .phone-col{position:static}
+  .col-label{align-self:center;padding-left:0}
+  .wire{position:relative;top:0;height:64px;margin:6px 0}
+  .wire::before{top:6px;bottom:6px;left:50%}
+  .wire .pill{writing-mode:horizontal-tb;transform:none;margin-top:16px;padding:6px 14px;height:max-content;width:max-content}
+  .wire .pill .dot{margin:0 6px 0 0}
+  @keyframes run{0%{top:6px;opacity:0}10%{opacity:1}90%{opacity:1}100%{top:calc(100% - 6px);opacity:0}}
+  .top{flex-wrap:wrap;padding:16px 20px 8px}
+}
+@media (max-width:900px){
+  .checks{grid-template-columns:1fr 1fr}
+  .ck:nth-child(2){border-right:0}
+  .ck:nth-child(-n+2){border-bottom:1px solid var(--rule)}
+  .ck{padding-left:22px!important;padding-right:22px!important}
+  .dgrid{grid-template-columns:1fr}
+  .formcol{border-right:0;border-bottom:1px solid var(--rule);padding:20px 22px}
+  .dhead{flex-direction:column;align-items:flex-start;padding:22px}
+  .feed{max-height:520px}
+}
+@media (max-width:460px){
+  .phone{zoom:.84}
+  .stage{padding:6px 14px 32px}
+  .top .rule{flex-basis:100%;order:3;margin:0}
+  .fline .l em{display:none}
+  .checks{grid-template-columns:1fr}
+  .ck{border-right:0!important;border-bottom:1px solid var(--rule)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}
+}
+</style>
+</head>
+<body>
+<!--
+Prototype 2 of 3, Confident direction. Throwaway. Self-contained, no network.
+Every number on the desk is summed from one append-only event list. Floor entries go to an outbox first.
+-->
+<header class="top">
+  <div class="mark"><i aria-hidden="true"></i>[Product] <small>Sample Brewing Co.</small></div>
+  <p class="rule">Every number comes from a record of what happened, and you can open it. <b>Log something on the floor, then watch the desk.</b></p>
+  <button class="btn-ghost" id="reset" type="button">Reset sample data</button>
+</header>
+
+<main class="stage">
+  <section class="phone-col" aria-label="Floor app on a phone">
+    <div class="col-label"><b>Floor</b> · Maya R., cellar · her phone</div>
+    <div class="phone">
+      <div class="screen" id="screen">
+        <div class="island" aria-hidden="true"></div>
+        <div class="sbar" aria-hidden="true"><span>6:58</span><span class="ic" id="sbarIc"></span></div>
+        <div class="appbar" id="appbar"></div>
+        <div class="offbar" id="offbar" role="status"></div>
+        <div class="content" id="content"></div>
+        <div class="toast" id="toast" role="status" aria-live="polite"><p id="toastMsg"></p><button type="button" id="toastUndo">Undo</button></div>
+        <nav class="tabbar" id="tabbar" aria-label="Floor sections"></nav>
+      </div>
+    </div>
+  </section>
+
+  <div class="wire" id="wire" aria-hidden="true"><span class="pulse"></span><span class="pill" id="wirePill"><span class="dot"></span> Ledger sync · live</span></div>
+
+  <section class="desk-col" aria-label="Desk: period close">
+    <div class="col-label"><b>Desk</b> · Dana K., owner · laptop</div>
+    <div class="desk" id="desk">
+      <div id="deskMain"></div>
+      <div class="scrim" id="scrim"></div>
+      <aside class="drawer" id="drawer" role="dialog" aria-modal="false" aria-labelledby="drawerTitle"></aside>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------------- reference data ---------------- */
+const BATCH = {
+  221:["Daylight","Session IPA"], 223:["Daylight","Session IPA"], 224:["Copper Line","Amber Lager"],
+  225:["Sunday Best","Kolsch"], 226:["Low Tide","West Coast IPA"], 227:["Night Shift","Oatmeal Stout"],
+  229:["Field Notes","Pilsner"], 230:["Hazy Ridge","Hazy IPA"], 231:["Porch Light","Pale Ale"]
+};
+const COLOR = {227:"dark",229:"pale",225:"pale"};
+const TANKS = [
+  {n:1,k:"FV",cap:33},{n:2,k:"FV",cap:33},{n:3,k:"FV",cap:17},{n:4,k:"FV",cap:33},
+  {n:5,k:"FV",cap:66},{n:6,k:"FV",cap:33},{n:7,k:"BT",cap:33},{n:8,k:"BT",cap:33}
+];
+const LOTS = {
+  "M-4471":{name:"2-Row",unit:"lb",start:2150},
+  "M-4502":{name:"Crystal 40",unit:"lb",start:240},
+  "22-091":{name:"Magnum",unit:"lb",start:18},
+  "22-118":{name:"Citra",unit:"lb",start:44},
+  "Y-0912":{name:"Chico yeast",unit:"bricks",start:6}
+};
+const LINES = [
+  {s:"A. Beer in cellars"},
+  {n:1,l:"On hand, first of month"},
+  {n:2,l:"Produced by fermentation"},
+  {n:3,l:"Received in bond from other breweries"},
+  {n:4,l:"Beer returned to the brewery"},
+  {n:5,l:"Total beer to account for",calc:[1,2,3,4],sign:[1,1,1,1],hint:"lines 1 to 4"},
+  {s:"B. Removed from cellars"},
+  {n:6,l:"Racked into kegs"},
+  {n:7,l:"Canned or bottled"},
+  {n:8,l:"Laboratory samples"},
+  {n:9,l:"Destroyed in cellars"},
+  {n:10,l:"Losses, racking and filtering"},
+  {n:11,l:"On hand, end of month",calc:[5,6,7,8,9,10],sign:[1,-1,-1,-1,-1,-1],hint:"line 5 less 6 to 10"},
+  {s:"C. Packaged beer, kegs and cans"},
+  {n:12,l:"On hand, first of month"},
+  {n:13,l:"Received from cellars"},
+  {n:14,l:"Removed tax-paid, distributors"},
+  {n:15,l:"Removed tax-paid, taproom"},
+  {n:16,l:"Removed for export"},
+  {n:17,l:"Breakage and losses, packaged"},
+  {n:18,l:"On hand, end of month",calc:[12,13,14,15,16,17],sign:[1,1,-1,-1,-1,-1],hint:"12 and 13 less 14 to 17"},
+  {s:"D. Memo"},
+  {n:19,l:"Moved between cellar vessels",memo:true,hint:"nets to zero"}
+];
+const LINE = {}; LINES.forEach(x=>{ if(x.n) LINE[x.n]=x; });
+
+const BREW = [
+  {id:"mash",t:"Mash in",tg:"152°F · 60 min rest",d:"Strike water 164°F, 18 bbl"},
+  {id:"grain1",t:"Deduct base malt",tg:"650 lb",lot:"M-4471",qty:650},
+  {id:"grain2",t:"Deduct specialty malt",tg:"55 lb",lot:"M-4502",qty:55},
+  {id:"sparge",t:"Vorlauf and sparge",tg:"168°F · pre-boil 1.044"},
+  {id:"boil",t:"Start the boil",tg:"60 min · rolling"},
+  {id:"hop1",t:"Bittering hops at 60 min",tg:"1.5 lb",lot:"22-091",qty:1.5},
+  {id:"hop2",t:"Whirlpool hops at flameout",tg:"11 lb",lot:"22-118",qty:11},
+  {id:"ko",t:"Knock out to tank 3",tg:"66°F · 15.20 bbl",bbl:15.2},
+  {id:"yeast",t:"Pitch yeast",tg:"2 bricks",lot:"Y-0912",qty:2},
+  {id:"og",t:"Original gravity",tg:"1.052 at 66°F",og:[1.052,66]}
+];
+
+/* ---------------- state ---------------- */
+let S, uid=0;
+const MAYA = {by:"Maya R.",via:"Maya's phone"}, DANA = {by:"Dana K.",via:"Desk"};
+
+function blankMeta(){ const m={}; TANKS.forEach(t=>m[t.n]={batch:null,stage:"Clean"}); return m; }
+
+function seedEvents(){
+  const L=[];
+  const E=(d,t,type,o)=>L.push(Object.assign({id:"s"+(++uid),d,t,type,lines:{},tanks:{},origin:"seed"},o));
+  const JON={by:"Jon T.",via:"Floor tablet"}, SQ={by:"Square POS",via:"Square sync"}, OCT={by:"October close",via:"Ledger"};
+  // opening balances, one per vessel
+  E("11-01","00:00","Opening balance",Object.assign({batch:226,tank:1,bbl:30.00,lines:{1:30.00},tanks:{1:30.00},metaSet:{1:{batch:226,stage:"Fermenting",since:-7}}},OCT));
+  E("11-01","00:00","Opening balance",Object.assign({batch:224,tank:2,bbl:28.30,lines:{1:28.30},tanks:{2:28.30},metaSet:{2:{batch:224,stage:"Conditioning",since:-19}}},OCT));
+  E("11-01","00:00","Opening balance",Object.assign({batch:225,tank:6,bbl:29.30,lines:{1:29.30},tanks:{6:29.30},metaSet:{6:{batch:225,stage:"Fermenting",since:-3}}},OCT));
+  E("11-01","00:00","Opening balance",Object.assign({batch:223,tank:8,bbl:29.00,lines:{1:29.00},tanks:{8:29.00},metaSet:{8:{batch:223,stage:"Carbonating",since:-24}}},OCT));
+  E("11-01","00:00","Opening balance, packaged",Object.assign({batch:"Various",tank:null,bbl:64.30,lines:{12:64.30},detail:"412 kegs and cases in the cold room"},OCT));
+  E("11-02","08:10","Removal, distributor",Object.assign({batch:221,tank:null,bbl:9.50,lines:{14:9.50},detail:"Hopline Distributing pickup, 19 half-barrel kegs"},JON));
+  E("11-05","09:20","Transfer",Object.assign({batch:224,tank:"2 to 7",bbl:27.80,lines:{19:27.80},tanks:{2:-27.80,7:27.80},metaSet:{7:{batch:224,stage:"Carbonating",since:-19},2:{batch:null,stage:"Needs CIP"}}},MAYA));
+  E("11-05","09:21","Loss, racking",Object.assign({batch:224,tank:2,bbl:0.50,lines:{10:0.50},tanks:{2:-0.50},detail:"Left in tank 2 after transfer"},MAYA));
+  E("11-06","07:05","Brew",Object.assign({batch:229,tank:2,bbl:30.10,lines:{2:30.10},tanks:{2:30.10},metaSet:{2:{batch:229,stage:"Fermenting",since:6}}},MAYA));
+  E("11-07","23:00","Taproom sales",Object.assign({batch:"Various",tank:null,bbl:3.42,lines:{15:3.42},detail:"Square batch, Nov 1 to 7"},SQ));
+  E("11-09","11:30","Packaging, kegs",Object.assign({batch:223,tank:8,bbl:7.00,lines:{6:7.00,13:7.00},tanks:{8:-7.00},detail:"14 half-barrel kegs"},JON));
+  E("11-09","13:45","Packaging, cans",Object.assign({batch:223,tank:8,bbl:21.48,lines:{7:21.48,13:21.48},tanks:{8:-21.48},detail:"222 cases, 24 x 16 oz"},JON));
+  E("11-09","13:50","Loss, packaging",Object.assign({batch:223,tank:8,bbl:0.52,lines:{10:0.52},tanks:{8:-0.52},metaSet:{8:{batch:null,stage:"Clean"}},detail:"Left in tank 8 after the run"},JON));
+  E("11-10","10:15","Lab sample",Object.assign({batch:225,tank:6,bbl:0.05,lines:{8:0.05},tanks:{6:-0.05}},MAYA));
+  E("11-12","14:00","Beer returned",Object.assign({batch:221,tank:null,bbl:1.50,lines:{4:1.50},detail:"3 kegs back from Hopline, off flavor"},DANA));
+  E("11-13","08:30","Destroyed",Object.assign({batch:221,tank:null,bbl:1.50,lines:{9:1.50},detail:"Poured to drain, witnessed by Dana K."},JON));
+  E("11-14","23:00","Taproom sales",Object.assign({batch:"Various",tank:null,bbl:3.88,lines:{15:3.88},detail:"Square batch, Nov 8 to 14"},SQ));
+  E("11-16","08:20","Removal, distributor",Object.assign({batch:"Various",tank:null,bbl:12.50,lines:{14:12.50},detail:"Hopline Distributing pickup"},JON));
+  E("11-18","06:50","Brew",Object.assign({batch:227,tank:5,bbl:58.20,lines:{2:58.20},tanks:{5:58.20},metaSet:{5:{batch:227,stage:"Fermenting",since:18}}},MAYA));
+  E("11-20","15:10","Loss, dry hop",Object.assign({batch:226,tank:1,bbl:0.60,lines:{10:0.60},tanks:{1:-0.60},metaSet:{1:{batch:226,stage:"Dry hopped",since:-7}},detail:"Hop absorption"},MAYA));
+  E("11-21","23:00","Taproom sales",Object.assign({batch:"Various",tank:null,bbl:3.65,lines:{15:3.65},detail:"Square batch, Nov 15 to 22"},SQ));
+  E("11-23","07:00","Brew",Object.assign({batch:230,tank:4,bbl:30.60,lines:{2:30.60},tanks:{4:30.60},metaSet:{4:{batch:230,stage:"Fermenting",since:23}}},MAYA));
+  E("11-24","10:40","Lab sample",Object.assign({batch:229,tank:2,bbl:0.07,lines:{8:0.07},tanks:{2:-0.07}},MAYA));
+  E("11-24","16:00","Stage change",Object.assign({batch:229,tank:2,bbl:null,metaSet:{2:{batch:229,stage:"Lagering",since:6}},detail:"Dropped to 34°F"},MAYA));
+  E("11-25","09:05","Loss, yeast dump",Object.assign({batch:225,tank:6,bbl:0.40,lines:{10:0.40},tanks:{6:-0.40},metaSet:{6:{batch:225,stage:"Crashing",since:-3}}},MAYA));
+  E("11-27","12:30","Packaged breakage",Object.assign({batch:223,tank:null,bbl:0.19,lines:{17:0.19},detail:"2 cases crushed on the pallet"},JON));
+  E("11-28","08:15","Removal, distributor",Object.assign({batch:"Various",tank:null,bbl:8.75,lines:{14:8.75},detail:"Hopline Distributing pickup"},JON));
+  E("11-30","06:40","Month-end count",Object.assign({batch:null,tank:"all",bbl:null,detail:"8 vessels dipped, cold room counted"},JON));
+  const R=(d,t,tank,g,temp,who)=>E(d,t,"Reading",Object.assign({batch:null,tank,bbl:null,reading:{g,temp}},who||MAYA));
+  [["11-23","07:40",1.062,66],["11-24","07:10",1.050,68],["11-25","07:05",1.036,69],["11-26","07:20",1.027,68],["11-27","07:00",1.021,68],["11-28","07:15",1.018,68],["11-29","07:10",1.016,68]].forEach(r=>R(r[0],r[1],4,r[2],r[3]));
+  [["11-18","09:00",1.072,65],["11-20","07:30",1.050,66],["11-22","07:30",1.034,66],["11-24","07:20",1.026,66],["11-26","07:25",1.022,66],["11-29","07:20",1.020,66]].forEach(r=>R(r[0],r[1],5,r[2],r[3]));
+  [["11-12","07:30",1.014,64],["11-20","07:30",1.012,64],["11-29","07:00",1.011,62]].forEach(r=>R(r[0],r[1],1,r[2],r[3]));
+  [["11-06","09:00",1.048,52],["11-12","07:35",1.020,52],["11-18","07:40",1.010,54],["11-29","07:05",1.009,34]].forEach(r=>R(r[0],r[1],2,r[2],r[3]));
+  [["11-10","10:10",1.010,62],["11-20","07:40",1.008,62],["11-29","07:30",1.008,36]].forEach(r=>R(r[0],r[1],6,r[2],r[3],{by:"Jon T.",via:"Floor tablet"}));
+  [["11-16","08:00",1.011,34],["11-29","07:35",1.010,34]].forEach(r=>R(r[0],r[1],7,r[2],r[3],{by:"Jon T.",via:"Floor tablet"}));
+  L.sort((a,b)=> (a.d+a.t).localeCompare(b.d+b.t));
+  let seq=1001; L.forEach(e=>{ e.seq=seq++; });
+  return {list:L, seq};
+}
+
+function init(){
+  uid=0;
+  const sd=seedEvents();
+  S={
+    ledger:sd.list, outbox:[], seq:sd.seq, online:true, syncing:false, clock:7*60+2,
+    screen:"tanks", tank:4, text:"",
+    tr:{src:null,dst:null,vol:0,empty:true},
+    pk:{kegs:20,cases:180,empty:true},
+    drawer:null, closed:null, flash:{}, delta:{}, newIds:{}
+  };
+}
+
+/* ---------------- derived state ---------------- */
+function view(events){
+  const reversedBy={}; events.forEach(e=>{ if(e.reverses) reversedBy[e.reverses]=e; });
+  const vol={}, meta=blankMeta(), lines={}, readings={}, lotsUsed={}, steps={}, clears={};
+  TANKS.forEach(t=>{vol[t.n]=0; readings[t.n]=[];});
+  for(let i=1;i<=19;i++) lines[i]=0;
+  events.forEach(e=>{
+    Object.keys(e.tanks||{}).forEach(k=>vol[k]=r2(vol[k]+e.tanks[k]));
+    if(!e.dec) Object.keys(e.lines||{}).forEach(k=>lines[k]=r2(lines[k]+e.lines[k]));
+    if(e.metaSet) Object.keys(e.metaSet).forEach(k=>meta[k]=Object.assign({},e.metaSet[k]));
+    if(e.lotUse) Object.keys(e.lotUse).forEach(k=>lotsUsed[k]=r2((lotsUsed[k]||0)+e.lotUse[k]));
+    if(e.reverses) return;
+    const live=!reversedBy[e.id];
+    if(e.reading && live) readings[e.tank].push(e);
+    if(e.step && live) steps[e.step]=e;
+    if(e.clears && live) clears[e.clears]=e;
+  });
+  return {vol,meta,lines,readings,lotsUsed,steps,clears,reversedBy};
+}
+function floorView(){ return view(S.ledger.concat(S.outbox)); }
+function deskView(){ return view(S.ledger); }
+function lineValue(L,n){
+  const d=LINE[n]; if(!d.calc) return L[n];
+  return r2(d.calc.reduce((a,k,i)=>a+d.sign[i]*lineValue(L,k),0));
+}
+function r2(x){ return Math.round(x*100)/100; }
+function f2(x){ const v=r2(x); return (Object.is(v,-0)?0:v).toFixed(2); }
+function fdate(d){ const p=d.split("-"); return ["","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+p[0]]+" "+(+p[1]); }
+function nextTime(){ S.clock+= 2+Math.floor(Math.random()*3); const h=Math.floor(S.clock/60), m=S.clock%60; return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0"); }
+function bname(b){ return BATCH[b]?BATCH[b][0]:""; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function stageTape(st){
+  const cls={Fermenting:"",Conditioning:"cold",Carbonating:"cold",Lagering:"cold",Crashing:"cold","Dry hopped":"hop",Clean:"clean","Needs CIP":"cip"}[st];
+  return '<span class="tape '+(cls||"")+'">'+esc(st)+'</span>';
+}
+
+/* ---------------- icons ---------------- */
+const I={
+  chev:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
+  back:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  mic:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>',
+  check:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  checkL:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  bang:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M12 6v8M12 18.5v.5"/></svg>',
+  x:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  undo:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>',
+  tanks:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 4h5v13l-2.5 3L6 17zM13 4h5v13l-2.5 3L13 17z"/></svg>',
+  move:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>',
+  brew:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h14v8a3 3 0 01-3 3H8a3 3 0 01-3-3zM3 9h18M9 4c0 1.5 1 1.5 1 3M14 4c0 1.5 1 1.5 1 3"/></svg>',
+  box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg>',
+  drop:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z"/></svg>',
+  can:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M7 5h10v15H7zM9 3h6"/></svg>',
+  pot:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M5 9h14v9a2 2 0 01-2 2H7a2 2 0 01-2-2zM3 9h18"/></svg>'
+};
+
+/* ---------------- floor rendering ---------------- */
+const $=id=>document.getElementById(id);
+function vesselHTML(t,v,meta){
+  const pct=Math.max(0,Math.min(100,(v.vol[t.n]/t.cap)*100));
+  const shade=COLOR[meta.batch]||"";
+  return '<span class="vessel" aria-hidden="true"><small>'+t.k+'</small><span class="lvl '+shade+'" style="height:'+pct.toFixed(0)+'%"></span><b>'+t.n+'</b></span>';
+}
+function latest(v,n){ const r=v.readings[n]; return r.length?r[r.length-1]:null; }
+
+function renderChrome(){
+  const scr=$("screen");
+  scr.classList.toggle("offline",!S.online);
+  const q=S.outbox.length;
+  $("sbarIc").innerHTML = S.online
+    ? '<svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="15" height="8" rx="1.6" fill="currentColor"/></svg>'
+    : '<svg width="18" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 00-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="15" height="8" rx="1.6" fill="currentColor"/></svg>';
+  $("offbar").innerHTML = q
+    ? 'Offline. <b>'+q+' '+(q===1?"entry":"entries")+'</b> saved on this phone. They send when signal comes back.'
+    : 'Offline. Keep working. Entries save on this phone and send when signal comes back.';
+  const tabs=[["tanks","Today",I.tanks],["transfer","Transfer",I.move],["brew","Brew day",I.brew],["entries","Entries",I.box]];
+  const cur = S.screen==="tank"||S.screen==="package" ? "tanks" : S.screen;
+  $("tabbar").innerHTML = tabs.map(t=>'<button class="tab" type="button" data-go="'+t[0]+'"'+(cur===t[0]?' aria-current="page"':'')+'>'+t[2]+t[1]+(t[0]==="entries"?'<span class="badge" id="obadge"'+(q?'':' hidden')+'>'+q+'</span>':'')+'</button>').join("");
+  const w=$("wire"); w.classList.toggle("off",!S.online); w.classList.toggle("syncing",S.syncing);
+  $("wirePill").innerHTML='<span class="dot"></span> '+(S.syncing?"Ledger sync · sending":(!S.online?"Phone offline · "+q+" waiting":"Ledger sync · live"));
+  renderAppbar();
+}
+function renderAppbar(){
+  const titles={tanks:"Today",tank:"Tank "+S.tank,transfer:"Transfer",brew:"Brew day",entries:"Your entries",package:"Package tank 7"};
+  const sub={tanks:"Mon, Nov 30 · Sample Brewing Co.",tank:"Back to today",transfer:"Move beer between vessels",brew:"Batch 231 · tank 3",entries:"Outbox and undo",package:"Batch 224 · Copper Line"};
+  const back = (S.screen==="tank"||S.screen==="package");
+  $("appbar").innerHTML =
+    (back?'<button class="back" type="button" data-go="'+(S.screen==="package"?"tank":"tanks")+'" aria-label="Back">'+I.back+'</button>':'')+
+    '<div class="ttl"><small>'+esc(sub[S.screen])+'</small><h2>'+esc(titles[S.screen])+'</h2></div>'+
+    '<button class="net" type="button" role="switch" id="net" aria-checked="'+(!S.online)+'" aria-label="Offline mode"><span class="d"></span>'+(S.online?"Online":"Offline")+'</button>';
+}
+
+function renderFloor(){
+  renderChrome();
+  const v=floorView();
+  const c=$("content"); let h="";
+  if(S.screen==="tanks") h=tanksScreen(v);
+  else if(S.screen==="tank") h=tankScreen(v);
+  else if(S.screen==="transfer") h=transferScreen(v);
+  else if(S.screen==="brew") h=brewScreen(v);
+  else if(S.screen==="entries") h=entriesScreen(v);
+  else if(S.screen==="package") h=packageScreen(v);
+  c.innerHTML=h;
+  if(S.screen==="tank") updateParse();
+}
+
+function tanksScreen(v){
+  const brewDone=!!v.steps.ko, pkDone=v.meta[7].batch!==224;
+  let h='<div class="sect">Due today</div><div class="tasks">'+
+    '<button class="task'+(brewDone?" done":"")+'" type="button" data-go="brew"><span class="k">'+I.pot+'</span><span class="t">Brew Porch Light into tank 3<small>'+(brewDone?"Knocked out, fermenting":"Recipe, 10 steps, 15 bbl")+'</small></span><span class="chev">'+I.chev+'</span></button>'+
+    '<button class="task'+(pkDone?" done":"")+'" type="button" data-pack="1"><span class="k">'+I.can+'</span><span class="t">Package tank 7<small>'+(pkDone?"Run posted":"Copper Line, kegs and cans")+'</small></span><span class="chev">'+I.chev+'</span></button>'+
+    '<button class="task" type="button" data-tank="4"><span class="k">'+I.drop+'</span><span class="t">Gravity on tanks 4 and 5<small>Morning readings</small></span><span class="chev">'+I.chev+'</span></button>'+
+    '</div><div class="sect">Tanks</div><div class="tlist">';
+  TANKS.forEach(t=>{
+    const m=v.meta[t.n], r=latest(v,t.n), has=m.batch!=null && v.vol[t.n]>0;
+    h+='<button class="trow" type="button" data-tank="'+t.n+'" aria-label="Tank '+t.n+'">'+vesselHTML(t,v,m)+
+      '<span class="who"><b>'+(has?esc(bname(m.batch)):(t.n===3&&!brewDone?"Brewing today":"Empty"))+'</b><span>'+(has?esc(BATCH[m.batch][1])+' · batch '+m.batch:t.cap+' bbl '+(t.k==="FV"?"fermenter":"brite"))+'</span>'+stageTape(m.stage)+'</span>'+
+      '<span class="read">'+(has&&r?'<div class="g">'+r.reading.g.toFixed(3)+'</div><div class="tp">'+r.reading.temp+'°F</div>':'')+'<div class="vol">'+(has?f2(v.vol[t.n])+" bbl":"")+'</div></span>'+
+      '<span class="chev">'+I.chev+'</span></button>';
+  });
+  return h+'</div>';
+}
+
+function sparkSVG(rs){
+  if(rs.length<2) return '<svg viewBox="0 0 300 74"><text x="0" y="40" fill="rgba(244,242,236,.45)" font-size="13" font-family="sans-serif">One reading so far</text></svg>';
+  const gs=rs.map(r=>r.reading.g), max=Math.max.apply(null,gs), min=Math.min.apply(null,gs.concat([1.008]));
+  const W=300,H=74,p=6;
+  const pts=rs.map((r,i)=>[p+i*(W-2*p)/(rs.length-1), p+(max-r.reading.g)/((max-min)||1)*(H-2*p)]);
+  const d=pts.map((q,i)=>(i?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1)).join(" ");
+  const last=pts[pts.length-1];
+  return '<svg viewBox="0 0 300 74" preserveAspectRatio="none"><path d="'+d+' L'+last[0].toFixed(1)+' '+H+' L'+p+' '+H+' Z" fill="rgba(245,165,36,.12)"/><path d="'+d+'" fill="none" stroke="#F5A524" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'+pts.map(q=>'<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="2.6" fill="#F5A524"/>').join("")+'<circle cx="'+last[0].toFixed(1)+'" cy="'+last[1].toFixed(1)+'" r="5" fill="none" stroke="#F4F2EC" stroke-width="2"/></svg>';
+}
+
+function tankScreen(v){
+  const t=TANKS[S.tank-1], m=v.meta[t.n], r=latest(v,t.n), has=m.batch!=null&&v.vol[t.n]>0;
+  const rs=v.readings[t.n].slice(-8);
+  let h='<div class="hero">'+vesselHTML(t,v,m)+'<div><h3>'+(has?esc(bname(m.batch)):"Empty")+'</h3><p>'+(has?esc(BATCH[m.batch][1])+' · batch '+m.batch+' · ':'')+t.k+', '+t.cap+' bbl</p>'+stageTape(m.stage)+'</div></div>';
+  if(has){
+    h+='<div class="stats"><div class="stat"><small>Gravity</small><b>'+(r?r.reading.g.toFixed(3):"none")+'</b><span>'+(r?fdate(r.d)+" "+r.t:"")+'</span></div>'+
+      '<div class="stat"><small>Temp</small><b class="c">'+(r?r.reading.temp+"°":"none")+'</b><span>°F</span></div>'+
+      '<div class="stat"><small>Volume</small><b>'+f2(v.vol[t.n])+'</b><span>bbl'+(m.since!=null?" · day "+(30-m.since+1):"")+'</span></div></div>';
+    h+='<div class="spark"><div class="h"><span>Gravity, last '+rs.length+' readings</span><span>'+(rs.length?rs[0].reading.g.toFixed(3)+" to "+rs[rs.length-1].reading.g.toFixed(3):"")+'</span></div>'+sparkSVG(rs)+'</div>';
+  }
+  h+='<div class="logcard"><label for="rin">Log a reading. Type it or say it.</label><div class="logrow"><input id="rin" type="text" autocomplete="off" spellcheck="false" placeholder="tank '+t.n+', gravity 1.012, 68 degrees" value="'+esc(S.text)+'"><button class="mic" id="mic" type="button" aria-label="Speak the reading">'+I.mic+'</button></div>'+
+    '<div class="listen-note" id="lnote" aria-live="polite"></div><div class="parsed" id="parsed"></div><button class="big" id="logBtn" type="button" disabled>Log reading</button></div>';
+  h+='<div class="actions">';
+  if(has) h+='<button class="big alt" type="button" data-xfer="'+t.n+'">Transfer out</button>';
+  if(t.n===7&&m.batch===224) h+='<button class="big alt" type="button" data-pack="1">Package</button>';
+  h+='</div>';
+  const mine=myEntries().filter(e=>String(e.tank).split(" ").indexOf(String(t.n))>=0);
+  h+='<div class="sect">Your entries on tank '+t.n+'</div>'+(mine.length?'<div class="mine">'+mine.map(entryHTML).join("")+'</div>':'<div class="empty">Nothing from you on this tank today.</div>');
+  return h;
+}
+
+function transferScreen(v){
+  const tr=S.tr;
+  const hasBeer=n=>v.meta[n].batch!=null&&v.vol[n]>0;
+  let h='<div class="sect">From</div><div class="pick">'+TANKS.map(t=>'<button class="ptile" type="button" data-src="'+t.n+'" aria-pressed="'+(tr.src===t.n)+'"'+(hasBeer(t.n)?'':' disabled')+'><b>'+t.n+'</b><small>'+(hasBeer(t.n)?esc(bname(v.meta[t.n].batch)):"empty")+'</small></button>').join("")+'</div>';
+  h+='<div class="sect">To</div><div class="pick">'+TANKS.map(t=>{
+    const ok=tr.src && t.n!==tr.src && !hasBeer(t.n) && v.meta[t.n].stage==="Clean" && t.cap>=tr.vol;
+    return '<button class="ptile" type="button" data-dst="'+t.n+'" aria-pressed="'+(tr.dst===t.n)+'"'+(ok?'':' disabled')+'><b>'+t.n+'</b><small>'+(hasBeer(t.n)?esc(bname(v.meta[t.n].batch)):(v.meta[t.n].stage==="Clean"?"clean":"needs CIP"))+'</small></button>';
+  }).join("")+'</div>';
+  if(tr.src){
+    const have=v.vol[tr.src], loss=r2(have-tr.vol);
+    h+='<div class="sect">Volume</div><div class="volbox"><div class="v num" id="tvol">'+f2(tr.vol)+' <small>bbl</small></div><div class="of">Tank '+tr.src+' holds '+f2(have)+' bbl</div>'+
+      '<div class="steps4"><button type="button" data-dv="-1">-1</button><button type="button" data-dv="-0.1">-0.1</button><button type="button" data-dv="0.1">+0.1</button><button type="button" data-dv="1">+1</button></div></div>'+
+      '<button class="toggle" type="button" role="switch" data-empty="1" aria-checked="'+tr.empty+'"><span class="sw"></span><span>Tank '+tr.src+' is empty after this<small>'+(tr.empty&&loss>0?f2(loss)+" bbl left behind posts as a racking loss":"Remaining beer stays in tank "+tr.src)+'</small></span></button>';
+  }
+  const ok=tr.src&&tr.dst&&tr.vol>0&&tr.vol<=v.vol[tr.src];
+  h+='<button class="big" type="button" id="postXfer"'+(ok?'':' disabled')+'>'+(ok?"Move "+f2(tr.vol)+" bbl, tank "+tr.src+" to "+tr.dst:"Pick both tanks")+'</button>';
+  return h;
+}
+
+function packageScreen(v){
+  const have=v.vol[7];
+  if(v.meta[7].batch!==224||have<=0) return '<div class="empty">Tank 7 has been packaged. The run is in your entries.</div>';
+  const kb=r2(S.pk.kegs*0.5), cb=r2(S.pk.cases*0.0968), tot=r2(kb+cb), loss=r2(have-tot);
+  let h='<div class="hero">'+vesselHTML(TANKS[6],v,v.meta[7])+'<div><h3>Copper Line</h3><p>Amber Lager · batch 224 · '+f2(have)+' bbl</p>'+stageTape(v.meta[7].stage)+'</div></div>';
+  h+='<div class="pk"><div><b>Half-barrel kegs</b><span>'+f2(kb)+' bbl</span></div><div class="ctl"><button class="stp" type="button" data-pkk="-1" aria-label="One keg fewer">-</button><output class="num">'+S.pk.kegs+'</output><button class="stp" type="button" data-pkk="1" aria-label="One keg more">+</button></div></div>';
+  h+='<div class="pk"><div><b>Cases, 24 x 16 oz cans</b><span>'+f2(cb)+' bbl</span></div><div class="ctl"><button class="stp" type="button" data-pkc="-10" aria-label="Ten cases fewer">-</button><output class="num">'+S.pk.cases+'</output><button class="stp" type="button" data-pkc="10" aria-label="Ten cases more">+</button></div></div>';
+  h+='<div class="sum"><span>Packaged</span><b>'+f2(tot)+' bbl</b></div>';
+  h+='<button class="toggle" type="button" role="switch" data-pkempty="1" aria-checked="'+S.pk.empty+'"><span class="sw"></span><span>Tank 7 is empty after the run<small>'+(S.pk.empty&&loss>0?f2(loss)+" bbl left behind posts as a packaging loss":"Remaining beer stays in tank 7")+'</small></span></button>';
+  const ok=tot>0&&tot<=have;
+  if(!ok) h+='<p class="warn">That is more than tank 7 holds.</p>';
+  h+='<button class="big" id="postPack" type="button"'+(ok?'':' disabled')+'>Post packaging run</button>';
+  return h;
+}
+
+function lotLeft(v,lot){ return r2(LOTS[lot].start-(v.lotsUsed[lot]||0)); }
+function brewScreen(v){
+  const done=BREW.filter(s=>v.steps[s.id]).length;
+  const nextIdx=BREW.findIndex(s=>!v.steps[s.id]);
+  let h='<div class="recipe"><small>Recipe · batch 231</small><h3>Porch Light Pale Ale</h3><p>15 bbl into tank 3 · OG 1.052 · 38 IBU</p><div class="prog"><i style="width:'+(done/BREW.length*100)+'%"></i></div></div><div class="steps">';
+  BREW.forEach((s,i)=>{
+    const ev=v.steps[s.id], isNext=i===nextIdx;
+    let lot="";
+    if(s.lot){ const left=lotLeft(v,s.lot); const q=x=>String(r2(x)), u=LOTS[s.lot].unit; lot='<span class="lot">'+esc(LOTS[s.lot].name)+' lot <em>'+s.lot+'</em> · '+(ev?'<em>'+q(left)+'</em> '+u+' left':'<em>'+q(left)+'</em> '+u+' on hand, <em>'+q(left-s.qty)+'</em> after')+'</span>'; }
+    h+='<div class="stepwrap"><button class="step'+(ev?" done":"")+(isNext?" next":"")+'" type="button" data-step="'+s.id+'"'+(ev||!isNext?' disabled':'')+'><span class="box">'+(ev?I.checkL:(i+1))+'</span><span><b>'+esc(s.t)+'</b><span class="tg">'+esc(s.tg)+'</span>'+lot+(s.d?'<span class="lot">'+esc(s.d)+'</span>':'')+(ev?'<span class="when">Done '+ev.t+' · '+esc(ev.by)+'</span>':'')+'<span class="cta">Tap when done</span></span></button>'+
+      (ev&&ev.origin==="floor"?'<button class="undo" type="button" data-undo="'+ev.id+'">'+I.undo+'Undo</button>':'')+'</div>';
+  });
+  return h+'</div>';
+}
+
+function myEntries(){
+  return S.ledger.concat(S.outbox).filter(e=>e.origin==="floor").slice().reverse();
+}
+function entryHTML(e){
+  const all=S.ledger.concat(S.outbox);
+  const rev=all.find(x=>x.reverses===e.id);
+  const queued=S.outbox.indexOf(e)>=0;
+  const st= rev?'<span class="st r">Reversed</span>':(queued?'<span class="st q">Queued on phone</span>':'<span class="st s">In ledger #'+e.seq+'</span>');
+  return '<div class="entry'+(rev?" reversed":"")+'"><div><b>'+esc(e.title||e.type)+'</b><span>'+e.t+(e.sub?' · '+esc(e.sub):'')+'</span>'+st+'</div>'+
+    (!rev&&!e.reverses?'<button class="undo" type="button" data-undo="'+e.id+'">'+I.undo+'Undo</button>':'')+'</div>';
+}
+function entriesScreen(){
+  const q=S.outbox.length, mine=myEntries();
+  let h='<div class="sect">Outbox</div><div class="empty" style="text-align:left">'+(q?'<b style="color:var(--tape-yellow)">'+q+' waiting.</b> '+(S.online?"Sending now.":"They go to the ledger as soon as the phone is back online."):'Nothing waiting. Every entry from this phone is in the ledger.')+'</div>';
+  h+='<div class="sect">Today</div>'+(mine.length?'<div class="mine">'+mine.map(entryHTML).join("")+'</div>':'<div class="empty">Log a reading, a transfer or a brew step and it shows here, with undo.</div>');
+  return h;
+}
+
+/* ---------------- reading parser ---------------- */
+function parseLine(s){
+  const t=(s||"").toLowerCase();
+  let tank=null,g=null,temp=null,m;
+  m=t.match(/\b(?:tank|fv|bt|vessel|number)\s*#?\s*(\d{1,2})\b/); if(m) tank=+m[1];
+  m=t.match(/\b(?:gravity|grav|sg)\s*(?:is|of|at|=)?\s*(1[.,]\d{3}|10\d{2}|\d\.\d+)/);
+  if(m){ let x=m[1].replace(",","."); if(x.indexOf(".")<0) x=x[0]+"."+x.slice(1); g=parseFloat(x); }
+  else { m=t.match(/\b(1\.0\d{2})\b/); if(m) g=parseFloat(m[1]); }
+  m=t.match(/(\d{2,3}(?:\.\d)?)\s*(?:degrees?|deg\b|°|f\b|fahrenheit)/) || t.match(/\b(?:temp(?:erature)?)\s*(?:is|of|at|=)?\s*(\d{2,3}(?:\.\d)?)/);
+  if(m) temp=parseFloat(m[1]);
+  if(tank!=null&&(tank<1||tank>8)) tank=null;
+  if(g!=null&&(g<0.990||g>1.130)) g=null;
+  if(temp!=null&&(temp<28||temp>212)) temp=null;
+  return {tank,g,temp};
+}
+window.__parseLine=parseLine;
+function updateParse(){
+  const inp=$("rin"); if(!inp) return;
+  const p=parseLine(inp.value);
+  const tank=p.tank!=null?p.tank:(inp.value.trim()?S.tank:null);
+  const chip=(lbl,val,show)=>'<div class="pchip '+(val!=null?"ok":"miss")+'"><small>'+lbl+'</small><b>'+(val!=null?show:"missing")+'</b></div>';
+  $("parsed").innerHTML=chip("Tank",tank,tank)+chip("Gravity",p.g,p.g!=null?p.g.toFixed(3):"")+chip("Temp",p.temp,p.temp+"°F");
+  const ok=tank!=null&&(p.g!=null||p.temp!=null);
+  const b=$("logBtn"); b.disabled=!ok; b.textContent= ok?("Log reading on tank "+tank):"Log reading";
+}
+
+/* ---------------- posting ---------------- */
+function snapMeta(v,tanks){ const o={}; tanks.forEach(n=>o[n]=Object.assign({},v.meta[n])); return o; }
+function post(o){
+  const e=Object.assign({id:"f"+(++uid),d:"11-30",t:nextTime(),lines:{},tanks:{},origin:"floor"},MAYA,o);
+  if(S.closed) e.dec=true;
+  S.outbox.push(e);
+  showToast(e);
+  renderFloor();
+  if(S.online) sync();
+  return e;
+}
+function deskPost(o){
+  const e=Object.assign({id:"d"+(++uid),d:"11-30",t:nextTime(),lines:{},tanks:{},origin:"desk"},DANA,o);
+  e.seq=S.seq++; S.ledger.push(e); arrived(e); renderDesk(); renderFloor();
+}
+function negate(obj){ const o={}; Object.keys(obj||{}).forEach(k=>o[k]=r2(-obj[k])); return o; }
+function undo(id){
+  const all=S.ledger.concat(S.outbox);
+  const e0=all.find(x=>x.id===id); if(!e0) return;
+  const group=e0.group?all.filter(x=>x.group===e0.group&&!x.reverses):[e0];
+  group.forEach(e=>{ if(all.some(x=>x.reverses===e.id)) return; reverseOne(e); });
+}
+function reverseOne(e){
+  const lotUse={}; Object.keys(e.lotUse||{}).forEach(k=>lotUse[k]=-e.lotUse[k]);
+  post({type:"Reversal",title:"Undo: "+(e.title||e.type),sub:e.seq?"reverses #"+e.seq:"reverses a queued entry",reverses:e.id,revSeq:e.seq||null,batch:e.batch,tank:e.tank,bbl:e.bbl,
+    lines:negate(e.lines),tanks:negate(e.tanks),metaSet:e.metaPrev||null,lotUse:lotUse,detail:"Reversal of "+(e.seq?"#"+e.seq:"queued entry")+", "+(e.title||e.type)});
+}
+
+function logReading(){
+  const inp=$("rin"); const p=parseLine(inp.value);
+  const tank=p.tank!=null?p.tank:S.tank;
+  const v=floorView(); const prev=latest(v,tank);
+  const g=p.g!=null?p.g:(prev?prev.reading.g:null), temp=p.temp!=null?p.temp:(prev?prev.reading.temp:null);
+  post({type:"Reading",title:"Reading, tank "+tank,sub:(g!=null?g.toFixed(3):"")+" · "+temp+"°F",tank,batch:v.meta[tank].batch,bbl:null,reading:{g,temp},detail:"Gravity "+(g!=null?g.toFixed(3):"none")+", "+temp+"°F",heard:inp.value});
+  S.text=""; if(tank!==S.tank) S.tank=tank;
+  renderFloor();
+}
+function postTransfer(){
+  const v=floorView(), tr=S.tr, src=tr.src, dst=tr.dst, vol=r2(tr.vol), m=v.meta[src];
+  const loss=tr.empty?r2(v.vol[src]-vol):0;
+  const metaSet={}; metaSet[dst]={batch:m.batch,stage:TANKS[dst-1].k==="BT"?"Carbonating":"Conditioning",since:m.since};
+  if(tr.empty) metaSet[src]={batch:null,stage:"Needs CIP"};
+  const tanks={}; tanks[src]=-vol; tanks[dst]=vol;
+  const gid="g"+(++uid);
+  post({group:gid,type:"Transfer",title:"Transfer, tank "+src+" to "+dst,sub:f2(vol)+" bbl",tank:src+" to "+dst,batch:m.batch,bbl:vol,lines:{19:vol},tanks,metaSet,metaPrev:snapMeta(v,[src,dst]),detail:bname(m.batch)+", "+f2(vol)+" bbl"});
+  if(loss>0){ const t2={}; t2[src]=-loss; post({group:gid,type:"Loss, racking",title:"Racking loss, tank "+src,sub:f2(loss)+" bbl",tank:src,batch:m.batch,bbl:loss,lines:{10:loss},tanks:t2,detail:"Left in tank "+src+" after transfer"}); }
+  S.tr={src:null,dst:null,vol:0,empty:true};
+  renderFloor();
+}
+function postPack(){
+  const v=floorView(), have=v.vol[7];
+  const kb=r2(S.pk.kegs*0.5), cb=r2(S.pk.cases*0.0968), loss=S.pk.empty?r2(have-kb-cb):0, group="g"+(++uid);
+  if(kb>0) post({group,metaPrev:snapMeta(v,[7]),type:"Packaging, kegs",title:"Kegged "+S.pk.kegs+" half-barrels",sub:"tank 7 · "+f2(kb)+" bbl",tank:7,batch:224,bbl:kb,lines:{6:kb,13:kb},tanks:{7:-kb},detail:S.pk.kegs+" half-barrel kegs"});
+  if(cb>0) post({group,type:"Packaging, cans",title:"Canned "+S.pk.cases+" cases",sub:"tank 7 · "+f2(cb)+" bbl",tank:7,batch:224,bbl:cb,lines:{7:cb,13:cb},tanks:{7:-cb},detail:S.pk.cases+" cases, 24 x 16 oz"});
+  if(loss>0) post({group,type:"Loss, packaging",title:"Packaging loss, tank 7",sub:f2(loss)+" bbl",tank:7,batch:224,bbl:loss,lines:{10:loss},tanks:{7:-loss},metaSet:{7:{batch:null,stage:"Needs CIP"}},metaPrev:snapMeta(v,[7]),detail:"Left in tank 7 after the run"});
+  else if(S.pk.empty) post({group,type:"Stage change",title:"Tank 7 emptied",tank:7,batch:224,bbl:null,metaSet:{7:{batch:null,stage:"Needs CIP"}},metaPrev:snapMeta(v,[7])});
+  S.screen="tanks"; renderFloor();
+}
+function doStep(id){
+  const s=BREW.find(x=>x.id===id), v=floorView();
+  const o={type:"Brew step",title:s.t,sub:s.tg,step:id,batch:231,tank:3,bbl:null,detail:s.t+", "+s.tg};
+  if(s.lot){ o.type="Lot deducted"; o.lotUse={}; o.lotUse[s.lot]=s.qty; o.title=LOTS[s.lot].name+" lot "+s.lot+", "+s.qty+" "+LOTS[s.lot].unit; o.detail=o.title; o.sub="brew 231"; }
+  if(s.bbl){ o.type="Brew"; o.bbl=s.bbl; o.lines={2:s.bbl}; o.tanks={3:s.bbl}; o.metaSet={3:{batch:231,stage:"Fermenting",since:30}}; o.metaPrev=snapMeta(v,[3]); o.title="Knocked out to tank 3"; o.sub=f2(s.bbl)+" bbl"; o.detail="Porch Light, "+f2(s.bbl)+" bbl at 66°F"; }
+  if(s.og){ o.type="Reading"; o.reading={g:s.og[0],temp:s.og[1]}; o.title="Original gravity, tank 3"; o.sub="1.052 · 66°F"; o.detail="Gravity 1.052, 66°F"; }
+  post(o);
+}
+
+/* ---------------- sync with flying chips ---------------- */
+function flyChip(e){
+  return new Promise(res=>{
+    const from=$("tabbar"), to=$("feedList");
+    const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if(!from||!to||reduce){ setTimeout(res,reduce?40:0); return; }
+    const a=$("tabbar").getBoundingClientRect(), b=to.getBoundingClientRect();
+    const chip=document.createElement("div"); chip.className="chip";
+    chip.innerHTML='<i></i>'+esc(e.title||e.type);
+    document.body.appendChild(chip);
+    const x0=a.left+a.width/2-80, y0=a.top-30, x1=b.left+20, y1=b.top+6;
+    chip.style.left=x0+"px"; chip.style.top=y0+"px";
+    const dx=x1-x0, dy=y1-y0;
+    const anim=chip.animate([
+      {transform:"translate(0,0) scale(.9)",opacity:0},
+      {transform:"translate(0,-24px) scale(1)",opacity:1,offset:.15},
+      {transform:"translate("+dx*0.55+"px,"+(dy*0.4-60)+"px)",opacity:1,offset:.6},
+      {transform:"translate("+dx+"px,"+dy+"px) scale(.85)",opacity:0}
+    ],{duration:820,easing:"cubic-bezier(.45,0,.2,1)"});
+    anim.onfinish=()=>{ chip.remove(); res(); };
+  });
+}
+async function sync(){
+  if(S.syncing||!S.online||!S.outbox.length) return;
+  S.syncing=true; renderChrome();
+  while(S.online&&S.outbox.length){
+    const e=S.outbox[0];
+    await flyChip(e);
+    if(S.outbox[0]!==e) continue;
+    S.outbox.shift();
+    e.seq=S.seq++;
+    S.ledger.push(e);
+    arrived(e);
+    renderDesk();
+    refreshFloorQuiet();
+    await new Promise(r=>setTimeout(r,120));
+  }
+  S.syncing=false; renderChrome();
+  const b=$("obadge"); if(b&&!S.outbox.length){ b.hidden=true; }
+}
+function refreshFloorQuiet(){
+  // keep the reading input intact while typing
+  if(S.screen==="tank"){ const inp=$("rin"); if(inp) S.text=inp.value; const focused=document.activeElement===inp; renderFloor(); if(focused){ const n=$("rin"); n.focus(); n.setSelectionRange(n.value.length,n.value.length);} }
+  else renderFloor();
+}
+function arrived(e){
+  S.newIds={}; S.newIds[e.id]=1; S.flash={};
+  if(!e.dec) Object.keys(e.lines||{}).forEach(k=>{
+    const n=+k; S.flash[n]=1; S.delta[n]={v:e.lines[k],until:Date.now()+7000};
+    if(n<=4){ S.flash[5]=1; S.flash[11]=1; }
+    else if(n<=10){ S.flash[11]=1; }
+    else if(n<=17){ S.flash[18]=1; }
+  });
+  clearTimeout(arrived._t); arrived._t=setTimeout(()=>{ S.flash={}; S.newIds={}; renderDesk(true); },7200);
+}
+
+/* ---------------- desk ---------------- */
+function checklist(v){
+  const L=v.lines;
+  const counted=S.ledger.some(e=>e.type==="Month-end count");
+  const ex1=!v.clears.t6 && v.vol[6]>0;
+  const ex2=!v.clears.citra;
+  const pos=!!v.clears.sq4;
+  const gauge=n=> r2(v.vol[n]+((n===6&&ex1)?-0.40:0));
+  const vessels=TANKS.map(t=>({t,ledger:v.vol[t.n],gauge:gauge(t.n),diff:r2(gauge(t.n)-v.vol[t.n])}));
+  const consOK=vessels.every(x=>Math.abs(x.diff)<0.005) && Math.abs(lineValue(L,11)-r2(TANKS.reduce((a,t)=>a+v.vol[t.n],0)))<0.005;
+  return {counted,ex1,ex2,exOK:!ex1&&!ex2,pos,consOK,vessels,
+    ready:[counted,!ex1&&!ex2,pos,consOK].filter(Boolean).length};
+}
+
+function renderDesk(noFlash){
+  const v=deskView();
+  const ck=checklist(v);
+  const L=S.closed?S.closed.lines:v.lines;
+  const desk=$("desk"); desk.classList.toggle("closed",!!S.closed);
+  const segs=[ck.counted,ck.exOK,ck.pos,ck.consOK].map(b=>'<i class="'+(b||S.closed?"on":"")+'"></i>').join("");
+  let h='<div class="dhead"><div class="t"><div class="eyebrow">Period close · Sample Brewing Co.</div><h1>November 2026</h1><p>Nov 1 to 30 · '+S.ledger.length+' ledger entries · draft updates as entries arrive</p></div>'+
+    '<div class="ready">'+(S.closed?'<span class="stamp">'+I.checkL+' Closed '+S.closed.t+' by Dana K. Ready to review and file.</span>':'<div class="segs" aria-hidden="true">'+segs+'</div><span class="lbl">'+ck.ready+' of 4 ready</span><button class="btn" type="button" id="closeBtn"'+(ck.ready===4?'':' disabled')+'>Close November</button>')+'</div></div>';
+
+  const card=(ok,title,body,acts)=>'<div class="ck '+(ok?"ok":"no")+'"><div class="h"><span class="ico">'+(ok?I.check:I.bang)+'</span>'+title+'</div><p>'+body+'</p>'+(acts&&!S.closed?'<div class="acts">'+acts+'</div>':'')+'</div>';
+  const countEv=S.ledger.find(e=>e.type==="Month-end count");
+  h+='<div class="checks">'+
+    card(ck.counted,"Counts posted",ck.counted?'Posted Nov 30, '+countEv.t+' by <b>Jon T.</b> 8 vessels and the cold room.':'Waiting for the month-end count.','')+
+    card(ck.exOK,"Exceptions cleared",ck.exOK?'No open exceptions.':[
+        ck.ex1?'<b>Tank 6</b> dip reads 0.40 bbl under the ledger.':'',
+        ck.ex2?'<b>Citra 22-118</b> count is 1 lb under the ledger.':''].filter(Boolean).join(" "),
+      (ck.ex1?'<button class="btn sm line" type="button" data-act="ex1">Post 0.40 bbl loss</button>':'')+(ck.ex2?'<button class="btn sm line" type="button" data-act="ex2">Accept count</button>':''))+
+    card(ck.pos,"POS reconciled",ck.pos?'All 4 Square batches match taproom removals.':'3 of 4 Square batches matched. <b>Nov 23 to 29</b> is waiting, 4.10 bbl.',ck.pos?'':'<button class="btn sm line" type="button" data-act="pos">Match batch</button>')+
+    card(ck.consOK,"Conservation, every vessel",ck.consOK?'All 8 vessels balance. Line 11 equals the sum of the tanks.':(ck.vessels.filter(x=>Math.abs(x.diff)>=0.005).length)+' of 8 vessels off. Tank 6 is short 0.40 bbl.','<button class="linkbtn" type="button" data-act="cons">Open vessel check</button>')+
+    '</div>';
+
+  h+='<div class="dgrid"><div class="formcol"><div class="formhead"><div><h2>Brewer’s Report of Operations</h2><p>Draft in the style of TTB F 5130.9 · Part 1, beer · barrels to two places</p></div><div class="col">Barrels</div></div>';
+  LINES.forEach(d=>{
+    if(d.s){ h+='<div class="fsec">'+esc(d.s)+'</div>'; return; }
+    const val=lineValue(L,d.n);
+    const dl=S.delta[d.n]&&S.delta[d.n].until>Date.now()&&!S.closed?S.delta[d.n]:null;
+    h+='<button class="fline'+(d.calc?" calc":"")+(d.memo?" memo":"")+(!noFlash&&S.flash[d.n]&&!S.closed?" flash":"")+'" type="button" data-line="'+d.n+'" aria-label="Line '+d.n+', '+esc(d.l)+', '+f2(val)+' barrels. Open entries."><span class="n">'+d.n+'</span><span class="l"><span>'+esc(d.l)+'</span>'+(d.hint?'<em>'+esc(d.hint)+'</em>':'')+(dl?'<span class="delta">'+(dl.v>0?"+":"")+f2(dl.v)+'</span>':'')+'</span><span class="v'+(Math.abs(val)<0.005?" zero":"")+'">'+f2(val)+'</span><span class="c">'+I.chev+'</span></button>';
+  });
+  const tankSum=r2(TANKS.reduce((a,t)=>a+v.vol[t.n],0));
+  const bal=Math.abs(lineValue(v.lines,11)-tankSum)<0.005;
+  h+='<div class="foot"><span>Removed tax-paid this period: <b class="num">'+f2(lineValue(L,14)+lineValue(L,15))+' bbl</b></span><span class="balance'+(bal?"":" bad")+'">'+(bal?I.check+" Line 11 matches the tanks, "+f2(tankSum)+" bbl":"Line 11 differs from the tanks")+'</span></div></div>';
+
+  h+='<div class="feedcol"><div class="feedhead"><h2>Ledger</h2><small>append-only · newest first</small></div><ul class="feed" id="feedList">';
+  const rb={}; S.ledger.forEach(e=>{ if(e.reverses) rb[e.reverses]=e; });
+  S.ledger.slice().reverse().slice(0,60).forEach(e=>{
+    const cls=(e.origin==="floor"?" o-floor":e.origin==="desk"?" o-desk":"")+(rb[e.id]?" reversed":"")+(!noFlash&&S.newIds[e.id]?" new":"");
+    const what=[e.tank!=null&&e.tank!==""?(String(e.tank)==="all"?"all vessels":"tank "+e.tank):"",e.batch&&BATCH[e.batch]?"batch "+e.batch:(e.batch==="Various"?"various batches":""),e.detail||""].filter(Boolean).join(" · ");
+    h+='<li class="fe'+cls+'"><span class="sq">#'+e.seq+'</span><span class="ty">'+esc(e.type)+(rb[e.id]?'<span class="tag rev">reversed by #'+rb[e.id].seq+'</span>':'')+(e.dec?'<span class="tag dec">December</span>':'')+'</span><span class="bb">'+(e.bbl!=null?(e.reverses?"-":"")+f2(e.bbl):"")+'</span><span class="meta">'+fdate(e.d)+' '+e.t+' · '+esc(what)+'<br><span class="src"><i></i>'+esc(e.by)+', '+esc(e.via)+'</span></span></li>';
+  });
+  h+='</ul></div></div>';
+  $("deskMain").innerHTML=h;
+  if(S.drawer) renderDrawer(noFlash);
+}
+
+function openDrawer(kind){ S.drawer=kind; renderDrawer(true); $("desk").classList.add("open"); setTimeout(()=>{ const x=$("drawerX"); if(x) x.focus(); },30); }
+function closeDrawer(){ const k=S.drawer; S.drawer=null; $("desk").classList.remove("open"); const b=document.querySelector('[data-line="'+k+'"]'); if(b) b.focus(); }
+function renderDrawer(noFlash){
+  const v=deskView(); const k=S.drawer; let h="";
+  if(k==="cons"){
+    const ck=checklist(v);
+    const sum=r2(TANKS.reduce((a,t)=>a+v.vol[t.n],0));
+    h='<div class="dh"><div class="eyebrow">Conservation check</div><h3 id="drawerTitle">Every vessel, ledger against the dip</h3><div class="tot"><b class="num">'+f2(sum)+'</b><span>bbl in cellars, line 11 is '+f2(lineValue(v.lines,11))+'</span></div><button class="x" id="drawerX" type="button" aria-label="Close">'+I.x+'</button></div><div class="dbody">';
+    h+='<table class="ev"><thead><tr><th>Vessel</th><th>Batch</th><th class="r">Ledger</th><th class="r">Dip</th><th class="r">Diff</th><th class="r">Check</th></tr></thead><tbody>';
+    ck.vessels.forEach(x=>{ const m=v.meta[x.t.n]; const ok=Math.abs(x.diff)<0.005;
+      h+='<tr><td>Tank '+x.t.n+'<small>'+x.t.k+', '+x.t.cap+' bbl</small></td><td>'+(m.batch&&x.ledger>0?esc(bname(m.batch))+'<small>batch '+m.batch+'</small>':'<small>empty</small>')+'</td><td class="m r">'+f2(x.ledger)+'</td><td class="m r">'+f2(x.gauge)+'</td><td class="m r">'+f2(x.diff)+'</td><td class="r '+(ok?"pass":"fail")+'">'+(ok?"Pass":"Off")+'</td></tr>'; });
+    h+='</tbody></table><p class="note">The ledger volume for each vessel is summed from its events: opening balance, brews, transfers in and out, packaging, samples and losses. The dip is the month-end count.</p></div>';
+  } else {
+    const d=LINE[k], L=v.lines, val=lineValue(S.closed?S.closed.lines:L,k);
+    h='<div class="dh"><div class="eyebrow">Line '+k+(d.calc?" · computed":"")+'</div><h3 id="drawerTitle">'+esc(d.l)+'</h3><div class="tot"><b class="num">'+f2(val)+'</b><span>barrels'+(d.hint?", "+esc(d.hint):"")+'</span></div><button class="x" id="drawerX" type="button" aria-label="Close">'+I.x+'</button></div><div class="dbody">';
+    if(d.calc){
+      h+='<div class="formula">'+d.calc.map((n,i)=>'<button type="button" data-line="'+n+'"><span class="op">'+(i===0?"":(d.sign[i]>0?"+":"-"))+'</span><span>Line '+n+', '+esc(LINE[n].l)+'</span><span class="m">'+f2(lineValue(L,n))+'</span></button>').join("")+'</div>';
+      if(k===11){ h+='<p class="note">Line 11 should equal the beer sitting in the vessels right now: '+f2(TANKS.reduce((a,t)=>a+v.vol[t.n],0))+' bbl. Open the vessel check to see each one.</p><button class="btn sm line" type="button" data-act="cons">Open vessel check</button>'; }
+    } else {
+      const rb={}; S.ledger.forEach(e=>{ if(e.reverses) rb[e.reverses]=e; });
+      const evs=S.ledger.filter(e=>e.lines&&e.lines[k]!=null&&!e.dec);
+      if(!evs.length) h+='<p class="note">No entries this period. The line is zero because nothing happened, not because something is missing.</p>';
+      else {
+        h+='<table class="ev"><thead><tr><th>Date</th><th>Event</th><th>Batch · tank</th><th class="r">Barrels</th><th>Recorded by</th></tr></thead><tbody>';
+        evs.forEach(e=>{
+          const cls=(e.reverses?"rv ":"")+(rb[e.id]?"struck ":"")+(!noFlash&&S.newIds[e.id]?"new":"");
+          h+='<tr class="'+cls+'"><td class="m">'+fdate(e.d)+'<small>'+e.t+' · #'+e.seq+'</small></td><td class="t">'+esc(e.type)+(e.detail?'<small>'+esc(e.detail)+'</small>':'')+'</td><td>'+(e.batch&&BATCH[e.batch]?esc(bname(e.batch))+' '+e.batch:esc(e.batch||""))+'<small>'+(e.tank!=null?"tank "+esc(e.tank):"no vessel")+'</small></td><td class="m r">'+f2(e.lines[k])+'</td><td>'+esc(e.by)+'<small>'+esc(e.via)+'</small></td></tr>';
+        });
+        h+='</tbody><tfoot><tr><td colspan="3">Line '+k+' total, '+evs.length+' '+(evs.length===1?"entry":"entries")+'</td><td class="m r">'+f2(L[k])+'</td><td></td></tr></tfoot></table>';
+      }
+    }
+    h+='</div>';
+  }
+  $("drawer").innerHTML=h;
+}
+
+/* ---------------- toast and voice ---------------- */
+let toastT;
+function showToast(e){
+  if(e.reverses){ $("toastMsg").innerHTML=esc(e.title)+'<small>'+(S.online?"Posting a reversal to the ledger":"Reversal queued on this phone")+'</small>'; $("toastUndo").hidden=true; }
+  else { $("toastMsg").innerHTML=esc(e.title||e.type)+'<small>'+(S.online?"Sending to the ledger":"Saved on this phone, in the outbox")+'</small>'; $("toastUndo").hidden=false; $("toastUndo").dataset.undo=e.id; }
+  $("toast").classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>$("toast").classList.remove("show"),3800);
+}
+let listening=false;
+function simulateVoice(){
+  if(listening) return; listening=true;
+  const mic=$("mic"), inp=$("rin"), note=$("lnote");
+  mic.classList.add("listening"); note.textContent="Listening...";
+  const last=latest(floorView(),S.tank);
+  const g=S.tank===4?1.012:(last?Math.max(1.004,last.reading.g-0.001):1.012);
+  const phrase="tank "+S.tank+", gravity "+g.toFixed(3)+", "+(last?last.reading.temp:68)+" degrees";
+  inp.value=""; let i=0;
+  setTimeout(function type(){
+    if(!$("rin")){ listening=false; return; }
+    inp.value=phrase.slice(0,++i); updateParse();
+    if(i<phrase.length) setTimeout(type,28);
+    else { mic.classList.remove("listening"); note.textContent="Heard you. Check it, then log."; S.text=inp.value; listening=false; }
+  },650);
+}
+
+/* ---------------- events ---------------- */
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("button"); if(!b) { if(ev.target.id==="scrim") closeDrawer(); return; }
+  const ds=b.dataset;
+  if(b.id==="net"){ S.online=!S.online; renderFloor(); if(S.online) sync(); return; }
+  if(b.id==="reset"){ init(); closeDrawer(); $("toast").classList.remove("show"); renderFloor(); renderDesk(true); return; }
+  if(ds.go){ if(ds.go==="transfer"&&S.screen!=="transfer"){} S.screen=ds.go; renderFloor(); $("content").scrollTop=0; return; }
+  if(ds.tank){ S.tank=+ds.tank; S.text=""; S.screen="tank"; renderFloor(); $("content").scrollTop=0; return; }
+  if(ds.pack){ S.screen="package"; S.tank=7; renderFloor(); $("content").scrollTop=0; return; }
+  if(ds.xfer){ const v=floorView(); const n=+ds.xfer; S.tr={src:n,dst:null,vol:r2(Math.max(0,v.vol[n]-0.45)),empty:true}; S.screen="transfer"; renderFloor(); return; }
+  if(ds.src){ const v=floorView(); const n=+ds.src; S.tr.src=n; S.tr.vol=r2(Math.max(0,v.vol[n]-0.45)); if(S.tr.dst===n) S.tr.dst=null; renderFloor(); return; }
+  if(ds.dst){ S.tr.dst=+ds.dst; renderFloor(); return; }
+  if(ds.dv){ const v=floorView(); S.tr.vol=r2(Math.min(v.vol[S.tr.src],Math.max(0,S.tr.vol+parseFloat(ds.dv)))); renderFloor(); return; }
+  if(ds.empty){ S.tr.empty=!S.tr.empty; renderFloor(); return; }
+  if(b.id==="postXfer"){ postTransfer(); return; }
+  if(ds.pkk){ S.pk.kegs=Math.max(0,S.pk.kegs+(+ds.pkk)); renderFloor(); return; }
+  if(ds.pkc){ S.pk.cases=Math.max(0,S.pk.cases+(+ds.pkc)); renderFloor(); return; }
+  if(ds.pkempty){ S.pk.empty=!S.pk.empty; renderFloor(); return; }
+  if(b.id==="postPack"){ postPack(); return; }
+  if(ds.step){ doStep(ds.step); return; }
+  if(ds.undo){ undo(ds.undo); $("toast").classList.remove("show"); return; }
+  if(b.id==="mic"){ simulateVoice(); return; }
+  if(b.id==="logBtn"){ logReading(); return; }
+  if(ds.line){ if(S.drawer){ S.drawer=+ds.line; renderDrawer(true); $("desk").classList.add("open"); } else openDrawer(+ds.line); return; }
+  if(b.id==="drawerX"){ closeDrawer(); return; }
+  if(ds.act==="cons"){ openDrawer("cons"); return; }
+  if(ds.act==="ex1"){ deskPost({type:"Adjustment, loss",batch:225,tank:6,bbl:0.40,lines:{10:0.40},tanks:{6:-0.40},clears:"t6",detail:"Dip under ledger, posted as loss"}); return; }
+  if(ds.act==="ex2"){ deskPost({type:"Count accepted",batch:null,tank:null,bbl:null,clears:"citra",lotUse:{"22-118":1},detail:"Citra lot 22-118, ledger set to count, minus 1 lb"}); return; }
+  if(ds.act==="pos"){ deskPost({type:"Taproom sales",batch:"Various",tank:null,bbl:4.10,lines:{15:4.10},clears:"sq4",by:"Square POS",via:"Matched by Dana K.",detail:"Square batch, Nov 23 to 29"}); return; }
+  if(b.id==="closeBtn"){ const v=deskView(); const t=nextTime(); S.closed={t,lines:Object.assign({},v.lines)}; deskPost({type:"Period closed",batch:null,tank:null,bbl:null,detail:"November 2026 locked. Later entries post to December."}); S.closed.t=t; renderDesk(true); return; }
+});
+document.addEventListener("input",ev=>{ if(ev.target.id==="rin"){ S.text=ev.target.value; updateParse(); } });
+document.addEventListener("keydown",ev=>{
+  if(ev.key==="Escape"&&S.drawer) closeDrawer();
+  if(ev.key==="Enter"&&ev.target.id==="rin"&&!$("logBtn").disabled) logReading();
+});
+setInterval(()=>{ const now=Date.now(); if(Object.keys(S.delta).some(k=>S.delta[k].until<now)){ Object.keys(S.delta).forEach(k=>{ if(S.delta[k].until<now) delete S.delta[k]; }); renderDesk(true); } },1500);
+
+init(); renderFloor(); renderDesk(true);
+window.__state=()=>S; window.__lineValue=n=>lineValue(deskView().lines,n);
+})();
+</script>
+</body>
+</html>

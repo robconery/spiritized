@@ -1,20 +1,22 @@
-# Brief 1, Dreamy: the back office that runs itself
+# Brief 1, Dreamy: the distillery back office that runs itself
 
-**Who it's for:** outside bookkeepers who serve several craft breweries, and through them the brewery owners.
+Rewritten Dec 16, 2026 for craft distilleries. The brewery version is in `breweries/`.
 
-**The one thing it does:** agents do the month-end work across every client brewery (reconcile POS to kegs, turn invoices into receipts, draft the TTB forms) and hand a person a draft to approve.
+**Who it's for:** the distillery owner who files their own TTB reports (like Rob's friend), and outside bookkeepers who serve several craft beverage producers.
 
-**Why they pay:** the brewery owner pays the founding membership from `offer.md`; the bookkeeper uses it free (the Bookkeeper Seat bonus) and brings clients. Promise and Proof Guarantee as in `offer.md`. Tiers stay in the `offer.md` range.
+**The one thing it does:** agents do the month-end work (reconcile tasting room and shop sales to case goods, turn supplier invoices into receipts, check barrel regauges, draft the three TTB reports and the excise return) and hand a person a draft to approve.
 
-**Core screen:** the bookkeeper's console. A list of client breweries with each period's state (open, exceptions, ready to close, filed) and estimated excise. Open one and see the agent inbox: cards from Reconciler, Capture and Close, each with what it found, the proposed fix, the source (a POS export, a PDF invoice), and Approve / Edit / Reject.
+**Why they pay:** the founding membership from `offer.md`; bookkeepers use it free and bring clients. Promise and Proof Guarantee as in `offer.md`.
+
+**Core screen:** the agent inbox. A header with the month, the three account balances and days until the 15th. Cards from Reconciler ("Tasting room sold 14 bottles of Barrel Select on Square; case goods show 12 removed"), Capture (a grain supplier invoice PDF made into a receipt, 2 lines to check), Warehouse ("Barrel 218 lost 9% on regauge, twice the average for its age"), Close (5110.11 draft ready, one flagged line). Each card shows source, rows used, proposed change, Approve, Edit, Reject. A side list of other producers for a bookkeeper.
 
 **Three features in:**
-1. **Multi-brewery console** with period states across clients.
-2. **Agent inbox** of drafts with approve, edit, reject, each showing source and rows used.
-3. **Month-end approval email** preview: "March is ready to close. 2 exceptions, both explained. Estimated excise $1,443.50. Approve?"
+1. **Agent inbox** with approve, edit, reject, source and rows used.
+2. **Month-end approval email** preview: "November is ready to close. 2 exceptions, both explained. Estimated excise $X. Approve?" (spirits at $2.70 a proof gallon for the first 100,000).
+3. **Multi-producer list** for a bookkeeper, with each month's state.
 
-**Price and channel:** bookkeeper firms first (free console), breweries pay founding tiers. Channel: ten bookkeeper firms by email, then their clients.
+**Price and channel:** founding tiers; bookkeepers free.
 
-**First user action:** the bookkeeper opens the console with three sample breweries and approves one Reconciler draft.
+**First user action:** approve one Reconciler draft.
 
-**Moment of delight:** approving the last draft and watching the brewery's period flip to "ready to close" with the TTB draft attached.
+**Moment of delight:** approving the last draft and watching the month flip to "ready to close" with the three reports attached.

@@ -3,33 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Product name TBD · Bookkeeper console (prototype)</title>
-<meta name="description" content="Throwaway prototype: an agent-first back office for craft breweries, seen by an outside bookkeeper. Sample data only.">
+<title>[Product] · Distillery month-end inbox (prototype)</title>
+<meta name="claude:search" content="A clickable prototype of an agent inbox for a craft distillery's month-end close. Agents draft the TTB production, storage and processing reports and the excise return, and the owner approves, edits or rejects each draft. A second view shows a bookkeeper's list of producers and where each month stands. All data is made up.">
+<meta name="description" content="Throwaway prototype: an agent-first month-end close for a craft distillery, seen by the owner who files their own TTB reports. Sample data only.">
 <style>
-/* Direction: a bookkeeper's ledger desk at month-end. Warm paper, iron-gall ink,
-   one copper accent (the brewhouse kettle) for the act of approving. Amber means
-   an exception, hop green means cleared. Figures set in mono, tabular. */
+/* Direction: the distillery office desk at month-end. Warm paper and ink from the
+   ledger, copper from the pot still for the one act that matters (approve),
+   cask amber for an exception, leaf green for cleared, slate for filed.
+   Every proof gallon is set in mono, tabular. */
 :root{
-  --paper:#f4efe6;          /* the desk blotter, page ground */
+  --paper:#f4efe6;          /* desk blotter, page ground */
   --paper-raised:#fffcf6;   /* a draft slip */
-  --paper-inset:#efe8dc;    /* proposed-change well, inputs */
+  --paper-inset:#efe8dc;    /* proposed-change well */
   --paper-sunk:#e8dfd0;
-  --ink:#211c16;            /* primary text */
-  --ink-2:#4b4338;          /* supporting */
-  --ink-3:#7b7163;          /* metadata */
-  --ink-4:#a69b8b;          /* disabled */
+  --ink:#211c16;
+  --ink-2:#4b4338;
+  --ink-3:#7b7163;
+  --ink-4:#a69b8b;
   --rule:rgba(74,52,24,.12);
   --rule-soft:rgba(74,52,24,.07);
   --rule-strong:rgba(74,52,24,.22);
-  --copper:#a8481f;         /* the one accent: approve */
+  --copper:#a8481f;         /* the pot still: approve */
   --copper-deep:#8a3916;
   --copper-wash:rgba(168,72,31,.09);
-  --amber:#a86a0c;          /* exception */
-  --amber-wash:rgba(196,132,20,.13);
-  --hop:#466427;            /* cleared, ready to close */
-  --hop-wash:rgba(84,120,46,.13);
+  --cask:#a1650b;           /* barrel amber: exception */
+  --cask-wash:rgba(196,132,20,.14);
+  --leaf:#466427;           /* cleared, ready to close */
+  --leaf-wash:rgba(84,120,46,.13);
   --slate:#58616b;          /* filed */
   --slate-wash:rgba(88,97,107,.12);
+  --char:#2b2119;           /* charred oak */
+  --refuse:#9c2f1f;
   --lift:0 0 0 1px rgba(74,52,24,.08),0 1px 2px -1px rgba(74,52,24,.10),0 3px 8px rgba(74,52,24,.05);
   --lift-hi:0 0 0 1px rgba(74,52,24,.10),0 2px 4px -1px rgba(74,52,24,.10),0 10px 24px -6px rgba(74,52,24,.14);
   --serif:"Iowan Old Style","Charter","Palatino Linotype","Book Antiqua",Georgia,"DejaVu Serif",serif;
@@ -40,82 +44,75 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--paper);color:var(--ink);font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh}
+body{background:var(--paper);color:var(--ink);font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
 button{font:inherit;color:inherit}
 .num{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .skip{position:absolute;left:12px;top:-60px;background:var(--ink);color:var(--paper);padding:10px 14px;border-radius:var(--r-s);z-index:50}
 .skip:focus{top:12px}
 :focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+.lbl{font:600 11px/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3)}
 
 /* Top bar */
 .top{height:56px;display:flex;align-items:center;gap:16px;padding:0 24px;border-bottom:1px solid var(--rule);background:var(--paper)}
-.mark{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:-.01em}
-.mark svg{display:block}
+.mark{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+.mark svg{display:block;flex:none}
 .mark small{font-weight:500;color:var(--ink-3);font-size:12px;border:1px dashed var(--rule-strong);border-radius:999px;padding:1px 8px}
-.firm{margin-left:8px;padding-left:16px;border-left:1px solid var(--rule);color:var(--ink-2)}
-.firm b{font-weight:600;color:var(--ink)}
 .top .spacer{flex:1}
 .sample{font-size:12px;color:var(--ink-3)}
-.me{width:32px;height:32px;border-radius:50%;background:var(--paper-sunk);display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--rule)}
+.views{display:inline-flex;padding:3px;border-radius:10px;background:var(--paper-sunk);box-shadow:inset 0 0 0 1px var(--rule-soft);margin-left:8px}
+.views a{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:7px;font-size:13px;font-weight:500;color:var(--ink-2);text-decoration:none;transition:background-color .18s var(--ease),color .18s var(--ease)}
+.views a:hover{color:var(--ink)}
+.views a[aria-current="page"]{background:var(--paper-raised);color:var(--ink);box-shadow:var(--lift)}
+.views .badge{font:600 11px/1 var(--mono);padding:2px 6px;border-radius:999px;background:var(--cask-wash);color:var(--cask)}
 
-/* Shell */
-.shell{display:grid;grid-template-columns:340px 1fr;min-height:calc(100vh - 56px)}
-.side{border-right:1px solid var(--rule);padding:24px 16px 24px 24px;position:sticky;top:0;height:calc(100vh - 56px);overflow:auto;align-self:start;display:flex;flex-direction:column;gap:16px}
-.side h2{font:600 11px/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0}
-.side .lede{margin:6px 0 0;color:var(--ink-2);font-size:13px;text-wrap:pretty}
-.clients{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
-.client{width:100%;text-align:left;border:0;background:transparent;border-radius:var(--r-m);padding:12px 12px 12px 14px;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:4px 12px;position:relative;transition:background-color .18s var(--ease),box-shadow .18s var(--ease)}
-.client:hover{background:rgba(255,252,246,.6)}
-.client:active{transform:scale(.99)}
-.client[aria-current="true"]{background:var(--paper-raised);box-shadow:var(--lift)}
-.client[aria-current="true"]::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:2px;background:var(--copper)}
-.client .nm{font-weight:600;letter-spacing:-.01em}
-.client .per{font-size:12px;color:var(--ink-3)}
-.client .ex{text-align:right;font-size:13px;color:var(--ink)}
-.client .meta{display:flex;align-items:center;gap:8px;grid-column:1 / -1;margin-top:4px}
-.client .drafts{font-size:12px;color:var(--ink-3)}
-.client.flash{animation:flash 1.2s var(--ease)}
-@keyframes flash{0%{box-shadow:0 0 0 2px var(--hop),var(--lift)}100%{box-shadow:var(--lift)}}
-.side-foot{margin-top:auto;border-top:1px solid var(--rule);padding-top:16px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;color:var(--ink-2)}
-.side-foot .num{font-size:15px;color:var(--ink);font-weight:600}
+/* Main frame */
+.main{max-width:1320px;margin:0 auto;padding:28px 32px 56px;min-width:0}
+.view[hidden]{display:none}
 
-/* State pills */
-.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;padding:2px 9px 2px 8px;border-radius:999px;white-space:nowrap}
-.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-.pill.open{color:var(--ink-2);background:var(--paper-sunk)}
-.pill.exceptions{color:var(--amber);background:var(--amber-wash)}
-.pill.ready{color:var(--hop);background:var(--hop-wash)}
-.pill.approved{color:var(--copper);background:var(--copper-wash)}
-.pill.filed{color:var(--slate);background:var(--slate-wash)}
-.pill.pop{animation:pop .5s var(--ease)}
-@keyframes pop{0%{transform:scale(.9);opacity:.3}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1)}}
-
-/* Main */
-.main{padding:24px 32px 48px;min-width:0}
-.head{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end;padding-bottom:20px;border-bottom:1px solid var(--rule);position:relative}
-.head h1{font:600 30px/1.15 var(--serif);letter-spacing:-.015em;margin:0;text-wrap:balance}
-.head .sub{margin-top:6px;color:var(--ink-2);display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+/* Owner header */
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+.head h1{font:600 32px/1.12 var(--serif);letter-spacing:-.018em;margin:0;text-wrap:balance}
+.head .sub{margin-top:8px;color:var(--ink-2);display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
 .head .sub .dot{color:var(--ink-4)}
-.excise{text-align:right}
-.excise .lbl{font:600 11px/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3)}
-.excise .big{font-size:32px;font-weight:600;line-height:1.1;margin-top:6px;letter-spacing:-.03em}
-.excise .how{font-size:12px;color:var(--ink-3);margin-top:4px}
-.head-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+.due{display:flex;align-items:center;gap:14px;padding:10px 16px 10px 12px;border-radius:var(--r-l);background:var(--paper-raised);box-shadow:var(--lift)}
+.due .days{font:600 34px/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.04em;min-width:44px;text-align:center}
+.due .days.soon{color:var(--cask)}
+.due b{display:block;font-weight:600;font-size:14px}
+.due span{font-size:12px;color:var(--ink-3)}
+.titlerow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 
-.stamp{position:absolute;right:300px;top:2px;border:2px solid var(--hop);color:var(--hop);border-radius:8px;padding:6px 12px 5px;font:700 13px/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;transform:rotate(-5deg);box-shadow:inset 0 0 0 2px var(--paper-raised),inset 0 0 0 3px rgba(70,100,39,.45);background:rgba(255,252,246,.35);pointer-events:none;text-align:center}
-.stamp small{display:block;font:500 10px/1.3 var(--sans);letter-spacing:.06em;text-transform:none;opacity:.85}
-.stamp.copper{border-color:var(--copper);color:var(--copper);box-shadow:inset 0 0 0 2px var(--paper-raised),inset 0 0 0 3px rgba(168,72,31,.4)}
-.stamp.slate{border-color:var(--slate);color:var(--slate);box-shadow:inset 0 0 0 2px var(--paper-raised),inset 0 0 0 3px rgba(88,97,107,.4)}
+.stamp{display:inline-block;border:2px solid var(--leaf);color:var(--leaf);border-radius:8px;padding:5px 11px 4px;font:700 12px/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;transform:rotate(-4deg);box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 3px rgba(70,100,39,.45);pointer-events:none;text-align:center}
+.stamp small{display:block;font:500 10px/1.3 var(--sans);letter-spacing:.05em;text-transform:none;opacity:.85}
+.stamp.copper{border-color:var(--copper);color:var(--copper);box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 3px rgba(168,72,31,.4)}
+.stamp.slate{border-color:var(--slate);color:var(--slate);box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 3px rgba(88,97,107,.4)}
 .stamp.land{animation:land .55s var(--ease) both}
-@keyframes land{0%{opacity:0;transform:rotate(-12deg) scale(1.45)}55%{opacity:1;transform:rotate(-4deg) scale(.96)}100%{opacity:1;transform:rotate(-5deg) scale(1)}}
+@keyframes land{0%{opacity:0;transform:rotate(-12deg) scale(1.45)}55%{opacity:1;transform:rotate(-3deg) scale(.96)}100%{opacity:1;transform:rotate(-4deg) scale(1)}}
 
-.rule-bar{display:flex;align-items:center;gap:10px;margin:20px 0 0;padding:10px 14px;border-radius:var(--r-m);background:var(--paper-inset);color:var(--ink-2);font-size:13px}
+/* Signature: the spirit's path through the three TTB accounts */
+.flow{margin-top:22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.08fr);border-radius:var(--r-l);background:var(--paper-raised);box-shadow:var(--lift);overflow:hidden}
+.acct{position:relative;padding:16px 20px 16px;min-width:0}
+.acct + .acct{border-left:1px solid var(--rule-soft)}
+.acct + .acct::before{content:"";position:absolute;left:-7px;top:50%;width:12px;height:12px;margin-top:-6px;background:var(--paper-raised);border-top:1px solid var(--rule-strong);border-right:1px solid var(--rule-strong);transform:rotate(45deg);z-index:1}
+.acct .top-l{display:flex;align-items:center;gap:8px;color:var(--ink-3)}
+.acct .top-l svg{flex:none;color:var(--ink-2)}
+.acct .pg{display:flex;align-items:baseline;gap:6px;margin-top:10px}
+.acct .pg .v{font:600 24px/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.03em;color:var(--ink)}
+.acct .pg .u{font-size:12px;color:var(--ink-3);font-weight:500}
+.acct .form{margin-top:8px;font-size:12px;color:var(--ink-3);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.acct .form .f{font-family:var(--mono);color:var(--ink-2)}
+.acct .delta{font:500 11.5px/1 var(--mono);color:var(--cask);background:var(--cask-wash);padding:3px 6px;border-radius:5px}
+.acct.exit{background:linear-gradient(0deg,var(--copper-wash),var(--copper-wash)),var(--paper-raised)}
+.acct.exit .pg .v{color:var(--copper-deep)}
+.acct .v.tick{animation:tick .9s var(--ease)}
+@keyframes tick{0%{background:var(--cask-wash);border-radius:4px}100%{background:transparent}}
+
+.rule-bar{display:flex;align-items:center;gap:10px;margin:16px 0 0;padding:10px 14px;border-radius:var(--r-m);background:var(--paper-inset);color:var(--ink-2);font-size:13px}
 .rule-bar svg{flex:none;color:var(--copper)}
 .rule-bar b{color:var(--ink);font-weight:600}
 
-.cols{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:32px;margin-top:24px;align-items:start}
-.col-h{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 12px}
-.col-h h2{font:600 18px/1.2 var(--serif);margin:0;letter-spacing:-.01em}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:32px;margin-top:28px;align-items:start}
+.col-h{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 12px;gap:12px}
+.col-h h2{font:600 19px/1.2 var(--serif);margin:0;letter-spacing:-.01em}
 .col-h .count{font-size:13px;color:var(--ink-3)}
 
 /* Draft slip */
@@ -124,142 +121,232 @@ button{font:inherit;color:inherit}
 .slip-wrap.leaving{grid-template-rows:0fr;opacity:0;transform:translateX(24px)}
 .slip-wrap > .slip{overflow:hidden;min-height:0}
 .slip{background:var(--paper-raised);border-radius:var(--r-l);box-shadow:var(--lift);position:relative}
-.slip.exc::after{content:"";position:absolute;left:0;top:20px;width:3px;height:28px;border-radius:0 2px 2px 0;background:var(--amber)}
+.slip.exc::after{content:"";position:absolute;left:0;top:20px;width:3px;height:28px;border-radius:0 2px 2px 0;background:var(--cask)}
 .slip-in{padding:20px 22px 18px}
-.slip-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.slip-top{display:flex;align-items:center;gap:8px 10px;margin-bottom:10px;flex-wrap:wrap}
 .agent{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--ink-2)}
 .agent i{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;background:var(--paper-inset);color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--rule)}
 .tag{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:5px}
-.tag.exc{color:var(--amber);background:var(--amber-wash)}
+.tag.exc{color:var(--cask);background:var(--cask-wash)}
 .tag.draft{color:var(--ink-3);background:var(--paper-inset)}
+.tag.flag{color:var(--cask);background:transparent;box-shadow:inset 0 0 0 1px rgba(161,101,11,.35)}
 .tag.edited{color:var(--copper);background:var(--copper-wash)}
 .slip-top .when{margin-left:auto;font-size:12px;color:var(--ink-3)}
 .slip h3{font:600 17px/1.35 var(--sans);letter-spacing:-.01em;margin:0 0 6px;text-wrap:balance}
-.slip .found{color:var(--ink-2);margin:0;text-wrap:pretty;max-width:64ch}
+.slip .found{color:var(--ink-2);margin:0;text-wrap:pretty;max-width:68ch}
 .source{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:12px;font-size:12px;color:var(--ink-3)}
-.file{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:12px;color:var(--ink-2);background:var(--paper-inset);border-radius:5px;padding:2px 8px}
-.rows-btn{margin-top:12px;border:0;background:none;padding:6px 0;cursor:pointer;font-size:13px;font-weight:500;color:var(--ink-2);display:inline-flex;align-items:center;gap:6px;min-height:32px}
+.file{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:12px;color:var(--ink-2);background:var(--paper-inset);border-radius:5px;padding:2px 8px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rows-btn{margin-top:10px;border:0;background:none;padding:6px 0;cursor:pointer;font-size:13px;font-weight:500;color:var(--ink-2);display:inline-flex;align-items:center;gap:6px;min-height:36px}
 .rows-btn:hover{color:var(--ink)}
 .rows-btn svg{transition:transform .2s var(--ease)}
 .rows-btn[aria-expanded="true"] svg{transform:rotate(90deg)}
-.rows{margin-top:4px;border-radius:var(--r-m);overflow:hidden;box-shadow:inset 0 0 0 1px var(--rule)}
+.rows{margin-top:2px;border-radius:var(--r-m);overflow-x:auto;box-shadow:inset 0 0 0 1px var(--rule)}
 .rows[hidden]{display:none}
 table{width:100%;border-collapse:collapse;font-size:12.5px}
-th{text-align:left;font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3);background:var(--paper-inset);padding:8px 12px}
+th{text-align:left;font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3);background:var(--paper-inset);padding:8px 12px;white-space:nowrap}
 td{padding:7px 12px;border-top:1px solid var(--rule-soft);color:var(--ink-2)}
-td.r,th.r{text-align:right}
-tr.hit td{background:var(--amber-wash);color:var(--ink)}
+td.r,th.r{text-align:right;white-space:nowrap}
+tr.hit td{background:var(--cask-wash);color:var(--ink)}
 tr.tot td{font-weight:600;color:var(--ink);border-top:1px solid var(--rule)}
 
-.chart{margin-top:14px;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:end;padding:14px 16px;border-radius:var(--r-m);box-shadow:inset 0 0 0 1px var(--rule)}
-.chart .k{font-size:12px;color:var(--ink-3);max-width:170px}
-.chart .k b{display:block;color:var(--amber);font-size:20px;font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:600;margin-bottom:2px}
-.bars{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:84px;align-items:end}
-.bar{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
-.bar span{display:block;width:100%;max-width:34px;border-radius:4px 4px 1px 1px;background:var(--paper-sunk)}
-.bar.now span{background:var(--amber)}
-.bar em{font-style:normal;font-size:10.5px;color:var(--ink-3)}
-.avg{position:absolute;left:0;right:0;border-top:1.5px dashed var(--ink-3);opacity:.7}
-.avg::after{content:"6-period avg";position:absolute;left:0;top:-16px;font-size:10.5px;color:var(--ink-3);background:var(--paper-raised);padding-right:4px}
+.chart{margin-top:14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:end;padding:14px 16px 12px;border-radius:var(--r-m);box-shadow:inset 0 0 0 1px var(--rule)}
+.chart .k{font-size:12px;color:var(--ink-3);max-width:170px;text-wrap:pretty}
+.chart .k b{display:block;color:var(--cask);font-size:22px;font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:600;margin-bottom:3px;letter-spacing:-.02em}
+.bars{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;height:96px;align-items:end;padding-top:14px}
+.bar{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;min-width:0}
+.bar span{display:block;width:100%;max-width:30px;border-radius:4px 4px 1px 1px;background:var(--paper-sunk);transition:height .35s var(--ease)}
+.bar.now span{background:var(--cask)}
+.bar em{font-style:normal;font-size:10.5px;color:var(--ink-3);white-space:nowrap}
+.bar.now em{color:var(--ink);font-weight:600}
+.avg{position:absolute;left:0;right:0;border-top:1.5px dashed var(--ink-3);opacity:.75;pointer-events:none}
+.avg i{position:absolute;left:0;top:-15px;font-style:normal;font-size:10.5px;color:var(--ink-3);background:var(--paper-raised);padding-right:4px;white-space:nowrap}
 
 .prop{margin-top:14px;background:var(--paper-inset);border-radius:var(--r-m);padding:14px 16px}
-.prop .lbl{font:600 11px/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px}
+.prop .lbl{margin-bottom:8px}
 .prop p{margin:0 0 10px;color:var(--ink);text-wrap:pretty}
-.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 16px}
-.field{display:flex;flex-direction:column;gap:2px}
+.choice{display:inline-flex;flex-wrap:wrap;gap:4px;padding:3px;border-radius:9px;background:var(--paper-sunk);margin:0 0 12px}
+.choice button{border:0;background:transparent;border-radius:6px;min-height:32px;padding:0 12px;font-size:13px;font-weight:500;color:var(--ink-2);cursor:pointer;transition:background-color .15s var(--ease)}
+.choice button[aria-pressed="true"]{background:var(--paper-raised);color:var(--ink);box-shadow:var(--lift)}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px 16px}
+.field{display:flex;flex-direction:column;gap:2px;min-width:0}
 .field .fl{font-size:12px;color:var(--ink-3)}
 .field .fv{font-size:15px;font-weight:600;color:var(--ink)}
-.field input{width:100%;max-width:170px;font:600 15px/1.2 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink);background:var(--paper-raised);border:1px solid var(--rule-strong);border-radius:var(--r-s);padding:7px 9px;min-height:36px}
+.field input{width:100%;max-width:170px;font:600 15px/1.2 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink);background:var(--paper-raised);border:1px solid var(--rule-strong);border-radius:var(--r-s);padding:7px 9px;min-height:38px}
 .field input:focus{outline:2px solid var(--copper);outline-offset:1px;border-color:transparent}
-.field .err{font-size:12px;color:#9c2f1f}
+.field .err{font-size:12px;color:var(--refuse)}
 
-.actions{display:flex;align-items:center;gap:8px;margin-top:16px}
-.btn{border:0;border-radius:8px;padding:0 16px;min-height:38px;font-weight:600;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:transform .12s var(--ease),background-color .15s var(--ease),box-shadow .15s var(--ease),color .15s var(--ease)}
+.actions{display:flex;align-items:center;gap:8px;margin-top:16px;flex-wrap:wrap}
+.btn{border:0;border-radius:8px;padding:0 16px;min-height:40px;font-weight:600;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;transition:transform .12s var(--ease),background-color .15s var(--ease),box-shadow .15s var(--ease),color .15s var(--ease)}
 .btn:active{transform:scale(.97)}
 .btn.primary{background:var(--copper);color:#fffaf3;box-shadow:0 1px 0 rgba(255,255,255,.15) inset,0 1px 2px rgba(90,30,5,.25)}
 .btn.primary:hover{background:var(--copper-deep)}
 .btn.ghost{background:var(--paper-raised);color:var(--ink);box-shadow:inset 0 0 0 1px var(--rule-strong)}
 .btn.ghost:hover{background:#fff;box-shadow:inset 0 0 0 1px rgba(74,52,24,.35)}
 .btn.quiet{background:transparent;color:var(--ink-3);padding:0 12px}
-.btn.quiet:hover{color:#9c2f1f;background:rgba(156,47,31,.06)}
-.btn.hop{background:var(--hop);color:#fbfcf6}
-.btn.hop:hover{background:#3a5420}
+.btn.quiet:hover{color:var(--refuse);background:rgba(156,47,31,.06)}
+.btn.leaf{background:var(--leaf);color:#fbfcf6}
+.btn.leaf:hover{background:#3a5420}
 .btn[disabled]{background:var(--paper-sunk);color:var(--ink-4);box-shadow:none;cursor:not-allowed;transform:none}
 .actions .hint{margin-left:auto;font-size:12px;color:var(--ink-3)}
 
-/* Empty inbox */
-.empty{background:var(--paper-raised);border-radius:var(--r-l);box-shadow:var(--lift);padding:28px 28px 24px;display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start}
-.empty .seal{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:var(--hop);background:var(--hop-wash)}
+/* Ready / approved / filed */
+.empty{background:var(--paper-raised);border-radius:var(--r-l);box-shadow:var(--lift);padding:26px 26px 24px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:start}
+.empty .seal{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:var(--leaf);background:var(--leaf-wash)}
 .empty.filed .seal{color:var(--slate);background:var(--slate-wash)}
 .empty.approved .seal{color:var(--copper);background:var(--copper-wash)}
-.empty h3{font:600 20px/1.25 var(--serif);margin:2px 0 6px}
-.empty p{margin:0 0 4px;color:var(--ink-2);max-width:60ch}
-.attach{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px 14px;border-radius:var(--r-m);background:var(--paper-inset)}
-.attach .doc{width:34px;height:42px;border-radius:4px;background:var(--paper-raised);box-shadow:var(--lift);display:grid;place-items:center;color:var(--ink-3);font:700 9px/1 var(--sans);letter-spacing:.05em}
-.attach b{display:block;font-weight:600}
-.attach span{font-size:12px;color:var(--ink-3)}
+.empty h3{font:600 22px/1.25 var(--serif);margin:2px 0 6px;letter-spacing:-.01em}
+.empty p{margin:0 0 4px;color:var(--ink-2);max-width:62ch;text-wrap:pretty}
+.reports{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.rep{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:var(--r-m);background:var(--paper-inset);min-width:0}
+.rep .doc{flex:none;width:30px;height:38px;border-radius:4px;background:var(--paper-raised);box-shadow:var(--lift);display:grid;place-items:end center;padding-bottom:5px;color:var(--ink-3);font:700 8px/1 var(--mono)}
+.rep b{display:block;font:600 12.5px/1.3 var(--mono)}
+.rep span{display:block;font-size:12px;color:var(--ink-3);line-height:1.3}
+.empty.enter .rep{animation:rise .5s var(--ease) both}
+.empty.enter .rep:nth-child(2){animation-delay:.07s}
+.empty.enter .rep:nth-child(3){animation-delay:.14s}
+.excise-line{margin-top:10px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 14px;border-radius:var(--r-m);box-shadow:inset 0 0 0 1px var(--rule)}
+.excise-line .num{font-size:18px;font-weight:600;color:var(--copper-deep)}
+.excise-line small{display:block;font-size:12px;color:var(--ink-3)}
 .empty .actions{margin-top:18px}
 .empty.enter{animation:rise .5s var(--ease) both}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
-/* Done list */
+/* Aside */
+.aside-block + .aside-block{margin-top:28px}
+.forms{list-style:none;margin:0;padding:0;border-radius:var(--r-l);background:var(--paper-raised);box-shadow:var(--lift)}
+.forms li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 16px;border-top:1px solid var(--rule-soft)}
+.forms li:first-child{border-top:0}
+.forms .fn{font:600 13px/1.3 var(--mono);color:var(--ink)}
+.forms .fd{font-size:12px;color:var(--ink-3);grid-column:1}
+.forms .fs{grid-row:1 / span 2;grid-column:2;align-self:center;font-size:12px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.forms .fs::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.fs.wait{color:var(--cask)}
+.fs.ok{color:var(--leaf)}
+.fs.done{color:var(--slate)}
+.forms li.flip{animation:arrive 1.2s var(--ease)}
 .done{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .done li{display:grid;grid-template-columns:22px 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--rule)}
 .done li:first-child{border-top:0;padding-top:4px}
-.done .ck{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--hop-wash);color:var(--hop);margin-top:1px}
-.done .ck.rej{background:rgba(156,47,31,.08);color:#9c2f1f}
+.done .ck{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--leaf-wash);color:var(--leaf);margin-top:1px}
+.done .ck.rej{background:rgba(156,47,31,.08);color:var(--refuse)}
 .done .t{font-weight:500;color:var(--ink);font-size:13px;line-height:1.4}
 .done .by{font-size:12px;color:var(--ink-3);margin-top:2px}
 .done li.new{animation:arrive 1.4s var(--ease)}
-@keyframes arrive{0%{opacity:0;transform:translateY(-6px);background:var(--hop-wash)}25%{opacity:1;transform:none;background:var(--hop-wash)}100%{background:transparent}}
-.done-empty{color:var(--ink-3);font-size:13px;padding:4px 0}
-.aside-note{margin-top:20px;padding-top:16px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-3);text-wrap:pretty}
+@keyframes arrive{0%{opacity:0;transform:translateY(-6px);background:var(--leaf-wash)}25%{opacity:1;transform:none;background:var(--leaf-wash)}100%{background:transparent}}
+.aside-note{margin-top:16px;padding-top:14px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-3);text-wrap:pretty}
+
+/* State pills */
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;padding:2px 9px 2px 8px;border-radius:999px;white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.open{color:var(--ink-2);background:var(--paper-sunk)}
+.pill.exceptions{color:var(--cask);background:var(--cask-wash)}
+.pill.ready{color:var(--leaf);background:var(--leaf-wash)}
+.pill.approved{color:var(--copper);background:var(--copper-wash)}
+.pill.filed{color:var(--slate);background:var(--slate-wash)}
+.pill.pop{animation:pop .5s var(--ease)}
+@keyframes pop{0%{transform:scale(.9);opacity:.3}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1)}}
+
+/* Bookkeeper view */
+.bk-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;padding-bottom:20px;border-bottom:1px solid var(--rule)}
+.bk-head h1{font:600 32px/1.12 var(--serif);letter-spacing:-.018em;margin:0}
+.bk-head .sub{margin-top:8px;color:var(--ink-2)}
+.bk-total{text-align:right}
+.bk-total .big{font:600 28px/1.1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.03em;margin-top:6px}
+.bk-total .how{font-size:12px;color:var(--ink-3);margin-top:4px}
+.plist{margin-top:20px;border-radius:var(--r-l);background:var(--paper-raised);box-shadow:var(--lift);overflow:hidden}
+.prow-h,.prow{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1.6fr) minmax(0,1.1fr) minmax(0,.9fr) minmax(0,1fr) 28px;gap:16px;align-items:center;padding:14px 20px}
+.prow-h{background:var(--paper-inset);font:600 11px/1 var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);padding-top:11px;padding-bottom:11px}
+.prow-h .r,.prow .r{text-align:right}
+.pitem + .pitem{border-top:1px solid var(--rule-soft)}
+.prow{width:100%;border:0;background:transparent;text-align:left;cursor:pointer;transition:background-color .15s var(--ease)}
+.prow:hover{background:rgba(239,232,220,.55)}
+.prow .nm{font-weight:600;letter-spacing:-.01em;display:block}
+.prow .kind{font-size:12px;color:var(--ink-3)}
+.prow .fm{font:12px/1.4 var(--mono);color:var(--ink-2)}
+.prow .dr{font-size:13px;color:var(--ink-2)}
+.prow .chev{color:var(--ink-3);display:grid;place-items:center;transition:transform .2s var(--ease)}
+.prow[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.prow .mob{display:none}
+.pdetail{padding:0 20px 16px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--ink-2);font-size:13px}
+.pdetail[hidden]{display:none}
+.pdetail p{margin:0;flex:1;min-width:220px;max-width:70ch}
+.yours{font:600 10.5px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--copper);background:var(--copper-wash);padding:3px 6px;border-radius:5px;margin-left:6px;vertical-align:2px}
+.bk-note{margin-top:16px;display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--ink-2);max-width:80ch}
+.bk-note svg{flex:none;color:var(--copper);margin-top:2px}
 
 /* Email preview */
-dialog.mail{border:0;padding:0;border-radius:16px;width:min(640px,calc(100vw - 32px));max-height:calc(100vh - 48px);background:var(--paper-raised);color:var(--ink);box-shadow:0 0 0 1px rgba(74,52,24,.1),0 24px 60px -12px rgba(40,25,8,.35)}
+dialog.mail{border:0;padding:0;border-radius:16px;width:min(620px,calc(100vw - 24px));max-height:calc(100vh - 32px);background:var(--paper-raised);color:var(--ink);box-shadow:0 0 0 1px rgba(74,52,24,.1),0 24px 60px -12px rgba(40,25,8,.35)}
 dialog.mail::backdrop{background:rgba(33,28,22,.42)}
 dialog.mail[open]{animation:dlg .26s var(--ease)}
 @keyframes dlg{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
-.mail-bar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 12px 20px;border-bottom:1px solid var(--rule);background:var(--paper)}
+.mail-bar{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 10px 20px;border-bottom:1px solid var(--rule);background:var(--paper)}
 .mail-bar .t{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
-.x{width:36px;height:36px;border:0;border-radius:8px;background:transparent;cursor:pointer;display:grid;place-items:center;color:var(--ink-2)}
+.x{width:40px;height:40px;border:0;border-radius:8px;background:transparent;cursor:pointer;display:grid;place-items:center;color:var(--ink-2)}
 .x:hover{background:var(--paper-sunk)}
-.mail-hdr{padding:16px 24px 14px;border-bottom:1px solid var(--rule-soft);display:grid;grid-template-columns:64px 1fr;gap:4px 12px;font-size:13px}
+.mail-hdr{padding:14px 24px 12px;border-bottom:1px solid var(--rule-soft);display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 12px;font-size:13px;margin:0}
 .mail-hdr dt{color:var(--ink-3)}
 .mail-hdr dd{margin:0;color:var(--ink-2)}
 .mail-hdr dd.subj{color:var(--ink);font-weight:600}
-.mail-body{padding:24px 24px 26px}
+.mail-body{padding:22px 24px 24px}
 .mail-body h2{font:600 26px/1.2 var(--serif);letter-spacing:-.015em;margin:0 0 6px}
-.mail-body .lead{color:var(--ink-2);margin:0 0 18px;font-size:15px}
+.mail-body .lead{color:var(--ink-2);margin:0 0 16px;font-size:15px}
 .mail-body .lead .num{color:var(--ink);font-weight:600}
-.exc-list{list-style:none;margin:0 0 18px;padding:0;border-radius:var(--r-m);box-shadow:inset 0 0 0 1px var(--rule)}
+.exc-list{list-style:none;margin:0 0 16px;padding:0;border-radius:var(--r-m);box-shadow:inset 0 0 0 1px var(--rule)}
 .exc-list li{padding:12px 14px;border-top:1px solid var(--rule-soft);font-size:13.5px;color:var(--ink-2)}
 .exc-list li:first-child{border-top:0}
 .exc-list b{color:var(--ink);font-weight:600;display:block;margin-bottom:2px}
+.mail-att{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.mail-att span{font:500 12px/1 var(--mono);padding:6px 8px;border-radius:6px;background:var(--paper-inset);color:var(--ink-2)}
 .mail-cta{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .mail-cta .btn{min-height:44px;padding:0 22px;font-size:15px}
-.mail-cta .fine{font-size:12px;color:var(--ink-3);max-width:34ch}
-.confirm{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:var(--r-m);background:var(--hop-wash);color:var(--ink)}
-.confirm svg{color:var(--hop);flex:none;margin-top:2px}
+.mail-cta .fine{font-size:12px;color:var(--ink-3);max-width:36ch}
+.confirm{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:var(--r-m);background:var(--leaf-wash);color:var(--ink)}
+.confirm svg{color:var(--leaf);flex:none;margin-top:2px}
 .confirm p{margin:0;font-size:13.5px;color:var(--ink-2)}
 .confirm b{color:var(--ink)}
-.mail-foot{padding:14px 24px 18px;border-top:1px solid var(--rule-soft);font-size:12px;color:var(--ink-3);background:var(--paper)}
+.mail-foot{padding:12px 24px 16px;border-top:1px solid var(--rule-soft);font-size:12px;color:var(--ink-3);background:var(--paper)}
 
 @media (max-width:1180px){
   .cols{grid-template-columns:1fr}
-  .stamp{right:auto;left:auto;position:static;display:inline-block;margin-top:10px}
+  .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .acct:nth-child(3){border-left:0;border-top:1px solid var(--rule-soft)}
+  .acct:nth-child(4){border-top:1px solid var(--rule-soft)}
+  .acct:nth-child(3)::before{display:none}
 }
 @media (max-width:880px){
-  .shell{grid-template-columns:1fr}
-  .side{border-right:0;border-bottom:1px solid var(--rule);padding:20px 16px;position:static;height:auto}
   .main{padding:20px 16px 40px}
-  .head{grid-template-columns:1fr}
-  .excise{text-align:left}
-  .head-actions{justify-content:flex-start}
-  .firm,.sample{display:none}
-  .top{padding:0 16px}
+  .head,.bk-head{grid-template-columns:1fr}
+  .bk-total{text-align:left}
+  .top{padding:0 16px;gap:10px}
+  .sample{display:none}
+  .head h1,.bk-head h1{font-size:26px}
+  .reports{grid-template-columns:1fr}
+  .prow-h{display:none}
+  .prow{grid-template-columns:minmax(0,1fr) auto 20px;gap:6px 12px;padding:14px 16px}
+  .prow .c-forms,.prow .c-drafts{display:none}
+  .prow .c-state{grid-column:1;grid-row:2}
+  .prow .c-ex{grid-column:2;grid-row:1}
+  .prow .chev{grid-column:3;grid-row:1 / span 2}
+  .prow .mob{display:block;grid-column:2;grid-row:2;text-align:right;font-size:12px;color:var(--ink-3)}
+  .pdetail{padding:0 16px 16px}
 }
-@media (max-width:560px){ .actions .hint{display:none} .chart{grid-template-columns:1fr} }
+@media (max-width:560px){
+  .mark .wordmark{display:none}
+  .views{margin-left:0}
+  .views a{padding:0 10px}
+  .acct{padding:14px 14px}
+  .acct .pg .v{font-size:19px}
+  .acct .form span:not(.f):not(.delta){display:none}
+  .acct.exit .form span:not(.f){display:inline}
+  .slip-in{padding:18px 16px 16px}
+  .actions .hint{display:none}
+  .chart{grid-template-columns:1fr}
+  .chart .k{max-width:none}
+  .empty{grid-template-columns:1fr;padding:22px 18px}
+  .due{width:100%}
+  .head .sub .dot{display:none}
+  .mail-hdr,.mail-body{padding-left:18px;padding-right:18px}
+}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:1ms !important;animation-delay:0ms !important;transition-duration:1ms !important}
 }
@@ -270,60 +357,95 @@ dialog.mail[open]{animation:dlg .26s var(--ease)}
 
 <header class="top">
   <div class="mark">
-    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6" fill="#211c16"/><path d="M7 8h10M7 12h7M7 16h4" stroke="#f4efe6" stroke-width="1.8" stroke-linecap="round"/><circle cx="17" cy="16" r="2" fill="#a8481f"/></svg>
-    <span>Product name TBD</span>
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6" fill="#2b2119"/><path d="M7 8h10M7 12h7M7 16h4" stroke="#f4efe6" stroke-width="1.8" stroke-linecap="round"/><circle cx="17" cy="16" r="2" fill="#a8481f"/></svg>
+    <span class="wordmark">[Product]</span>
     <small>prototype</small>
   </div>
-  <div class="firm">Bookkeeper console for <b>Ledgerline Books</b></div>
+  <nav class="views" aria-label="View">
+    <a href="#owner" id="tab-owner" aria-current="page">Owner</a>
+    <a href="#bookkeeper" id="tab-bk">Bookkeeper <span class="badge" id="bk-badge"></span></a>
+  </nav>
   <div class="spacer"></div>
-  <div class="sample">Sample firm and breweries. All data made up.</div>
-  <div class="me" aria-label="Signed in as you">You</div>
+  <div class="sample">Sample distillery and figures. All data made up.</div>
 </header>
 
-<div class="shell">
-  <nav class="side" aria-label="Client breweries">
-    <div>
-      <h2>Your breweries</h2>
-      <p class="lede" id="side-lede"></p>
-    </div>
-    <ul class="clients" id="clients"></ul>
-    <div class="side-foot">
-      <span>Estimated excise, all clients</span>
-      <span class="num" id="excise-all"></span>
-    </div>
-  </nav>
+<main class="main" id="main" tabindex="-1">
 
-  <main class="main" id="main" tabindex="-1">
+  <!-- Owner view -->
+  <div class="view" id="view-owner">
     <section class="head" id="head" aria-live="polite"></section>
+    <section class="flow" id="flow" aria-label="The three TTB accounts, in proof gallons"></section>
     <div class="rule-bar" role="note">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-      <span><b>Agents never file, pay or send.</b> They write drafts. A person approves each one.</span>
+      <span><b>Agents never file, pay or send.</b> They write drafts. You approve each one, and you file in Pay.gov.</span>
     </div>
     <div class="cols">
       <section aria-labelledby="inbox-h">
         <div class="col-h"><h2 id="inbox-h">Agent inbox</h2><span class="count" id="inbox-count"></span></div>
         <div class="slips" id="slips"></div>
       </section>
-      <aside aria-labelledby="done-h">
-        <div class="col-h"><h2 id="done-h">Done this period</h2><span class="count" id="done-count"></span></div>
-        <ul class="done" id="done"></ul>
-        <p class="aside-note">Every approval is kept with the rows it used. Any entry can be reversed by the person who approved it, and the reversal is recorded too.</p>
+      <aside>
+        <div class="aside-block">
+          <div class="col-h"><h2 id="forms-h">November reports</h2><span class="count">due Dec 15</span></div>
+          <ul class="forms" id="forms" aria-labelledby="forms-h"></ul>
+        </div>
+        <div class="aside-block">
+          <div class="col-h"><h2 id="done-h">Done this month</h2><span class="count" id="done-count"></span></div>
+          <ul class="done" id="done" aria-labelledby="done-h"></ul>
+          <p class="aside-note">Every approval is kept with the rows it used. Any entry can be reversed by the person who approved it, and the reversal is recorded too.</p>
+        </div>
       </aside>
     </div>
-  </main>
-</div>
+  </div>
+
+  <!-- Bookkeeper view -->
+  <div class="view" id="view-bk" hidden>
+    <section class="bk-head">
+      <div>
+        <h1>Your producers</h1>
+        <div class="sub" id="bk-sub"></div>
+      </div>
+      <div class="bk-total">
+        <div class="lbl">Estimated excise, November</div>
+        <div class="big" id="bk-excise"></div>
+        <div class="how">across all producers, from taxpaid removals</div>
+      </div>
+    </section>
+    <div class="plist" role="list" id="plist"></div>
+    <p class="bk-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+      <span>You see every producer you keep books for, on a free bookkeeper seat. Owners approve their own month and file in Pay.gov. Agents write drafts for both of you and never file, pay or send.</span>
+    </p>
+  </div>
+</main>
 
 <dialog class="mail" id="mail" aria-labelledby="mail-subj"></dialog>
 
 <script>
 (function(){
 "use strict";
-var RATE = 3.50; // small brewer rate, dollars per barrel
+
+var RATE = 2.70;                  /* dollars per proof gallon, first 100,000 PG a calendar year */
+var BOTTLE_WG = 0.198129;         /* 750 mL in wine gallons */
+var BARREL_SELECT_PROOF = 92;
+var PG_PER_BOTTLE = BOTTLE_WG * BARREL_SELECT_PROOF / 100;
+var TAXPAID_BASE = 812.40;        /* November taxpaid removals before the Reconciler's fix */
+var YTD_BEFORE_NOV = 8827.6;      /* PG removed at the reduced rate, Jan to Oct */
+var STORAGE_BASE = 18418.30, PROCESSING_BASE = 1204.66, PRODUCTION_BAL = 186.40;
+var BARREL_FILL_PG = 63.60;       /* Barrel 218: 53.0 wine gallons at 120 proof */
+var OTHER_STORAGE_LOSS = 3.70;    /* every other barrel, November */
+var SAMPLE_TODAY = new Date(2026, 11, 7);
+var DUE = new Date(2026, 11, 15);
 
 var ICON = {
   reconciler:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>',
   capture:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
+  warehouse:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10c1.5 3 1.5 15 0 18H7C5.5 18 5.5 6 7 3z"/><path d="M5.8 8h12.4M5.8 16h12.4"/></svg>',
   close:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"/></svg>',
+  still:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21h8M7 21c-2-2-3-4-3-7a6 6 0 0 1 12 0c0 3-1 5-3 7"/><path d="M10 8V5h0a2 2 0 0 1 2-2h5l3 3v4"/></svg>',
+  barrel:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10c1.5 3 1.5 15 0 18H7C5.5 18 5.5 6 7 3z"/><path d="M5.8 8h12.4M5.8 16h12.4"/></svg>',
+  bottle:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4v4l2 3v12a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9l2-3z"/><path d="M8 13h8"/></svg>',
+  taxpaid:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h12M12 7l5 5-5 5"/><path d="M20 4v16"/></svg>',
   chev:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>',
   check:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
   undo:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
@@ -331,206 +453,242 @@ var ICON = {
   x:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   mail:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>'
 };
-var AGENT = {reconciler:"Reconciler", capture:"Capture", close:"Close"};
+var AGENT = {reconciler:"Reconciler", capture:"Capture", warehouse:"Warehouse", close:"Close"};
 
+function r2(n){ return Math.round(n*100+1e-9)/100; }
 function money(n){ return "$" + n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}); }
-function excise(bbl){ return Math.floor(bbl * RATE * 100 + 1e-6) / 100; }
-function bblFmt(n){ return n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function pg(n){ return n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}); }
 function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];}); }
 function clock(d){ return d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}).replace(/\s?([AP])M$/,function(m,x){return " "+x.toLowerCase()+"m";}); }
 function stamp(){ return "today, " + clock(new Date()); }
+function plural(n,w,ws){ return n+" "+(n===1?w:(ws||w+"s")); }
 
-/* ---------- Seeded sample data ---------- */
-var breweries = [
+/* ---------- The main producer ---------- */
+var P = {
+  id:"sample", name:"Sample Distilling Co.", month:"November",
+  reconPG:0,          /* PG recorded as removed by the Reconciler, once approved */
+  barrelLoss:0,       /* Barrel 218 loss, once approved */
+  explained:[], returned:0, ownerApproved:null, filed:false,
+  drafts:[], done:[
+    {t:"Posted 6 distributor invoices, 148 cases removed taxpaid", by:"Approved by you, Dec 3, 4:12 pm"},
+    {t:"Receipt posted, glass and closures, $3,284.00", by:"Approved by you, Dec 2, 9:40 am"}
+  ]
+};
+function taxpaidPG(){ return r2(TAXPAID_BASE + P.reconPG); }
+function exciseNow(){ return r2(taxpaidPG()*RATE); }
+function storageBal(){ return r2(STORAGE_BASE - P.barrelLoss); }
+function processingBal(){ return r2(PROCESSING_BASE - P.reconPG); }
+function warehouseDraft(){ return P.drafts.filter(function(d){return d.id==="d3";})[0]; }
+function currentBarrelLoss(){
+  if(P.barrelLoss) return P.barrelLoss;
+  var w=warehouseDraft(); return w ? r2(BARREL_FILL_PG - w.fields[0].value) : 0;
+}
+
+P.drafts = [
   {
-    id:"copper", name:"Copper Gully Brewing", period:"March", form:"Brewer's Report of Operations", cadence:"monthly filer",
-    bbl:412.43, owner:"the owner", filed:false, ownerApproved:null,
-    drafts:[
-      {
-        id:"c1", agent:"reconciler", exception:true, at:"Apr 6, 7:02 am",
-        title:"3 pours on Tap 6 don't match keg depletion",
-        found:"Keg K-0418 (Fog Line Hazy IPA) went on Tap 6 on Mar 22 and kicked on Mar 27. The POS shows 121 pints sold from it, but a half-barrel keg holds about 124. On Mar 24 three pints were rung up on the old \"Tap 6 Pilsner\" button, which nobody updated after the tap change.",
-        sources:["square-sales-mar.csv","Floor app keg log"],
-        cols:["Time","POS item","Qty","Keg on Tap 6"], numCols:[2],
-        rows:[
-          ["Mar 24, 5:41 pm","Tap 6 Fog Line","2","K-0418 Fog Line",false],
-          ["Mar 24, 6:02 pm","Tap 6 Pilsner","1","K-0418 Fog Line",true],
-          ["Mar 24, 6:19 pm","Tap 6 Pilsner","1","K-0418 Fog Line",true],
-          ["Mar 24, 6:40 pm","Tap 6 Pilsner","1","K-0418 Fog Line",true],
-          ["Mar 24, 7:05 pm","Tap 6 Fog Line","1","K-0418 Fog Line",false],
-          ["Mar 22 to 27","Tap 6 Fog Line, all","121","K-0418, 124 pints",false]
-        ],
-        fields:[{key:"pours",label:"Pours to move",value:3,unit:"pints",step:1,min:0,max:10}],
-        describe:function(f){ var p=f.pours; return "Move "+p+" pour"+(p===1?"":"s")+" ("+money(p*7)+") from Tap 6 Pilsner to Fog Line Hazy IPA. Keg K-0418 then accounts for "+(121+p)+" of 124 pints, inside the 2% pour loss you set."; },
-        doneText:function(f){ return "Moved "+f.pours+" Tap 6 pours to Fog Line"; },
-        explain:"Three pints rung on an old POS button after a tap change. Moved to the right beer; the keg now reconciles."
-      },
-      {
-        id:"c2", agent:"capture", exception:false, at:"Apr 6, 7:10 am",
-        title:"Malt invoice turned into a receipt, 2 lines to check",
-        found:"Read from the PDF Northfield Malt Supply emailed on Apr 2. Four lines, 2,200 lb of malt. Two lines differ from what this brewery usually books, so they are marked for you.",
-        sources:["northfield-inv-20931.pdf","Purchase order PO-0311"],
-        cols:["Line","Qty","Unit","Amount"],
-        rows:[
-          ["2-Row Pale Malt, 50 lb","40","$29.50","$1,180.00",false],
-          ["Crystal 60L, 50 lb (last order $41.00)","4","$43.00","$172.00",true],
-          ["Fuel surcharge (no account yet)","1","$38.50","$38.50",true],
-          ["Pallet deposit, refundable","1","$0.00","$0.00",false],
-          ["Total on invoice","","","$1,390.50","tot"]
-        ],
-        fields:[{key:"crystal",label:"Crystal 60L unit price",value:43,unit:"$",step:.01,min:0,max:200,money:true}],
-        describe:function(f){ var t=1180+4*f.crystal+38.5; return "Post a receipt for "+money(t)+": 2,200 lb to raw materials inventory, the fuel surcharge to Freight in. Crystal 60L at "+money(f.crystal)+" a bag."; },
-        doneText:function(f){ return "Receipt posted, Northfield Malt, "+money(1180+4*f.crystal+38.5); },
-        explain:null
-      },
-      {
-        id:"c3", agent:"close", exception:true, at:"Apr 6, 7:31 am",
-        title:"TTB draft ready, one line flagged: losses are twice the usual",
-        found:"The March Brewer's Report of Operations is drafted from the period's records. One line stands out against your prior six periods: 6.8 barrels lost, against an average of 3.2. The floor app shows bright tank BT-2 dumped on Mar 14, logged as \"infection, 3.5 bbl\".",
-        sources:["Floor app batch log","Packaging runs, March","Prior six filed periods"],
-        cols:["Period","Losses (bbl)","Note"],
-        rows:[
-          ["September","3.0",""],["October","3.4",""],["November","2.9",""],["December","3.6",""],["January","3.1",""],["February","3.2",""],
-          ["March","6.8","BT-2 dump on Mar 14",true]
-        ],
-        chart:{values:[3.0,3.4,2.9,3.6,3.1,3.2,6.8],labels:["Sep","Oct","Nov","Dec","Jan","Feb","Mar"],avg:3.2},
-        fields:[
-          {key:"destroyed",label:"Destroyed on premises",value:3.5,unit:"bbl",step:.1,min:0,max:6.8},
-          {key:"removals",label:"Taxable removals",value:412.43,unit:"bbl",step:.01,min:0,max:5000,drivesExcise:true}
-        ],
-        describe:function(f){ var left=Math.max(0,6.8-f.destroyed); return "Record "+f.destroyed.toFixed(1)+" bbl as destroyed on premises, with the BT-2 note. The remaining loss of "+left.toFixed(1)+" bbl sits in your usual range. Taxable removals "+bblFmt(f.removals)+" bbl, excise "+money(excise(f.removals))+"."; },
-        doneText:function(f){ return "TTB draft accepted, March, "+bblFmt(f.removals)+" bbl"; },
-        explain:"Losses ran 6.8 bbl against a 3.2 average. 3.5 bbl was the BT-2 tank dumped on Mar 14 for infection, now recorded as destroyed with its note."
-      }
+    id:"d1", agent:"reconciler", exception:true, at:"Dec 7, 6:40 am", forms:["5110.28","5000.24"],
+    title:"Tasting room sold 14 bottles of Barrel Select on Square; case goods show 12 removed",
+    found:"Your own shop sold 9 bottles and 9 were removed, so the shop matches. The gap is in the tasting room. On Nov 21, the Saturday tour, Square rang 3 bottles while the case goods log shows 1 pulled. Two bottles most likely left the bonded processing room without a taxpaid removal entry.",
+    sources:["square-sales-nov.csv","shop-orders-nov.csv","Case goods log"],
+    cols:["Date","Source","Item","Bottles"], numCols:[3],
+    rows:[
+      ["Nov 1 to 30","Square, tasting room","Barrel Select 750 mL","14",false],
+      ["Nov 21","Square, tasting room","Barrel Select 750 mL","3",true],
+      ["Nov 21","Case goods log","Pulled for tasting room","1",true],
+      ["Nov 1 to 30","Case goods log","Removed for tasting room","12",false],
+      ["Nov 1 to 30","Own shop","Barrel Select 750 mL","9",false],
+      ["Nov 1 to 30","Case goods log","Removed for own shop","9",false]
     ],
-    done:[
-      {t:"Receipt posted, Cascade hop contract, $2,412.00", by:"Approved by you, Apr 3, 9:14 am"},
-      {t:"Matched 18 distributor keg returns to invoices", by:"Approved by you, Apr 2, 4:47 pm"}
-    ]
+    fields:[{key:"bottles",label:"Bottles to record removed",value:2,unit:"bottles",step:1,min:0,max:12}],
+    describe:function(f){
+      var p=r2(f.bottles*PG_PER_BOTTLE);
+      return "Record "+plural(f.bottles,"bottle")+" of Barrel Select (92 proof) removed taxpaid from processing on Nov 21: "+pg(p)+" PG. Tasting room then reconciles at 14 of 14, and November excise rises "+money(r2(p*RATE))+".";
+    },
+    apply:function(f){ P.reconPG = r2(f.bottles*PG_PER_BOTTLE); },
+    doneText:function(f){ return "Recorded "+plural(f.bottles,"bottle")+" of Barrel Select removed taxpaid, Nov 21"; },
+    explain:function(f){ return "Tasting room sold 14 bottles of Barrel Select on Square, case goods showed 12. "+(f.bottles===2?"Two bottles":plural(f.bottles,"bottle"))+" left processing on Nov 21 without a removal entry, now recorded as removed taxpaid ("+pg(r2(f.bottles*PG_PER_BOTTLE))+" PG)."; }
   },
   {
-    id:"lantern", name:"Lantern Hill Ales", period:"March", form:"Brewer's Report of Operations", cadence:"monthly filer",
-    bbl:175.00, filed:false, ownerApproved:null,
-    drafts:[
-      {
-        id:"l1", agent:"capture", exception:false, at:"Apr 6, 8:12 am",
-        title:"Can order invoice turned into a receipt, all lines match",
-        found:"Read from the PDF Ridgeway Can Co. sent on Apr 4. Every line matches purchase order PO-0207, so nothing is marked.",
-        sources:["ridgeway-inv-5512.pdf","Purchase order PO-0207"],
-        cols:["Line","Qty","Unit","Amount"],
-        rows:[
-          ["16 oz cans, printed, Porch Light Lager","5,280","$0.31","$1,636.80",false],
-          ["Can ends, 202","5,280","$0.04","$211.20",false],
-          ["Freight","1","$95.00","$95.00",false],
-          ["Total on invoice","","","$1,943.00","tot"]
-        ],
-        fields:[{key:"freight",label:"Freight",value:95,unit:"$",step:.01,min:0,max:1000,money:true}],
-        describe:function(f){ return "Post a receipt for "+money(1848+f.freight)+": cans and ends to packaging inventory, freight to Freight in."; },
-        doneText:function(f){ return "Receipt posted, Ridgeway Can Co., "+money(1848+f.freight); },
-        explain:null
-      }
+    id:"d2", agent:"capture", exception:false, at:"Dec 7, 6:52 am", forms:[],
+    title:"Grain invoice turned into a receipt, 2 lines to check",
+    found:"Read from the PDF Leeward Grain Supply emailed on Dec 2. Four lines, 2,900 lb of grain. Two lines differ from what you usually book, so they are marked for you.",
+    sources:["leeward-grain-inv-4471.pdf","Purchase order PO-1108"],
+    cols:["Line","Qty","Unit","Amount"],
+    rows:[
+      ["Corn, ground, 50 lb","40","$24.00","$960.00",false],
+      ["Malted barley, 50 lb (last order $38.00)","10","$41.50","$415.00",true],
+      ["Rye, 50 lb","8","$31.00","$248.00",false],
+      ["Inter-island freight (no account yet)","1","$186.00","$186.00",true],
+      ["Total on invoice","","","$1,809.00","tot"]
     ],
-    done:[{t:"Reconciled March taproom sales to 31 kegs", by:"Approved by you, Apr 4, 11:20 am"}]
+    fields:[{key:"barley",label:"Malted barley unit price",value:41.5,unit:"$",step:.01,min:0,max:200,money:true}],
+    describe:function(f){ var t=r2(960+10*f.barley+248+186); return "Post a receipt for "+money(t)+": 2,900 lb to grain inventory at "+money(f.barley)+" a bag of barley, and the freight to a new Freight in account."; },
+    apply:function(){},
+    doneText:function(f){ return "Receipt posted, Leeward Grain Supply, "+money(r2(960+10*f.barley+248+186)); },
+    explain:null
   },
   {
-    id:"owl", name:"Owl and Anvil Brewhouse", period:"Q1, Jan to Mar", form:"Brewer's Report of Operations", cadence:"quarterly filer",
-    bbl:615.00, filed:false, ownerApproved:null, drafts:[],
-    done:[
-      {t:"TTB draft accepted, Q1, 615.00 bbl", by:"Approved by you, Apr 5, 2:03 pm"},
-      {t:"Receipt posted, Northfield Malt, $3,108.00", by:"Approved by you, Apr 1, 10:31 am"}
-    ]
+    id:"d3", agent:"warehouse", exception:true, at:"Dec 7, 7:05 am", forms:["5110.11"],
+    title:"Barrel 218 lost 9% on regauge, twice the average for its age",
+    found:"Filled Nov 12, 2024 at 53.0 wine gallons and 120 proof (63.60 PG). The Nov 18 regauge shows 57.88 PG. The six other barrels filled that week lost 4.5% on average. Your floor note from the same day says \"head weeping, rack C3\".",
+    sources:["Floor app regauge log","Barrel 218 history"],
+    cols:["Barrel","Filled","Fill PG","Regauge PG","Loss"], numCols:[2,3,4],
+    rowsFn:function(f){
+      var rg=f.regauge, l=r2(BARREL_FILL_PG-rg);
+      return [
+        ["214","Nov 10, 2024","63.40","60.61","4.4%",false],
+        ["215","Nov 10, 2024","63.55","60.50","4.8%",false],
+        ["216","Nov 11, 2024","63.20","60.42","4.4%",false],
+        ["217","Nov 11, 2024","63.65","60.47","5.0%",false],
+        ["218","Nov 12, 2024","63.60",pg(rg),(l/BARREL_FILL_PG*100).toFixed(1)+"%",true],
+        ["219","Nov 12, 2024","63.30","60.70","4.1%",false],
+        ["220","Nov 13, 2024","63.45","60.53","4.6%",false]
+      ];
+    },
+    chartFn:function(f){
+      var lossPct=(BARREL_FILL_PG-f.regauge)/BARREL_FILL_PG*100;
+      return {values:[4.4,4.8,4.4,5.0,lossPct,4.1,4.6],labels:["214","215","216","217","218","219","220"],now:4,avg:4.5,avgLabel:"avg 4.5%",
+        k:(lossPct/4.5).toFixed(1)+"×",kText:"Barrel 218's loss against barrels filled the same week"};
+    },
+    choice:"accept",
+    choices:[{id:"accept",label:"Accept the regauge"},{id:"recheck",label:"Recheck before accepting"}],
+    fields:[{key:"regauge",label:"Regauge",value:57.88,unit:"PG",step:.01,min:30,max:63.6}],
+    describe:function(f,d){
+      var l=r2(BARREL_FILL_PG-f.regauge);
+      return d.choice==="recheck"
+        ? "Record "+pg(f.regauge)+" PG as provisional and put Barrel 218 on Monday's regauge list. The "+pg(l)+" PG loss stays on the storage draft, marked provisional, until the recheck."
+        : "Record the regauge at "+pg(f.regauge)+" PG and a storage loss of "+pg(l)+" PG with your note about the weeping head. Barrel 218 moves to the dump list for review.";
+    },
+    apply:function(f){ P.barrelLoss = r2(BARREL_FILL_PG - f.regauge); },
+    doneText:function(f,d){ return d.choice==="recheck" ? "Barrel 218 loss recorded as provisional, recheck Monday" : "Barrel 218 regauge accepted, "+pg(f.regauge)+" PG"; },
+    explain:function(f,d){
+      var lp=((BARREL_FILL_PG-f.regauge)/BARREL_FILL_PG*100).toFixed(1);
+      return "Barrel 218 lost "+lp+"% on regauge against 4.5% for barrels its age. A weeping head was noted on rack C3"+(d.choice==="recheck"?"; the loss is provisional until Monday's recheck.":"; loss accepted and the barrel is on the dump list.");
+    }
   },
   {
-    id:"pine", name:"Tall Pine Beer Works", period:"February", form:"Brewer's Report of Operations", cadence:"monthly filer",
-    bbl:291.00, filed:true, ownerApproved:"Mar 9", drafts:[],
-    done:[
-      {t:"Filed in Pay.gov by the owner", by:"Marked filed by you, Mar 12, 3:30 pm"},
-      {t:"Owner approved February for filing", by:"Owner, Mar 9, 8:05 am"}
-    ]
+    id:"d4", agent:"close", exception:false, flagged:true, at:"Dec 7, 7:31 am", forms:["5110.11"],
+    title:"5110.11 storage report draft ready, one line flagged",
+    found:"The November storage report is drafted from the barrel and transfer records. One line stands out against your prior six months: losses. Most of it is Barrel 218, the Warehouse draft above.",
+    sources:["Barrel records, November","Transfers to processing","Prior six filed 5110.11"],
+    cols:["Month","Storage losses (PG)","Note"], numCols:[1],
+    rowsFn:function(f){
+      return [["May","3.42",""],["June","3.81",""],["July","4.16",""],["August","3.88",""],["September","3.35",""],["October","3.58",""],
+        ["November",pg(f.losses),"Barrel 218, "+pg(r2(f.losses-OTHER_STORAGE_LOSS))+" PG",true]];
+    },
+    chartFn:function(f){
+      return {values:[3.42,3.81,4.16,3.88,3.35,3.58,f.losses],labels:["May","Jun","Jul","Aug","Sep","Oct","Nov"],now:6,avg:3.70,avgLabel:"6-month avg",
+        k:(f.losses/3.70).toFixed(1)+"×",kText:"November storage losses against your six-month average"};
+    },
+    fields:[{key:"losses",label:"Storage losses, line flagged",value:0,unit:"PG",step:.01,min:0,max:100,auto:true}],
+    describe:function(f){
+      return "Accept the 5110.11 draft with storage losses of "+pg(f.losses)+" PG: "+pg(r2(Math.max(0,f.losses-OTHER_STORAGE_LOSS)))+" PG from Barrel 218 and "+pg(OTHER_STORAGE_LOSS)+" PG across the other 311 barrels, in your usual range. Closing storage balance "+pg(storageBal() - (P.barrelLoss?0:currentBarrelLoss()))+" PG.";
+    },
+    apply:function(){},
+    doneText:function(f){ return "5110.11 storage draft accepted, losses "+pg(f.losses)+" PG"; },
+    explain:null
   }
 ];
 
-var ui = { selected:"copper", open:{}, editing:{}, errors:{}, justFlipped:null, newDone:null };
+/* the Close draft's losses follow the Warehouse draft until the owner edits them */
+function syncClose(){
+  var c=P.drafts.filter(function(d){return d.id==="d4";})[0];
+  if(c && c.fields[0].auto) c.fields[0].value = r2(OTHER_STORAGE_LOSS + currentBarrelLoss());
+}
+syncClose();
+
+/* ---------- Other producers, for the bookkeeper ---------- */
+var others = [
+  {id:"kiawe", name:"Kiawe Hollow Distillers", kind:"Distillery", forms:"5110.40 · .11 · .28 · 5000.24", state:"exceptions", drafts:3, excise:4812.30,
+   note:"Three drafts waiting: a Square sale with no matching case, a still run with no closing gauge, and a glass invoice. The owner was nudged on Dec 5."},
+  {id:"bluehour", name:"Blue Hour Spirits", kind:"Distillery", forms:"5110.40 · .11 · .28 · 5000.24", state:"ready", drafts:0, excise:1106.10,
+   note:"Every draft cleared on Dec 4. The approval email went to the owner, who has not opened it yet."},
+  {id:"makana", name:"Makana Cider Works", kind:"Cidery", forms:"5120.17 · 5000.24", state:"approved", drafts:0, excise:312.40,
+   note:"The owner approved November on Dec 3. Filing and payment in Pay.gov are still to be marked done."}
+];
+
+var ui = { view:"owner", open:{}, editing:{}, errors:{}, justFlipped:false, justApproved:false, newDone:false, bkOpen:{}, flash:{} };
 var stateLabel = {open:"Open", exceptions:"Exceptions", ready:"Ready to close", approved:"Approved for filing", filed:"Filed"};
 
-function byId(id){ for(var i=0;i<breweries.length;i++) if(breweries[i].id===id) return breweries[i]; }
-function stateOf(b){
-  if(b.filed) return "filed";
-  if(b.ownerApproved) return "approved";
-  if(!b.drafts.length) return "ready";
-  for(var i=0;i<b.drafts.length;i++) if(b.drafts[i].exception) return "exceptions";
+function stateOf(){
+  if(P.filed) return "filed";
+  if(P.ownerApproved) return "approved";
+  if(!P.drafts.length) return "ready";
+  for(var i=0;i<P.drafts.length;i++) if(P.drafts[i].exception) return "exceptions";
   return "open";
 }
 function vals(d){ var o={}; d.fields.forEach(function(f){o[f.key]=f.value;}); return o; }
-
-/* ---------- Render: console ---------- */
-function renderSide(){
-  var waiting=0, withDrafts=0, total=0;
-  breweries.forEach(function(b){ waiting+=b.drafts.length; if(b.drafts.length) withDrafts++; total+=excise(b.bbl); });
-  document.getElementById("side-lede").textContent = waiting
-    ? waiting+" draft"+(waiting===1?"":"s")+" waiting across "+withDrafts+" brewer"+(withDrafts===1?"y":"ies")+". March close."
-    : "No drafts waiting. Every March period is cleared.";
-  document.getElementById("excise-all").textContent = money(total);
-  var html = breweries.map(function(b){
-    var s=stateOf(b), n=b.drafts.length;
-    return '<li><button class="client'+(ui.justFlipped===b.id?' flash':'')+'" data-brewery="'+b.id+'" aria-current="'+(ui.selected===b.id)+'">'+
-      '<span><span class="nm">'+esc(b.name)+'</span><br><span class="per">'+esc(b.period)+' · '+esc(b.cadence)+'</span></span>'+
-      '<span class="ex num" title="Estimated excise">'+money(excise(b.bbl))+'</span>'+
-      '<span class="meta"><span class="pill '+s+(ui.justFlipped===b.id?' pop':'')+'" data-state="'+s+'">'+stateLabel[s]+'</span>'+
-      '<span class="drafts">'+(n? n+" draft"+(n===1?"":"s")+" waiting" : "No drafts")+'</span></span>'+
-    '</button></li>';
-  }).join("");
-  document.getElementById("clients").innerHTML = html;
-}
+function daysLeft(){ return Math.round((DUE - SAMPLE_TODAY)/86400000); }
 
 /* ---------- Render: header ---------- */
 function renderHead(){
-  var b=byId(ui.selected), s=stateOf(b);
-  var stampHtml = "";
-  if(s==="ready") stampHtml = '<div class="stamp'+(ui.justFlipped===b.id?' land':'')+'">Ready to close<small>TTB draft attached</small></div>';
-  if(s==="approved") stampHtml = '<div class="stamp copper'+(ui.justApproved===b.id?' land':'')+'">Approved<small>for filing, by the owner</small></div>';
-  if(s==="filed") stampHtml = '<div class="stamp slate">Filed<small>in Pay.gov, by a person</small></div>';
-  var canMail = (s==="ready" || s==="approved");
+  var s=stateOf(), stampHtml="";
+  if(s==="ready") stampHtml='<span class="stamp'+(ui.justFlipped?' land':'')+'" id="stamp">Ready to close<small>3 reports attached</small></span>';
+  if(s==="approved") stampHtml='<span class="stamp copper'+(ui.justApproved?' land':'')+'" id="stamp">Approved<small>for filing, by you</small></span>';
+  if(s==="filed") stampHtml='<span class="stamp slate" id="stamp">Filed<small>in Pay.gov, by you</small></span>';
+  var d=daysLeft();
   document.getElementById("head").innerHTML =
     '<div>'+
-      '<h1>'+esc(b.name)+'</h1>'+
-      '<div class="sub"><span>'+esc(b.form)+'</span><span class="dot">·</span><span>'+esc(b.period)+'</span><span class="dot">·</span><span>'+esc(b.cadence)+'</span>'+
-      '<span class="pill '+s+'" id="head-state" data-state="'+s+'">'+stateLabel[s]+'</span></div>'+
+      '<div class="titlerow"><h1>'+esc(P.month)+' at '+esc(P.name)+'</h1>'+stampHtml+'</div>'+
+      '<div class="sub"><span>Monthly TTB filer</span><span class="dot">·</span><span>Tasting room, own shop, distributors</span>'+
+      '<span class="pill '+s+(ui.justFlipped||ui.justApproved?' pop':'')+'" id="head-state" data-state="'+s+'">'+stateLabel[s]+'</span></div>'+
     '</div>'+
-    '<div class="excise">'+
-      '<div class="lbl">Estimated excise</div>'+
-      '<div class="big num" id="head-excise">'+money(excise(b.bbl))+'</div>'+
-      '<div class="how num">'+bblFmt(b.bbl)+' bbl taxable × $3.50 small brewer rate</div>'+
-      '<div class="head-actions"><button class="btn ghost" id="open-mail" '+(canMail?'':'disabled title="Available once every draft is cleared"')+'>'+ICON.mail+' Preview owner email</button></div>'+
-    '</div>'+ stampHtml;
+    '<div class="due" aria-label="'+d+' days until the reports are due">'+
+      '<div class="days num'+(d<=10?' soon':'')+'">'+d+'</div>'+
+      '<div><b>days until Dec 15</b><span>Reports and excise due · sample date Mon, Dec 7</span></div>'+
+    '</div>';
+}
+
+function renderFlow(){
+  var st=storageBal(), pr=processingBal(), tp=taxpaidPG();
+  var liveLoss = P.barrelLoss ? '<span class="delta" title="Barrel 218 loss, approved">−'+pg(P.barrelLoss)+' Barrel 218</span>' : '';
+  var liveRec = P.reconPG ? '<span class="delta" title="Removal recorded by you">−'+pg(P.reconPG)+' removed</span>' : '';
+  var ytd = r2(YTD_BEFORE_NOV + tp);
+  document.getElementById("flow").innerHTML =
+    acct("Production", ICON.still, PRODUCTION_BAL, "5110.40", "", "") +
+    acct("Storage", ICON.barrel, st, "5110.11", liveLoss, "st") +
+    acct("Processing", ICON.bottle, pr, "5110.28", liveRec, "pr") +
+    '<div class="acct exit"><div class="top-l">'+ICON.taxpaid+'<span class="lbl">Removed taxpaid</span></div>'+
+      '<div class="pg"><span class="v'+(ui.flash.tp?' tick':'')+'" id="taxpaid-pg">'+pg(tp)+'</span><span class="u">PG</span></div>'+
+      '<div class="form"><span class="f">5000.24</span><span>'+money(exciseNow())+' at $2.70 · '+ytd.toLocaleString("en-US",{maximumFractionDigits:0})+' of 100,000 PG this year</span></div></div>';
+  function acct(name, icon, v, form, delta, key){
+    return '<div class="acct"><div class="top-l">'+icon+'<span class="lbl">'+name+'</span></div>'+
+      '<div class="pg"><span class="v'+(ui.flash[key]?' tick':'')+'" data-acct="'+name.toLowerCase()+'">'+pg(v)+'</span><span class="u">PG</span></div>'+
+      '<div class="form"><span class="f">'+form+'</span><span>end of month</span>'+delta+'</div></div>';
+  }
 }
 
 /* ---------- Render: inbox ---------- */
 function slipHtml(d){
   var f=vals(d), editing=!!ui.editing[d.id], open=!!ui.open[d.id];
-  var isNum=function(i){ return d.numCols ? d.numCols.indexOf(i)>=0 : (d.cols.length===4 ? i>0 : i===1); };
-  var rows = d.rows.map(function(r){
-    var flag = r[d.cols.length], cls = flag==="tot" ? "tot" : (flag===true ? "hit" : "");
-    var cells = r.slice(0,d.cols.length).map(function(c,i){ return '<td class="'+(isNum(i)?'r num':'')+'">'+esc(c)+'</td>'; }).join("");
-    return '<tr class="'+cls+'">'+cells+'</tr>';
+  var data = d.rowsFn ? d.rowsFn(f) : d.rows;
+  var isNum=function(i){ return d.numCols ? d.numCols.indexOf(i)>=0 : i>0; };
+  var rows = data.map(function(r){
+    var flag=r[d.cols.length], cls = flag==="tot" ? "tot" : (flag===true ? "hit" : "");
+    return '<tr class="'+cls+'">'+r.slice(0,d.cols.length).map(function(c,i){ return '<td class="'+(isNum(i)?'r num':'')+'">'+esc(c)+'</td>'; }).join("")+'</tr>';
   }).join("");
   var head = d.cols.map(function(c,i){ return '<th class="'+(isNum(i)?'r':'')+'">'+esc(c)+'</th>'; }).join("");
-  var chart = "";
-  if(d.chart){
-    var max = Math.max.apply(null,d.chart.values)*1.08;
-    chart = '<div class="chart" aria-label="Losses by period, March against the prior six">'+
-      '<div class="k"><b>2.1×</b>March losses against your six-period average</div>'+
-      '<div class="bars">'+ d.chart.values.map(function(v,i){
-        var now=i===d.chart.values.length-1;
-        return '<div class="bar'+(now?' now':'')+'"><span style="height:'+(v/max*64).toFixed(1)+'px"></span><em>'+d.chart.labels[i]+'</em></div>';
+  var chart="";
+  if(d.chartFn){
+    var c=d.chartFn(f), max=Math.max.apply(null,c.values.concat([c.avg]))*1.1, H=62;
+    chart='<div class="chart" role="img" aria-label="'+esc(c.kText)+'">'+
+      '<div class="k"><b>'+c.k+'</b>'+esc(c.kText)+'</div>'+
+      '<div class="bars">'+c.values.map(function(v,i){
+        return '<div class="bar'+(i===c.now?' now':'')+'"><span style="height:'+(v/max*H).toFixed(1)+'px"></span><em>'+esc(c.labels[i])+'</em></div>';
       }).join("")+
-      '<div class="avg" style="bottom:'+(d.chart.avg/max*64+19).toFixed(1)+'px"></div></div>'+
+      '<div class="avg" style="bottom:'+(c.avg/max*H+19).toFixed(1)+'px"><i>'+esc(c.avgLabel)+'</i></div></div>'+
     '</div>';
   }
-  var fields = d.fields.map(function(fl){
-    var shown = fl.money ? money(fl.value) : (fl.unit==="bbl" ? (fl.key==="removals"?bblFmt(fl.value):fl.value.toFixed(1))+" bbl" : fl.value+" "+fl.unit);
-    var err = ui.errors[d.id+":"+fl.key];
-    return '<div class="field"><span class="fl" id="fl-'+d.id+'-'+fl.key+'">'+esc(fl.label)+(editing&&fl.unit!=="$"?' ('+fl.unit+')':'')+(editing&&fl.unit==="$"?' ($)':'')+'</span>'+
+  var choice="";
+  if(d.choices){
+    choice='<div class="choice" role="group" aria-label="What to do with this barrel">'+d.choices.map(function(ch){
+      return '<button type="button" data-act="choice" data-id="'+d.id+'" data-choice="'+ch.id+'" aria-pressed="'+(d.choice===ch.id)+'">'+esc(ch.label)+'</button>';
+    }).join("")+'</div>';
+  }
+  var fields=d.fields.map(function(fl){
+    var shown = fl.money ? money(fl.value) : (fl.unit==="PG" ? pg(fl.value)+" PG" : fl.value+" "+fl.unit);
+    var err=ui.errors[d.id+":"+fl.key];
+    return '<div class="field"><span class="fl" id="fl-'+d.id+'-'+fl.key+'">'+esc(fl.label)+(editing?' ('+fl.unit+')':'')+'</span>'+
       (editing
         ? '<input type="number" inputmode="decimal" step="'+fl.step+'" min="'+fl.min+'" max="'+fl.max+'" value="'+fl.value+'" data-field="'+fl.key+'" aria-labelledby="fl-'+d.id+'-'+fl.key+'">'+(err?'<span class="err">'+esc(err)+'</span>':'')
         : '<span class="fv num">'+shown+'</span>')+
@@ -539,96 +697,167 @@ function slipHtml(d){
   var actions = editing
     ? '<button class="btn primary" data-act="save" data-id="'+d.id+'">Save changes</button><button class="btn ghost" data-act="cancel" data-id="'+d.id+'">Cancel</button><span class="hint">Your edit is kept with the draft.</span>'
     : '<button class="btn primary" data-act="approve" data-id="'+d.id+'">'+ICON.check+' Approve</button><button class="btn ghost" data-act="edit" data-id="'+d.id+'">Edit</button><button class="btn quiet" data-act="reject" data-id="'+d.id+'">Reject</button><span class="hint">Nothing is posted until you approve.</span>';
-  return '<div class="slip-wrap" id="wrap-'+d.id+'"><article class="slip'+(d.exception?' exc':'')+'" data-draft="'+d.id+'" aria-labelledby="t-'+d.id+'"><div class="slip-in">'+
+  return '<div class="slip-wrap" id="wrap-'+d.id+'"><article class="slip'+(d.exception?' exc':'')+'" data-draft="'+d.id+'" data-agent="'+d.agent+'" aria-labelledby="t-'+d.id+'"><div class="slip-in">'+
     '<div class="slip-top"><span class="agent"><i>'+ICON[d.agent]+'</i>'+AGENT[d.agent]+'</span>'+
-      (d.exception?'<span class="tag exc">Exception</span>':'<span class="tag draft">Draft</span>')+
+      (d.exception?'<span class="tag exc">Exception</span>':(d.flagged?'<span class="tag flag">1 line flagged</span>':'<span class="tag draft">Draft</span>'))+
       (d.edited?'<span class="tag edited">Edited by you</span>':'')+
       '<span class="when">'+esc(d.at)+'</span></div>'+
     '<h3 id="t-'+d.id+'">'+esc(d.title)+'</h3>'+
     '<p class="found">'+esc(d.found)+'</p>'+
     '<div class="source"><span>Source</span>'+d.sources.map(function(s){return '<span class="file">'+esc(s)+'</span>';}).join("")+'</div>'+
     chart+
-    '<button class="rows-btn" data-act="rows" data-id="'+d.id+'" aria-expanded="'+open+'" aria-controls="rows-'+d.id+'">'+ICON.chev+' Rows used ('+d.rows.length+')</button>'+
+    '<button class="rows-btn" data-act="rows" data-id="'+d.id+'" aria-expanded="'+open+'" aria-controls="rows-'+d.id+'">'+ICON.chev+' Rows used ('+data.length+')</button>'+
     '<div class="rows" id="rows-'+d.id+'"'+(open?'':' hidden')+'><table><thead><tr>'+head+'</tr></thead><tbody>'+rows+'</tbody></table></div>'+
-    '<div class="prop"><div class="lbl">Proposed change</div><p>'+esc(d.describe(f))+'</p><div class="fields">'+fields+'</div></div>'+
+    '<div class="prop"><div class="lbl">Proposed change</div>'+choice+'<p>'+esc(d.describe(f,d))+'</p><div class="fields">'+fields+'</div></div>'+
     '<div class="actions">'+actions+'</div>'+
   '</div></article></div>';
 }
 
+var REPORTS = [
+  {f:"5110.40",n:"Production"},{f:"5110.11",n:"Storage"},{f:"5110.28",n:"Processing"}
+];
+
 function renderInbox(){
-  var b=byId(ui.selected), s=stateOf(b), el=document.getElementById("slips");
-  document.getElementById("inbox-count").textContent = b.drafts.length ? b.drafts.length+" waiting" : "All clear";
-  if(b.drafts.length){ el.innerHTML = b.drafts.map(slipHtml).join(""); return; }
+  var s=stateOf(), el=document.getElementById("slips");
+  document.getElementById("inbox-count").textContent = P.drafts.length ? P.drafts.length+" waiting" : "All clear";
+  if(P.drafts.length){ el.innerHTML=P.drafts.map(slipHtml).join(""); return; }
   var cls = s==="filed"?"filed":(s==="approved"?"approved":"");
+  var reps='<div class="reports">'+REPORTS.map(function(r){
+    return '<div class="rep" data-report="'+r.f+'"><div class="doc">TTB</div><div><b>'+r.f+'</b><span>'+r.n+', November'+(s==="filed"?'':' (draft)')+'</span></div></div>';
+  }).join("")+'</div>';
+  var exLine='<div class="excise-line"><div><b>5000.24 excise return</b><small>'+pg(taxpaidPG())+' PG removed taxpaid × $2.70</small></div><span class="num" id="ready-excise">'+money(exciseNow())+'</span></div>';
   var title, body, extra="";
   if(s==="ready"){
-    title = b.period+" is ready to close";
-    body = "Every draft is cleared. Close attached the TTB draft. Send the owner the month-end email to approve it for filing.";
-    extra = '<div class="attach"><div class="doc">TTB</div><div><b>'+esc(b.form)+', '+esc(b.period)+' (draft)</b><span>'+bblFmt(b.bbl)+' bbl taxable removals · '+money(excise(b.bbl))+' estimated excise</span></div></div>'+
-      '<div class="actions"><button class="btn primary" id="open-mail-2">'+ICON.mail+' Preview owner email</button><span class="hint">The owner approves. Nobody files from here.</span></div>';
+    title="November is ready to close";
+    body="Every draft is cleared. Close attached your three operations reports and the excise return. Approve the month from the email, here or on your phone.";
+    extra=reps+exLine+'<div class="actions"><button class="btn primary" id="open-mail-2">'+ICON.mail+' Preview the approval email</button><span class="hint">Nobody files from here.</span></div>';
   } else if(s==="approved"){
-    title = "Approved for filing";
-    body = "The owner approved "+b.period+" on "+b.ownerApproved+". The next step happens outside this app: a person files and pays in Pay.gov.";
-    extra = '<div class="attach"><div class="doc">TTB</div><div><b>'+esc(b.form)+', '+esc(b.period)+'</b><span>'+money(excise(b.bbl))+' to pay in Pay.gov</span></div></div>'+
-      '<div class="actions"><button class="btn ghost" id="mark-filed">Mark as filed in Pay.gov</button><span class="hint">Only after a person has filed it.</span></div>';
+    title="Approved for filing";
+    body="You approved November "+P.ownerApproved+". The next step happens outside this app: you file the three reports and pay "+money(exciseNow())+" in Pay.gov.";
+    extra=reps+'<div class="actions"><button class="btn ghost" id="mark-filed">Mark as filed in Pay.gov</button><button class="btn quiet" id="open-mail-3">See the email</button><span class="hint">Only after you have filed.</span></div>';
   } else {
-    title = b.period+" is filed";
-    body = "Filed and paid in Pay.gov by a person. The next period opens with the first export.";
+    title="November is filed";
+    body="Filed and paid in Pay.gov. December opens with the first Square export.";
+    extra=reps;
   }
-  el.innerHTML = '<div class="empty '+cls+(ui.justFlipped===b.id||ui.justApproved===b.id?' enter':'')+'"><div class="seal">'+ICON.seal+'</div><div><h3>'+esc(title)+'</h3><p>'+esc(body)+'</p>'+extra+'</div></div>';
+  el.innerHTML='<div class="empty '+cls+(ui.justFlipped||ui.justApproved?' enter':'')+'" id="month-card"><div class="seal">'+ICON.seal+'</div><div><h3>'+esc(title)+'</h3><p>'+esc(body)+'</p>'+extra+'</div></div>';
+}
+
+function renderForms(){
+  var s=stateOf();
+  var waitFor=function(form){
+    return P.drafts.filter(function(d){ return d.forms.indexOf(form)>=0; }).map(function(d){ return AGENT[d.agent]; });
+  };
+  var items=REPORTS.concat([{f:"5000.24",n:"Excise return"}]).map(function(r){
+    var w=waitFor(r.f), cls, txt;
+    if(s==="filed"){ cls="done"; txt="Filed"; }
+    else if(w.length){ cls="wait"; txt="Waiting on "+w.join(", "); }
+    else { cls="ok"; txt = s==="ready"||s==="approved" ? "Attached" : "Draft ready"; }
+    var desc = r.f==="5000.24" ? r.n+", "+money(exciseNow())+" estimated" : r.n+" account";
+    return '<li class="'+(ui.justFlipped?'flip':'')+'" data-form="'+r.f+'"><span class="fn">'+r.f+'</span><span class="fd">'+esc(desc)+'</span><span class="fs '+cls+'">'+esc(txt)+'</span></li>';
+  });
+  document.getElementById("forms").innerHTML=items.join("");
 }
 
 function renderDone(){
-  var b=byId(ui.selected);
-  document.getElementById("done-count").textContent = b.done.length ? b.done.length+"" : "";
-  document.getElementById("done").innerHTML = b.done.length ? b.done.map(function(x,i){
-    return '<li class="'+(i===0&&ui.newDone===b.id?'new':'')+'"><span class="ck'+(x.rej?' rej':'')+'">'+(x.rej?ICON.undo:ICON.check)+'</span><div><div class="t">'+esc(x.t)+'</div><div class="by">'+esc(x.by)+'</div></div></li>';
-  }).join("") : '<li class="done-empty">Nothing approved yet this period.</li>';
+  document.getElementById("done-count").textContent = P.done.length ? P.done.length+"" : "";
+  document.getElementById("done").innerHTML = P.done.map(function(x,i){
+    return '<li class="'+(i===0&&ui.newDone?'new':'')+'"><span class="ck'+(x.rej?' rej':'')+'">'+(x.rej?ICON.undo:ICON.check)+'</span><div><div class="t">'+esc(x.t)+'</div><div class="by">'+esc(x.by)+'</div></div></li>';
+  }).join("");
 }
 
-function render(){ renderSide(); renderHead(); renderInbox(); renderDone(); ui.justFlipped=null; ui.newDone=null; ui.justApproved=null; }
+/* ---------- Render: bookkeeper ---------- */
+function allProducers(){
+  var s=stateOf();
+  return [{id:"sample", name:P.name, kind:"Distillery", forms:"5110.40 · .11 · .28 · 5000.24", state:s, drafts:P.drafts.length, excise:exciseNow(), yours:true}].concat(others);
+}
+function renderBk(){
+  var list=allProducers(), waiting=0, total=0;
+  list.forEach(function(p){ waiting+=p.drafts; total+=p.excise; });
+  document.getElementById("bk-sub").textContent = "Ledgerline Books · November close · "+plural(list.length,"producer")+" · "+plural(waiting,"draft")+" waiting";
+  document.getElementById("bk-excise").textContent = money(r2(total));
+  document.getElementById("bk-badge").textContent = waiting;
+  document.getElementById("bk-badge").hidden = !waiting;
+  var head='<div class="prow-h" aria-hidden="true"><span>Producer</span><span>Reports</span><span>November</span><span>Drafts</span><span class="r">Est. excise</span><span></span></div>';
+  document.getElementById("plist").innerHTML = head + list.map(function(p){
+    var open=!!ui.bkOpen[p.id];
+    var detail = p.yours
+      ? '<p>'+(p.drafts? plural(p.drafts,"draft")+" waiting for the owner. You can prepare and comment; the owner approves." : "Every draft is cleared. The owner approves the month from the email.")+'</p><a class="btn ghost" href="#owner" id="open-sample">Open the inbox</a>'
+      : '<p>'+esc(p.note)+'</p>';
+    return '<div class="pitem" role="listitem" data-producer="'+p.id+'">'+
+      '<button class="prow" data-bk="'+p.id+'" aria-expanded="'+open+'" aria-controls="pd-'+p.id+'">'+
+        '<span><span class="nm">'+esc(p.name)+(p.yours?'<span class="yours">full inbox</span>':'')+'</span><span class="kind">'+esc(p.kind)+' · Hawaii</span></span>'+
+        '<span class="fm c-forms">'+esc(p.forms)+'</span>'+
+        '<span class="c-state"><span class="pill '+p.state+'" data-state="'+p.state+'">'+stateLabel[p.state]+'</span></span>'+
+        '<span class="dr c-drafts">'+(p.drafts? p.drafts+" waiting" : "None")+'</span>'+
+        '<span class="num r c-ex">'+money(p.excise)+'</span>'+
+        '<span class="mob">'+(p.drafts? plural(p.drafts,"draft")+" waiting" : "No drafts")+'</span>'+
+        '<span class="chev" aria-hidden="true">'+ICON.chev+'</span>'+
+      '</button>'+
+      '<div class="pdetail" id="pd-'+p.id+'"'+(open?'':' hidden')+'>'+detail+'</div>'+
+    '</div>';
+  }).join("");
+}
+
+function render(){
+  syncClose();
+  renderHead(); renderFlow(); renderInbox(); renderForms(); renderDone(); renderBk();
+  ui.justFlipped=false; ui.newDone=false; ui.justApproved=false; ui.flash={};
+}
+
+/* ---------- Views (plain hash names) ---------- */
+function setView(v){
+  ui.view = v==="bookkeeper" ? "bookkeeper" : "owner";
+  document.getElementById("view-owner").hidden = ui.view!=="owner";
+  document.getElementById("view-bk").hidden = ui.view!=="bookkeeper";
+  document.getElementById("tab-owner").setAttribute("aria-current", ui.view==="owner"?"page":"false");
+  document.getElementById("tab-bk").setAttribute("aria-current", ui.view==="bookkeeper"?"page":"false");
+  try{ localStorage.setItem("proto-dist-view", ui.view); }catch(e){}
+}
+function fromHash(){ var h=(location.hash||"").replace("#",""); if(h==="bookkeeper"||h==="owner") setView(h); }
+window.addEventListener("hashchange", fromHash);
 
 /* ---------- Actions ---------- */
 function resolve(id, approved){
-  var b=byId(ui.selected), idx=-1;
-  b.drafts.forEach(function(d,i){ if(d.id===id) idx=i; });
+  var idx=-1; P.drafts.forEach(function(d,i){ if(d.id===id) idx=i; });
   if(idx<0) return;
-  var d=b.drafts[idx], before=stateOf(b);
-  var wrap=document.getElementById("wrap-"+id);
+  var d=P.drafts[idx], before=stateOf(), wrap=document.getElementById("wrap-"+id);
   var finish=function(){
-    b.drafts.splice(idx,1);
+    var f=vals(d);
+    P.drafts.splice(idx,1);
     if(approved){
-      b.done.unshift({t:d.doneText(vals(d)), by:"Approved by you, "+stamp()+(d.edited?", with your edit":""), id:d.id});
-      d.fields.forEach(function(f){ if(f.drivesExcise) b.bbl=f.value; });
-      if(d.exception) (b.explained=b.explained||[]).push(d.explain);
+      d.apply(f);
+      if(d.id==="d1"){ ui.flash.pr=true; ui.flash.tp=true; }
+      if(d.id==="d3"){ ui.flash.st=true; }
+      P.done.unshift({t:d.doneText(f,d), by:"Approved by you, "+stamp()+(d.edited?", with your edit":"")});
+      if(d.exception && d.explain) P.explained.push(d.explain(f,d));
     } else {
-      b.done.unshift({t:AGENT[d.agent]+": "+d.title, by:"Rejected by you, "+stamp()+". Returned to "+AGENT[d.agent]+" to redo.", rej:true});
-      if(d.exception) b.returned=(b.returned||0)+1;
+      P.done.unshift({t:AGENT[d.agent]+": "+d.title, by:"Rejected by you, "+stamp()+". Returned to "+AGENT[d.agent]+" to redo.", rej:true});
+      if(d.exception) P.returned++;
     }
-    ui.newDone=b.id;
-    if(stateOf(b)==="ready" && before!=="ready") ui.justFlipped=b.id;
+    ui.newDone=true;
+    if(stateOf()==="ready" && before!=="ready") ui.justFlipped=true;
     delete ui.editing[id]; delete ui.open[id];
     render();
+    if(ui.justFlipped===false && stateOf()==="ready"){ var mc=document.getElementById("open-mail-2"); if(mc) mc.focus(); }
   };
-  if(wrap && !matchMedia("(prefers-reduced-motion: reduce)").matches){
-    wrap.classList.add("leaving");
-    setTimeout(finish, 320);
-  } else finish();
+  if(wrap && !matchMedia("(prefers-reduced-motion: reduce)").matches){ wrap.classList.add("leaving"); setTimeout(finish,320); }
+  else finish();
 }
 
 function saveEdit(id){
-  var b=byId(ui.selected), d=b.drafts.filter(function(x){return x.id===id;})[0];
+  var d=P.drafts.filter(function(x){return x.id===id;})[0];
   var card=document.querySelector('[data-draft="'+id+'"]'), ok=true, changed=false;
   d.fields.forEach(function(f){
     var inp=card.querySelector('input[data-field="'+f.key+'"]'), v=parseFloat(inp.value), k=id+":"+f.key;
-    if(isNaN(v) || v<f.min || v>f.max){ ui.errors[k]="Enter a number from "+f.min+" to "+f.max+"."; ok=false; }
-    else { delete ui.errors[k]; }
+    if(isNaN(v)||v<f.min||v>f.max){ ui.errors[k]="Enter a number from "+f.min+" to "+f.max+"."; ok=false; }
+    else delete ui.errors[k];
   });
   if(!ok){ renderInbox(); var bad=document.querySelector('[data-draft="'+id+'"] .err'); if(bad) bad.previousElementSibling.focus(); return; }
   d.fields.forEach(function(f){
     var v=parseFloat(card.querySelector('input[data-field="'+f.key+'"]').value);
-    v = f.step>=1 ? Math.round(v) : Math.round(v*100)/100;
-    if(v!==f.value){ f.value=v; changed=true; }
+    v = f.step>=1 ? Math.round(v) : r2(v);
+    if(v!==f.value){ f.value=v; changed=true; if(f.auto) f.auto=false; }
   });
   if(changed) d.edited=true;
   delete ui.editing[id];
@@ -637,8 +866,6 @@ function saveEdit(id){
 }
 
 document.addEventListener("click", function(e){
-  var c=e.target.closest("[data-brewery]");
-  if(c){ ui.selected=c.getAttribute("data-brewery"); render(); return; }
   var a=e.target.closest("[data-act]");
   if(a){
     var id=a.getAttribute("data-id"), act=a.getAttribute("data-act");
@@ -648,61 +875,65 @@ document.addEventListener("click", function(e){
     else if(act==="edit"){ ui.editing[id]=true; renderInbox(); var inp=document.querySelector('[data-draft="'+id+'"] input'); if(inp){ inp.focus(); inp.select(); } }
     else if(act==="cancel"){ delete ui.editing[id]; Object.keys(ui.errors).forEach(function(k){ if(k.indexOf(id+":")===0) delete ui.errors[k]; }); renderInbox(); }
     else if(act==="save") saveEdit(id);
+    else if(act==="choice"){
+      var d=P.drafts.filter(function(x){return x.id===id;})[0]; d.choice=a.getAttribute("data-choice"); renderInbox();
+      var nb2=document.querySelector('[data-act="choice"][data-id="'+id+'"][data-choice="'+d.choice+'"]'); if(nb2) nb2.focus();
+    }
     return;
   }
-  if(e.target.closest("#open-mail") || e.target.closest("#open-mail-2")){ openMail(); return; }
+  var bk=e.target.closest("[data-bk]");
+  if(bk){ var pid=bk.getAttribute("data-bk"); ui.bkOpen[pid]=!ui.bkOpen[pid]; renderBk(); var nb3=document.querySelector('[data-bk="'+pid+'"]'); if(nb3) nb3.focus(); return; }
+  var tab=e.target.closest(".views a, #open-sample");
+  if(tab){ e.preventDefault(); var v=tab.getAttribute("href").slice(1); setView(v); try{ history.replaceState(null,"","#"+v); }catch(err){} window.scrollTo(0,0); return; }
+  if(e.target.closest("#open-mail-2")||e.target.closest("#open-mail-3")){ openMail(); return; }
   if(e.target.closest("#mark-filed")){
-    var b=byId(ui.selected); b.filed=true;
-    b.done.unshift({t:"Filed in Pay.gov, "+b.period, by:"Marked filed by you, "+stamp()}); ui.newDone=b.id; render(); return;
+    P.filed=true; P.done.unshift({t:"Filed in Pay.gov, November", by:"Marked filed by you, "+stamp()}); ui.newDone=true; render(); return;
   }
   if(e.target.closest("#mail-approve")){ ownerApprove(); return; }
   if(e.target.closest("#mail-close")){ document.getElementById("mail").close(); return; }
 });
 document.addEventListener("keydown", function(e){
-  if(e.key==="Enter" && e.target.matches && e.target.matches(".slip input")){ e.preventDefault(); saveEdit(e.target.closest("[data-draft]").getAttribute("data-draft")); }
-  if(e.key==="Escape" && e.target.matches && e.target.matches(".slip input")){ var id=e.target.closest("[data-draft]").getAttribute("data-draft"); delete ui.editing[id]; renderInbox(); }
+  if(!e.target.matches) return;
+  if(e.key==="Enter" && e.target.matches(".slip input")){ e.preventDefault(); saveEdit(e.target.closest("[data-draft]").getAttribute("data-draft")); }
+  if(e.key==="Escape" && e.target.matches(".slip input")){ var id=e.target.closest("[data-draft]").getAttribute("data-draft"); delete ui.editing[id]; renderInbox(); }
 });
 
-/* ---------- Owner email ---------- */
-function exceptionLine(b){
-  var ex=(b.explained||[]).length, ret=b.returned||0;
-  var words=["No","One","Two","Three","Four"];
-  var s;
+/* ---------- The approval email ---------- */
+function exceptionLine(){
+  var ex=P.explained.length, s;
   if(!ex) s="No exceptions.";
   else if(ex===1) s="1 exception, explained.";
   else if(ex===2) s="2 exceptions, both explained.";
   else s=ex+" exceptions, all explained.";
-  if(ret) s+=" "+ret+" returned to an agent to redo.";
+  if(P.returned) s+=" "+P.returned+" returned to an agent to redo.";
   return s;
 }
 function mailHtml(){
-  var b=byId(ui.selected), s=stateOf(b);
-  var month=b.period.split(",")[0];
-  var list=(b.explained||[]).map(function(t,i){ return '<li><b>Exception '+(i+1)+'</b>'+esc(t)+'</li>'; }).join("");
-  var cta = s==="approved"
-    ? '<div class="confirm">'+ICON.seal.replace('width="26" height="26"','width="18" height="18"')+'<p><b>Approved for filing, '+esc(b.ownerApproved)+'.</b> Your bookkeeper files and pays in Pay.gov. [Product] never files or pays for you.</p></div>'
-    : '<div class="mail-cta"><button class="btn hop" id="mail-approve">'+ICON.check+' Approve '+esc(month)+'</button><span class="fine">Approving marks the period ready for filing. A person still files and pays in Pay.gov.</span></div>';
-  return '<div class="mail-bar"><span class="t">Preview: the email the owner gets</span><button class="x" id="mail-close" aria-label="Close preview">'+ICON.x+'</button></div>'+
-    '<dl class="mail-hdr"><dt>From</dt><dd>Ledgerline Books, via [Product]</dd><dt>To</dt><dd>Owner, '+esc(b.name)+'</dd><dt>Subject</dt><dd class="subj" id="mail-subj">'+esc(month)+' is ready to close</dd></dl>'+
+  var s=stateOf();
+  var list=P.explained.map(function(t,i){ return '<li><b>Exception '+(i+1)+'</b>'+esc(t)+'</li>'; }).join("");
+  var cta = s==="approved"||s==="filed"
+    ? '<div class="confirm" id="mail-confirm">'+ICON.seal.replace('width="26" height="26"','width="18" height="18"')+'<p><b>Approved for filing, '+esc(P.ownerApproved)+'.</b> Next, you file the three reports and pay '+money(exciseNow())+' in Pay.gov. A person does that step. [Product] never files, pays or sends for you.</p></div>'
+    : '<div class="mail-cta"><button class="btn leaf" id="mail-approve">'+ICON.check+' Approve November</button><span class="fine">Approving marks the month ready for filing. You still file and pay in Pay.gov.</span></div>';
+  return '<div class="mail-bar"><span class="t">Preview: the email you get</span><button class="x" id="mail-close" aria-label="Close preview">'+ICON.x+'</button></div>'+
+    '<dl class="mail-hdr"><dt>From</dt><dd>[Product]</dd><dt>To</dt><dd>You, owner of '+esc(P.name)+'</dd><dt>Subject</dt><dd class="subj" id="mail-subj">November is ready to close</dd></dl>'+
     '<div class="mail-body">'+
-      '<h2>'+esc(month)+' is ready to close.</h2>'+
-      '<p class="lead" id="mail-lead">'+esc(exceptionLine(b))+' Estimated excise <span class="num">'+money(excise(b.bbl))+'</span>. Approve?</p>'+
+      '<h2>November is ready to close.</h2>'+
+      '<p class="lead" id="mail-lead">'+esc(exceptionLine())+' Estimated excise <span class="num">'+money(exciseNow())+'</span>. Approve?</p>'+
       (list?'<ul class="exc-list">'+list+'</ul>':'')+
+      '<div class="mail-att" aria-label="Attached">'+REPORTS.map(function(r){return '<span>TTB F '+r.f+'</span>';}).join("")+'<span>TTB F 5000.24</span></div>'+
       cta+
     '</div>'+
-    '<div class="mail-foot">The TTB draft for '+esc(b.period)+' is attached. Every number opens the entries behind it. Agents wrote the drafts; your bookkeeper approved each one.</div>';
+    '<div class="mail-foot">Excise is '+pg(taxpaidPG())+' PG removed taxpaid in November at $2.70 a proof gallon. Every number on the attached drafts opens the entries behind it. Agents wrote the drafts; you approved each one.</div>';
 }
 function openMail(){
-  var m=document.getElementById("mail");
-  m.innerHTML=mailHtml();
-  m.showModal();
+  var m=document.getElementById("mail"); m.innerHTML=mailHtml(); m.showModal();
   var btn=m.querySelector("#mail-approve")||m.querySelector("#mail-close"); if(btn) btn.focus();
 }
 function ownerApprove(){
-  var b=byId(ui.selected), d=new Date();
-  b.ownerApproved = d.toLocaleDateString("en-US",{month:"short",day:"numeric"})+", "+clock(d);
-  b.done.unshift({t:"Owner approved "+b.period+" for filing", by:"Owner, "+stamp()});
-  ui.newDone=b.id; ui.justApproved=b.id;
+  var d=new Date();
+  P.ownerApproved = "on "+SAMPLE_TODAY.toLocaleDateString("en-US",{month:"short",day:"numeric"})+" at "+clock(d);
+  P.done.unshift({t:"You approved November for filing", by:"From the email, "+stamp()});
+  ui.newDone=true; ui.justApproved=true;
   render();
   var m=document.getElementById("mail"); m.innerHTML=mailHtml();
   var c=m.querySelector("#mail-close"); if(c) c.focus();
@@ -710,6 +941,10 @@ function ownerApprove(){
 document.getElementById("mail").addEventListener("click", function(e){ if(e.target===this) this.close(); });
 
 render();
+var startView="owner";
+try{ startView = localStorage.getItem("proto-dist-view") || "owner"; }catch(e){}
+var h=(location.hash||"").replace("#","");
+setView(h==="bookkeeper"||h==="owner" ? h : startView);
 })();
 </script>
 </body>

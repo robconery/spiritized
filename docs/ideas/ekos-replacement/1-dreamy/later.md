@@ -1,7 +1,5 @@
-# Later (cut from Dreamy)
-- Planner agent proposing two weeks of brews and purchase orders.
+# Later (cut from Dreamy, distilleries)
+- Planner agent proposing still runs, barrel fills and grain orders.
 - Bookkeeper billing and revenue share.
-- Voice-first floor app.
-- MCP server for clients' own assistants.
-- Spirits-first edition under the Spiritized name.
-- Mailed cutover kit with printed QR labels and a laminated floor guide.
+- MCP server for the owner's own assistant.
+- Mailed cutover kit with printed barrel labels.

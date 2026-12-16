@@ -1,35 +1,56 @@
-# Notes: Dreamy prototype
+# Notes: Dreamy prototype, distilleries
 
-Open `prototype/index.html` straight from disk. One file, inline CSS and JS, system fonts, no network requests. All breweries, the bookkeeping firm (Ledgerline Books), suppliers and figures are made up.
+Open `prototype/index.html` straight from disk. It's one file with inline CSS and JS, system fonts and no network requests. Sample Distilling Co., the other producers (Kiawe Hollow Distillers, Blue Hour Spirits, Makana Cider Works), Ledgerline Books, Leeward Grain Supply, the barrels and every figure are made up. The product name is "[Product]". The brewery version is in `breweries/`.
 
 ## How I read the brief
-- The person using it is the outside bookkeeper at month-end, with several brewery clients. The job is "clear the drafts, close the month". So the screen leads with the agent inbox for one brewery, with the client list beside it as the console.
-- The feel is a bookkeeper's ledger desk: warm paper ground, ink text, serif headings, all figures in tabular mono. Copper is the one accent and it means "approve". Amber means exception, hop green means cleared, slate means filed.
-- Signature details: drafts look like paper slips; an exception slip has an amber notch; the Close draft shows March losses against the prior six periods as a small bar chart with the average line; clearing the last draft lands a "Ready to close, TTB draft attached" stamp on the brewery header.
-- The rule "Agents never file, pay or send. They write drafts. A person approves each one." sits under every brewery header. The email and the approved state repeat that filing and paying happen in Pay.gov, by a person.
+- **Main user:** the distillery owner who files their own TTB reports. They open the app in the first week of December to clear November before the 15th. So the owner's inbox is the default view, and the bookkeeper's list of producers is a second view behind a tab (plain hash names `#owner` and `#bookkeeper`).
+- **Look:** I kept the brewery version's ledger desk: warm paper, ink, serif headings, tabular mono figures. Copper (the pot still) is the one accent and means approve. Cask amber means an exception, leaf green means cleared, slate means filed.
+- **Signature:** the header shows how spirit moves through the plant: Production, Storage and Processing balances in proof gallons, each with its report number (5110.40, .11, .28), then a copper "Removed taxpaid" cell with the 5000.24 excise and the year's count against the 100,000 PG reduced-rate limit. Approving drafts updates these balances in place, with a delta chip (for example "-5.72 Barrel 218").
+- **The rule** "Agents never file, pay or send. They write drafts. You approve each one, and you file in Pay.gov." sits under the header. The email, the approved state and the bookkeeper view say it again.
+- **Days until the 15th:** uses a fixed sample date (Mon, Dec 7, 2026), so it shows 8 days whatever day the page is opened.
 
 ## What it does
-1. **Console:** four sample breweries (Copper Gully Brewing, Lantern Hill Ales, Owl and Anvil Brewhouse, Tall Pine Beer Works), each with its TTB period, state (open, exceptions, ready to close, approved for filing, filed), drafts waiting, and estimated excise at $3.50 a barrel. The total across clients is at the foot.
-2. **Agent inbox (Copper Gully):** Reconciler (3 pours on Tap 6 rung on the old Pilsner button), Capture (malt invoice PDF made into a receipt, 2 lines marked), Close (TTB draft with losses at 2.1 times the six-period average, explained by a logged tank dump). Each slip shows the source files, an expandable "Rows used" table with the rows that matter marked, the proposed change, and Approve, Edit, Reject.
-   - Approve slides the slip out and adds it to "Done this period" as "Approved by you, today, h:mm".
-   - Edit swaps the values for inputs, checks the range, and the draft is tagged "Edited by you". Editing taxable removals on the Close draft changes the excise once approved.
-   - Reject moves it to the done list as returned to the agent.
-   - Clearing the last draft flips the period to ready to close: the stamp lands, the console row's pill pops and flashes, and the TTB draft shows as attached.
-3. **Owner email preview:** "March is ready to close. 2 exceptions, both explained. Estimated excise $1,443.50. Approve?" with the two explanations listed. Approve marks the period approved for filing (copper stamp, done list entry, confirmation that a person files and pays in Pay.gov). "Mark as filed in Pay.gov" then moves it to filed.
-- Lantern Hill has one Capture draft, so it can be flipped too. Works down to 390 px wide.
+1. **Four agent cards.** Each shows its source files, an expandable "Rows used" table with the rows that matter highlighted, a proposed change, and Approve, Edit (values change in place, with a range check) and Reject.
+   - **Reconciler:** "Tasting room sold 14 bottles of Barrel Select on Square; case goods show 12 removed". The own-shop sales match (9 and 9). The fix records 2 bottles as removed taxpaid on Nov 21. That is 0.36 PG (750 mL is 0.198129 wine gallons, at 92 proof), and it adds to November excise.
+   - **Capture:** a grain invoice PDF made into a receipt. Two lines are marked: a barley price above the last order, and inter-island freight with no account yet.
+   - **Warehouse:** "Barrel 218 lost 9% on regauge, twice the average for its age". A bar chart compares it with the six barrels filled the same week (average 4.5%). There is a choice between "Accept the regauge" and "Recheck before accepting". Editing the regauge value redraws the chart, the rows and the loss.
+   - **Close:** the 5110.11 storage report draft with one flagged line, storage losses. A chart compares it with the prior six months. The losses follow the Warehouse card until you edit them.
+2. **The flip:** approving the last card turns the month to "Ready to close". A stamp lands, the three reports (5110.40, 5110.11, 5110.28) come in as attachments, and the 5000.24 line shows the excise. The "November reports" side list goes from "Waiting on Reconciler" and similar to "Attached".
+3. **The approval email:** "November is ready to close. 2 exceptions, both explained. Estimated excise $2,194.45. Approve?" The excise is 812.76 PG removed taxpaid × $2.70, computed live from the edits and approvals. Each exception's explanation is listed. When the owner approves, the email shows that a person files and pays in Pay.gov. "Mark as filed in Pay.gov" then moves the month to filed. Rejecting a card changes the exception line ("1 returned to an agent to redo").
+4. **Bookkeeper view:** Ledgerline Books with four producers (three distilleries and one cidery on 5120.17), each with its reports, November state, drafts waiting and estimated excise, plus the total. Sample Distilling Co.'s row follows the owner view live. Its detail opens the inbox, and the others show a one-line status. It mentions the free bookkeeper seat from `offer.md`. There is no other marketing copy and no testimonials.
 
 ## What I skipped
-- Any marketing copy: the console needs none, so nothing from `landing.md` appears.
-- Real email sending, sign-in, the Pay.gov step itself, undo of an approval (it's mentioned, not built), the owner's own view, bookkeeper billing and everything in `later.md`.
-- The TTB form layout itself: the draft is shown as an attachment chip, not a rendered 5130.9. Loss lines are named in plain words, not by form line number.
-- The design-taste-frontend gate scripts: they're built for marketing pages (hero, sections per screen, photographs), which don't fit an app console. I followed interface-design for the build and the copy-tells list for the words.
+- Any landing-page copy beyond the free bookkeeper seat.
+- Rendering the TTB forms line by line. The reports appear as attachments.
+- Sign-in, real email, the Pay.gov step, undo of an approval (mentioned but not built), and inboxes for the other producers.
+- Hawaii state liquor reporting.
+- Everything in `later.md`.
+- The design-taste-frontend gate scripts. They're built for marketing pages, so I followed interface-design for the build and the copy-tells list for the words, as the brewery version did.
+- Gauging temperature correction: the proof figures are taken as already true proof.
 
 ## What's next
-- Show it to two or three outside bookkeepers: does the inbox match how they close a month, and would they bring a client to it?
-- Render the TTB draft with each line opening its entries, which is the core promise in `offer.md`.
-- Decide what an owner sees when they tap Approve in the real email, and whether owners want the email at all or prefer the bookkeeper to approve for them.
-- Check the excise rounding and the loss/destroyed treatment with the TTB consultant before any real figures go in.
+- Show it to Rob's friend. Does the order of the cards match how they close a month in Ekos today? Is the three-account header the number they look at first?
+- Render the 5110.11 draft with each line opening its entries. That is the core promise in `offer.md`.
+- Check the treatment of taxpaid removals, storage losses and excise rounding with a TTB consultant before any real figures go in. Note that 5000.24 filing frequency depends on liability, and this prototype shows it as monthly.
+- Decide whether owners who do their own books want the approval email at all, or just the in-app flip.
 
 ## Smoke test
-`/tmp/smoke/smoke-dreamy.js` (Playwright, Chromium, file:// URL, 1440x900 at deviceScaleFactor 1, plus 390x844): **PASS**.
-Checked: the page loads; 4 breweries; Copper Gully starts with exceptions and 3 drafts; the rule is shown; the rows table expands; an inline edit saves; approving all 3 drafts flips the header and the console row to ready to close, shows the stamp and "Approved by you" in the done list; the email preview opens with the exact text; the owner's Approve marks it approved for filing with the Pay.gov note; no em dashes; no sideways scroll at 390; no network requests; no console errors or page errors. I looked at the screenshots (start, rows open, ready, email, mobile) and fixed what looked off: table alignment, the chart label overlapping a bar, time format, a sticky sidebar, and the action hints wrapping on phones.
+`/tmp/smoke-d2/smoke-d2.js` (Playwright, Chromium, file:// URL, deviceScaleFactor 1, at 1440x900, 1024x800 and 390x844). Result: **PASS**.
+
+What it checked:
+- the `claude:search` meta comes right after the title, and there are no em dashes
+- 4 drafts load, the month starts with exceptions, the rule is shown, and the header reads 8 days
+- the rows table expands
+- an inline edit (barley price to $38) is saved, tagged "Edited by you", and flows into the receipt total
+- approving all four flips the month to ready to close, with the stamp and 3 reports attached
+- the excise matches the taxpaid removals calculation
+- the email text is exact, and the owner's Approve shows the Pay.gov note and marks the month approved for filing
+- the bookkeeper view shows 4 producers, with Sample's state carried over and a producer's detail opening, and you can go back to the owner view
+- no sideways scroll at 390 or 1024, before and after the flip and in the bookkeeper view
+- no console or page errors, no dialogs, no network requests
+
+I looked at the screenshots and fixed:
+- the average label overlapping the November bar in the Close chart
+- the mobile account strip, which was four stacked rows and is now a 2×2 grid
+- a stray separator dot on phones
+- an exception line that began with a numeral

@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product name TBD · Bookkeeper console (prototype)</title>
+<meta name="description" content="Throwaway prototype: an agent-first back office for craft breweries, seen by an outside bookkeeper. Sample data only.">
+<style>
+/* Direction: a bookkeeper's ledger desk at month-end. Warm paper, iron-gall ink,
+   one copper accent (the brewhouse kettle) for the act of approving. Amber means
+   an exception, hop green means cleared. Figures set in mono, tabular. */
+:root{
+  --paper:#f4efe6;          /* the desk blotter, page ground */
+  --paper-raised:#fffcf6;   /* a draft slip */
+  --paper-inset:#efe8dc;    /* proposed-change well, inputs */
+  --paper-sunk:#e8dfd0;
+  --ink:#211c16;            /* primary text */
+  --ink-2:#4b4338;          /* supporting */
+  --ink-3:#7b7163;          /* metadata */
+  --ink-4:#a69b8b;          /* disabled */
+  --rule:rgba(74,52,24,.12);
+  --rule-soft:rgba(74,52,24,.07);
+  --rule-strong:rgba(74,52,24,.22);
+  --copper:#a8481f;         /* the one accent: approve */
+  --copper-deep:#8a3916;
+  --copper-wash:rgba(168,72,31,.09);
+  --amber:#a86a0c;          /* exception */
+  --amber-wash:rgba(196,132,20,.13);
+  --hop:#466427;            /* cleared, ready to close */
+  --hop-wash:rgba(84,120,46,.13);
+  --slate:#58616b;          /* filed */
+  --slate-wash:rgba(88,97,107,.12);
+  --lift:0 0 0 1px rgba(74,52,24,.08),0 1px 2px -1px rgba(74,52,24,.10),0 3px 8px rgba(74,52,24,.05);
+  --lift-hi:0 0 0 1px rgba(74,52,24,.10),0 2px 4px -1px rgba(74,52,24,.10),0 10px 24px -6px rgba(74,52,24,.14);
+  --serif:"Iowan Old Style","Charter","Palatino Linotype","Book Antiqua",Georgia,"DejaVu Serif",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono","JetBrains Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;
+  --r-s:6px; --r-m:10px; --r-l:14px;
+  --ease:cubic-bezier(.23,1,.32,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh}
+button{font:inherit;color:inherit}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.skip{position:absolute;left:12px;top:-60px;background:var(--ink);color:var(--paper);padding:10px 14px;border-radius:var(--r-s);z-index:50}
+.skip:focus{top:12px}
+:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+
+/* Top bar */
+.top{height:56px;display:flex;align-items:center;gap:16px;padding:0 24px;border-bottom:1px solid var(--rule);background:var(--paper)}
+.mark{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:-.01em}
+.mark svg{display:block}
+.mark small{font-weight:500;color:var(--ink-3);font-size:12px;border:1px dashed var(--rule-strong);border-radius:999px;padding:1px 8px}
+.firm{margin-left:8px;padding-left:16px;border-left:1px solid var(--rule);color:var(--ink-2)}
+.firm b{font-weight:600;color:var(--ink)}
+.top .spacer{flex:1}
+.sample{font-size:12px;color:var(--ink-3)}
+.me{width:32px;height:32px;border-radius:50%;background:var(--paper-sunk);display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--rule)}
+
+/* Shell */
+.shell{display:grid;grid-template-columns:340px 1fr;min-height:calc(100vh - 56px)}
+.side{border-right:1px solid var(--rule);padding:24px 16px 24px 24px;position:sticky;top:0;height:calc(100vh - 56px);overflow:auto;align-self:start;display:flex;flex-direction:column;gap:16px}
+.side h2{font:600 11px/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0}
+.side .lede{margin:6px 0 0;color:var(--ink-2);font-size:13px;text-wrap:pretty}
+.clients{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.client{width:100%;text-align:left;border:0;background:transparent;border-radius:var(--r-m);padding:12px 12px 12px 14px;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:4px 12px;position:relative;transition:background-color .18s var(--ease),box-shadow .18s var(--ease)}
+.client:hover{background:rgba(255,252,246,.6)}
+.client:active{transform:scale(.99)}
+.client[aria-current="true"]{background:var(--paper-raised);box-shadow:var(--lift)}
+.client[aria-current="true"]::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:2px;background:var(--copper)}
+.client .nm{font-weight:600;letter-spacing:-.01em}
+.client .per{font-size:12px;color:var(--ink-3)}
+.client .ex{text-align:right;font-size:13px;color:var(--ink)}
+.client .meta{display:flex;align-items:center;gap:8px;grid-column:1 / -1;margin-top:4px}
+.client .drafts{font-size:12px;color:var(--ink-3)}
+.client.flash{animation:flash 1.2s var(--ease)}
+@keyframes flash{0%{box-shadow:0 0 0 2px var(--hop),var(--lift)}100%{box-shadow:var(--lift)}}
+.side-foot{margin-top:auto;border-top:1px solid var(--rule);padding-top:16px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;color:var(--ink-2)}
+.side-foot .num{font-size:15px;color:var(--ink);font-weight:600}
+
+/* State pills */
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;padding:2px 9px 2px 8px;border-radius:999px;white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.open{color:var(--ink-2);background:var(--paper-sunk)}
+.pill.exceptions{color:var(--amber);background:var(--amber-wash)}
+.pill.ready{color:var(--hop);background:var(--hop-wash)}
+.pill.approved{color:var(--copper);background:var(--copper-wash)}
+.pill.filed{color:var(--slate);background:var(--slate-wash)}
+.pill.pop{animation:pop .5s var(--ease)}
+@keyframes pop{0%{transform:scale(.9);opacity:.3}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1)}}
+
+/* Main */
+.main{padding:24px 32px 48px;min-width:0}
+.head{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end;padding-bottom:20px;border-bottom:1px solid var(--rule);position:relative}
+.head h1{font:600 30px/1.15 var(--serif);letter-spacing:-.015em;margin:0;text-wrap:balance}
+.head .sub{margin-top:6px;color:var(--ink-2);display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.head .sub .dot{color:var(--ink-4)}
+.excise{text-align:right}
+.excise .lbl{font:600 11px/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3)}
+.excise .big{font-size:32px;font-weight:600;line-height:1.1;margin-top:6px;letter-spacing:-.03em}
+.excise .how{font-size:12px;color:var(--ink-3);margin-top:4px}
+.head-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+
+.stamp{position:absolute;right:300px;top:2px;border:2px solid var(--hop);color:var(--hop);border-radius:8px;padding:6px 12px 5px;font:700 13px/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;transform:rotate(-5deg);box-shadow:inset 0 0 0 2px var(--paper-raised),inset 0 0 0 3px rgba(70,100,39,.45);background:rgba(255,252,246,.35);pointer-events:none;text-align:center}
+.stamp small{display:block;font:500 10px/1.3 var(--sans);letter-spacing:.06em;text-transform:none;opacity:.85}
+.stamp.copper{border-color:var(--copper);color:var(--copper);box-shadow:inset 0 0 0 2px var(--paper-raised),inset 0 0 0 3px rgba(168,72,31,.4)}
+.stamp.slate{border-color:var(--slate);color:var(--slate);box-shadow:inset 0 0 0 2px var(--paper-raised),inset 0 0 0 3px rgba(88,97,107,.4)}
+.stamp.land{animation:land .55s var(--ease) both}
+@keyframes land{0%{opacity:0;transform:rotate(-12deg) scale(1.45)}55%{opacity:1;transform:rotate(-4deg) scale(.96)}100%{opacity:1;transform:rotate(-5deg) scale(1)}}
+
+.rule-bar{display:flex;align-items:center;gap:10px;margin:20px 0 0;padding:10px 14px;border-radius:var(--r-m);background:var(--paper-inset);color:var(--ink-2);font-size:13px}
+.rule-bar svg{flex:none;color:var(--copper)}
+.rule-bar b{color:var(--ink);font-weight:600}
+
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:32px;margin-top:24px;align-items:start}
+.col-h{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 12px}
+.col-h h2{font:600 18px/1.2 var(--serif);margin:0;letter-spacing:-.01em}
+.col-h .count{font-size:13px;color:var(--ink-3)}
+
+/* Draft slip */
+.slips{display:flex;flex-direction:column;gap:16px}
+.slip-wrap{display:grid;grid-template-rows:1fr;transition:grid-template-rows .32s var(--ease),opacity .22s var(--ease),transform .32s var(--ease)}
+.slip-wrap.leaving{grid-template-rows:0fr;opacity:0;transform:translateX(24px)}
+.slip-wrap > .slip{overflow:hidden;min-height:0}
+.slip{background:var(--paper-raised);border-radius:var(--r-l);box-shadow:var(--lift);position:relative}
+.slip.exc::after{content:"";position:absolute;left:0;top:20px;width:3px;height:28px;border-radius:0 2px 2px 0;background:var(--amber)}
+.slip-in{padding:20px 22px 18px}
+.slip-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.agent{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--ink-2)}
+.agent i{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;background:var(--paper-inset);color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--rule)}
+.tag{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:5px}
+.tag.exc{color:var(--amber);background:var(--amber-wash)}
+.tag.draft{color:var(--ink-3);background:var(--paper-inset)}
+.tag.edited{color:var(--copper);background:var(--copper-wash)}
+.slip-top .when{margin-left:auto;font-size:12px;color:var(--ink-3)}
+.slip h3{font:600 17px/1.35 var(--sans);letter-spacing:-.01em;margin:0 0 6px;text-wrap:balance}
+.slip .found{color:var(--ink-2);margin:0;text-wrap:pretty;max-width:64ch}
+.source{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:12px;font-size:12px;color:var(--ink-3)}
+.file{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:12px;color:var(--ink-2);background:var(--paper-inset);border-radius:5px;padding:2px 8px}
+.rows-btn{margin-top:12px;border:0;background:none;padding:6px 0;cursor:pointer;font-size:13px;font-weight:500;color:var(--ink-2);display:inline-flex;align-items:center;gap:6px;min-height:32px}
+.rows-btn:hover{color:var(--ink)}
+.rows-btn svg{transition:transform .2s var(--ease)}
+.rows-btn[aria-expanded="true"] svg{transform:rotate(90deg)}
+.rows{margin-top:4px;border-radius:var(--r-m);overflow:hidden;box-shadow:inset 0 0 0 1px var(--rule)}
+.rows[hidden]{display:none}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3);background:var(--paper-inset);padding:8px 12px}
+td{padding:7px 12px;border-top:1px solid var(--rule-soft);color:var(--ink-2)}
+td.r,th.r{text-align:right}
+tr.hit td{background:var(--amber-wash);color:var(--ink)}
+tr.tot td{font-weight:600;color:var(--ink);border-top:1px solid var(--rule)}
+
+.chart{margin-top:14px;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:end;padding:14px 16px;border-radius:var(--r-m);box-shadow:inset 0 0 0 1px var(--rule)}
+.chart .k{font-size:12px;color:var(--ink-3);max-width:170px}
+.chart .k b{display:block;color:var(--amber);font-size:20px;font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:600;margin-bottom:2px}
+.bars{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:84px;align-items:end}
+.bar{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.bar span{display:block;width:100%;max-width:34px;border-radius:4px 4px 1px 1px;background:var(--paper-sunk)}
+.bar.now span{background:var(--amber)}
+.bar em{font-style:normal;font-size:10.5px;color:var(--ink-3)}
+.avg{position:absolute;left:0;right:0;border-top:1.5px dashed var(--ink-3);opacity:.7}
+.avg::after{content:"6-period avg";position:absolute;left:0;top:-16px;font-size:10.5px;color:var(--ink-3);background:var(--paper-raised);padding-right:4px}
+
+.prop{margin-top:14px;background:var(--paper-inset);border-radius:var(--r-m);padding:14px 16px}
+.prop .lbl{font:600 11px/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px}
+.prop p{margin:0 0 10px;color:var(--ink);text-wrap:pretty}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 16px}
+.field{display:flex;flex-direction:column;gap:2px}
+.field .fl{font-size:12px;color:var(--ink-3)}
+.field .fv{font-size:15px;font-weight:600;color:var(--ink)}
+.field input{width:100%;max-width:170px;font:600 15px/1.2 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink);background:var(--paper-raised);border:1px solid var(--rule-strong);border-radius:var(--r-s);padding:7px 9px;min-height:36px}
+.field input:focus{outline:2px solid var(--copper);outline-offset:1px;border-color:transparent}
+.field .err{font-size:12px;color:#9c2f1f}
+
+.actions{display:flex;align-items:center;gap:8px;margin-top:16px}
+.btn{border:0;border-radius:8px;padding:0 16px;min-height:38px;font-weight:600;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:transform .12s var(--ease),background-color .15s var(--ease),box-shadow .15s var(--ease),color .15s var(--ease)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--copper);color:#fffaf3;box-shadow:0 1px 0 rgba(255,255,255,.15) inset,0 1px 2px rgba(90,30,5,.25)}
+.btn.primary:hover{background:var(--copper-deep)}
+.btn.ghost{background:var(--paper-raised);color:var(--ink);box-shadow:inset 0 0 0 1px var(--rule-strong)}
+.btn.ghost:hover{background:#fff;box-shadow:inset 0 0 0 1px rgba(74,52,24,.35)}
+.btn.quiet{background:transparent;color:var(--ink-3);padding:0 12px}
+.btn.quiet:hover{color:#9c2f1f;background:rgba(156,47,31,.06)}
+.btn.hop{background:var(--hop);color:#fbfcf6}
+.btn.hop:hover{background:#3a5420}
+.btn[disabled]{background:var(--paper-sunk);color:var(--ink-4);box-shadow:none;cursor:not-allowed;transform:none}
+.actions .hint{margin-left:auto;font-size:12px;color:var(--ink-3)}
+
+/* Empty inbox */
+.empty{background:var(--paper-raised);border-radius:var(--r-l);box-shadow:var(--lift);padding:28px 28px 24px;display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start}
+.empty .seal{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:var(--hop);background:var(--hop-wash)}
+.empty.filed .seal{color:var(--slate);background:var(--slate-wash)}
+.empty.approved .seal{color:var(--copper);background:var(--copper-wash)}
+.empty h3{font:600 20px/1.25 var(--serif);margin:2px 0 6px}
+.empty p{margin:0 0 4px;color:var(--ink-2);max-width:60ch}
+.attach{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px 14px;border-radius:var(--r-m);background:var(--paper-inset)}
+.attach .doc{width:34px;height:42px;border-radius:4px;background:var(--paper-raised);box-shadow:var(--lift);display:grid;place-items:center;color:var(--ink-3);font:700 9px/1 var(--sans);letter-spacing:.05em}
+.attach b{display:block;font-weight:600}
+.attach span{font-size:12px;color:var(--ink-3)}
+.empty .actions{margin-top:18px}
+.empty.enter{animation:rise .5s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* Done list */
+.done{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.done li{display:grid;grid-template-columns:22px 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--rule)}
+.done li:first-child{border-top:0;padding-top:4px}
+.done .ck{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--hop-wash);color:var(--hop);margin-top:1px}
+.done .ck.rej{background:rgba(156,47,31,.08);color:#9c2f1f}
+.done .t{font-weight:500;color:var(--ink);font-size:13px;line-height:1.4}
+.done .by{font-size:12px;color:var(--ink-3);margin-top:2px}
+.done li.new{animation:arrive 1.4s var(--ease)}
+@keyframes arrive{0%{opacity:0;transform:translateY(-6px);background:var(--hop-wash)}25%{opacity:1;transform:none;background:var(--hop-wash)}100%{background:transparent}}
+.done-empty{color:var(--ink-3);font-size:13px;padding:4px 0}
+.aside-note{margin-top:20px;padding-top:16px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-3);text-wrap:pretty}
+
+/* Email preview */
+dialog.mail{border:0;padding:0;border-radius:16px;width:min(640px,calc(100vw - 32px));max-height:calc(100vh - 48px);background:var(--paper-raised);color:var(--ink);box-shadow:0 0 0 1px rgba(74,52,24,.1),0 24px 60px -12px rgba(40,25,8,.35)}
+dialog.mail::backdrop{background:rgba(33,28,22,.42)}
+dialog.mail[open]{animation:dlg .26s var(--ease)}
+@keyframes dlg{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.mail-bar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 12px 20px;border-bottom:1px solid var(--rule);background:var(--paper)}
+.mail-bar .t{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.x{width:36px;height:36px;border:0;border-radius:8px;background:transparent;cursor:pointer;display:grid;place-items:center;color:var(--ink-2)}
+.x:hover{background:var(--paper-sunk)}
+.mail-hdr{padding:16px 24px 14px;border-bottom:1px solid var(--rule-soft);display:grid;grid-template-columns:64px 1fr;gap:4px 12px;font-size:13px}
+.mail-hdr dt{color:var(--ink-3)}
+.mail-hdr dd{margin:0;color:var(--ink-2)}
+.mail-hdr dd.subj{color:var(--ink);font-weight:600}
+.mail-body{padding:24px 24px 26px}
+.mail-body h2{font:600 26px/1.2 var(--serif);letter-spacing:-.015em;margin:0 0 6px}
+.mail-body .lead{color:var(--ink-2);margin:0 0 18px;font-size:15px}
+.mail-body .lead .num{color:var(--ink);font-weight:600}
+.exc-list{list-style:none;margin:0 0 18px;padding:0;border-radius:var(--r-m);box-shadow:inset 0 0 0 1px var(--rule)}
+.exc-list li{padding:12px 14px;border-top:1px solid var(--rule-soft);font-size:13.5px;color:var(--ink-2)}
+.exc-list li:first-child{border-top:0}
+.exc-list b{color:var(--ink);font-weight:600;display:block;margin-bottom:2px}
+.mail-cta{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.mail-cta .btn{min-height:44px;padding:0 22px;font-size:15px}
+.mail-cta .fine{font-size:12px;color:var(--ink-3);max-width:34ch}
+.confirm{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:var(--r-m);background:var(--hop-wash);color:var(--ink)}
+.confirm svg{color:var(--hop);flex:none;margin-top:2px}
+.confirm p{margin:0;font-size:13.5px;color:var(--ink-2)}
+.confirm b{color:var(--ink)}
+.mail-foot{padding:14px 24px 18px;border-top:1px solid var(--rule-soft);font-size:12px;color:var(--ink-3);background:var(--paper)}
+
+@media (max-width:1180px){
+  .cols{grid-template-columns:1fr}
+  .stamp{right:auto;left:auto;position:static;display:inline-block;margin-top:10px}
+}
+@media (max-width:880px){
+  .shell{grid-template-columns:1fr}
+  .side{border-right:0;border-bottom:1px solid var(--rule);padding:20px 16px;position:static;height:auto}
+  .main{padding:20px 16px 40px}
+  .head{grid-template-columns:1fr}
+  .excise{text-align:left}
+  .head-actions{justify-content:flex-start}
+  .firm,.sample{display:none}
+  .top{padding:0 16px}
+}
+@media (max-width:560px){ .actions .hint{display:none} .chart{grid-template-columns:1fr} }
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:1ms !important;animation-delay:0ms !important;transition-duration:1ms !important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the inbox</a>
+
+<header class="top">
+  <div class="mark">
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6" fill="#211c16"/><path d="M7 8h10M7 12h7M7 16h4" stroke="#f4efe6" stroke-width="1.8" stroke-linecap="round"/><circle cx="17" cy="16" r="2" fill="#a8481f"/></svg>
+    <span>Product name TBD</span>
+    <small>prototype</small>
+  </div>
+  <div class="firm">Bookkeeper console for <b>Ledgerline Books</b></div>
+  <div class="spacer"></div>
+  <div class="sample">Sample firm and breweries. All data made up.</div>
+  <div class="me" aria-label="Signed in as you">You</div>
+</header>
+
+<div class="shell">
+  <nav class="side" aria-label="Client breweries">
+    <div>
+      <h2>Your breweries</h2>
+      <p class="lede" id="side-lede"></p>
+    </div>
+    <ul class="clients" id="clients"></ul>
+    <div class="side-foot">
+      <span>Estimated excise, all clients</span>
+      <span class="num" id="excise-all"></span>
+    </div>
+  </nav>
+
+  <main class="main" id="main" tabindex="-1">
+    <section class="head" id="head" aria-live="polite"></section>
+    <div class="rule-bar" role="note">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+      <span><b>Agents never file, pay or send.</b> They write drafts. A person approves each one.</span>
+    </div>
+    <div class="cols">
+      <section aria-labelledby="inbox-h">
+        <div class="col-h"><h2 id="inbox-h">Agent inbox</h2><span class="count" id="inbox-count"></span></div>
+        <div class="slips" id="slips"></div>
+      </section>
+      <aside aria-labelledby="done-h">
+        <div class="col-h"><h2 id="done-h">Done this period</h2><span class="count" id="done-count"></span></div>
+        <ul class="done" id="done"></ul>
+        <p class="aside-note">Every approval is kept with the rows it used. Any entry can be reversed by the person who approved it, and the reversal is recorded too.</p>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<dialog class="mail" id="mail" aria-labelledby="mail-subj"></dialog>
+
+<script>
+(function(){
+"use strict";
+var RATE = 3.50; // small brewer rate, dollars per barrel
+
+var ICON = {
+  reconciler:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>',
+  capture:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
+  close:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"/></svg>',
+  chev:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>',
+  check:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
+  undo:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
+  seal:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
+  x:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  mail:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>'
+};
+var AGENT = {reconciler:"Reconciler", capture:"Capture", close:"Close"};
+
+function money(n){ return "$" + n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function excise(bbl){ return Math.floor(bbl * RATE * 100 + 1e-6) / 100; }
+function bblFmt(n){ return n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];}); }
+function clock(d){ return d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}).replace(/\s?([AP])M$/,function(m,x){return " "+x.toLowerCase()+"m";}); }
+function stamp(){ return "today, " + clock(new Date()); }
+
+/* ---------- Seeded sample data ---------- */
+var breweries = [
+  {
+    id:"copper", name:"Copper Gully Brewing", period:"March", form:"Brewer's Report of Operations", cadence:"monthly filer",
+    bbl:412.43, owner:"the owner", filed:false, ownerApproved:null,
+    drafts:[
+      {
+        id:"c1", agent:"reconciler", exception:true, at:"Apr 6, 7:02 am",
+        title:"3 pours on Tap 6 don't match keg depletion",
+        found:"Keg K-0418 (Fog Line Hazy IPA) went on Tap 6 on Mar 22 and kicked on Mar 27. The POS shows 121 pints sold from it, but a half-barrel keg holds about 124. On Mar 24 three pints were rung up on the old \"Tap 6 Pilsner\" button, which nobody updated after the tap change.",
+        sources:["square-sales-mar.csv","Floor app keg log"],
+        cols:["Time","POS item","Qty","Keg on Tap 6"], numCols:[2],
+        rows:[
+          ["Mar 24, 5:41 pm","Tap 6 Fog Line","2","K-0418 Fog Line",false],
+          ["Mar 24, 6:02 pm","Tap 6 Pilsner","1","K-0418 Fog Line",true],
+          ["Mar 24, 6:19 pm","Tap 6 Pilsner","1","K-0418 Fog Line",true],
+          ["Mar 24, 6:40 pm","Tap 6 Pilsner","1","K-0418 Fog Line",true],
+          ["Mar 24, 7:05 pm","Tap 6 Fog Line","1","K-0418 Fog Line",false],
+          ["Mar 22 to 27","Tap 6 Fog Line, all","121","K-0418, 124 pints",false]
+        ],
+        fields:[{key:"pours",label:"Pours to move",value:3,unit:"pints",step:1,min:0,max:10}],
+        describe:function(f){ var p=f.pours; return "Move "+p+" pour"+(p===1?"":"s")+" ("+money(p*7)+") from Tap 6 Pilsner to Fog Line Hazy IPA. Keg K-0418 then accounts for "+(121+p)+" of 124 pints, inside the 2% pour loss you set."; },
+        doneText:function(f){ return "Moved "+f.pours+" Tap 6 pours to Fog Line"; },
+        explain:"Three pints rung on an old POS button after a tap change. Moved to the right beer; the keg now reconciles."
+      },
+      {
+        id:"c2", agent:"capture", exception:false, at:"Apr 6, 7:10 am",
+        title:"Malt invoice turned into a receipt, 2 lines to check",
+        found:"Read from the PDF Northfield Malt Supply emailed on Apr 2. Four lines, 2,200 lb of malt. Two lines differ from what this brewery usually books, so they are marked for you.",
+        sources:["northfield-inv-20931.pdf","Purchase order PO-0311"],
+        cols:["Line","Qty","Unit","Amount"],
+        rows:[
+          ["2-Row Pale Malt, 50 lb","40","$29.50","$1,180.00",false],
+          ["Crystal 60L, 50 lb (last order $41.00)","4","$43.00","$172.00",true],
+          ["Fuel surcharge (no account yet)","1","$38.50","$38.50",true],
+          ["Pallet deposit, refundable","1","$0.00","$0.00",false],
+          ["Total on invoice","","","$1,390.50","tot"]
+        ],
+        fields:[{key:"crystal",label:"Crystal 60L unit price",value:43,unit:"$",step:.01,min:0,max:200,money:true}],
+        describe:function(f){ var t=1180+4*f.crystal+38.5; return "Post a receipt for "+money(t)+": 2,200 lb to raw materials inventory, the fuel surcharge to Freight in. Crystal 60L at "+money(f.crystal)+" a bag."; },
+        doneText:function(f){ return "Receipt posted, Northfield Malt, "+money(1180+4*f.crystal+38.5); },
+        explain:null
+      },
+      {
+        id:"c3", agent:"close", exception:true, at:"Apr 6, 7:31 am",
+        title:"TTB draft ready, one line flagged: losses are twice the usual",
+        found:"The March Brewer's Report of Operations is drafted from the period's records. One line stands out against your prior six periods: 6.8 barrels lost, against an average of 3.2. The floor app shows bright tank BT-2 dumped on Mar 14, logged as \"infection, 3.5 bbl\".",
+        sources:["Floor app batch log","Packaging runs, March","Prior six filed periods"],
+        cols:["Period","Losses (bbl)","Note"],
+        rows:[
+          ["September","3.0",""],["October","3.4",""],["November","2.9",""],["December","3.6",""],["January","3.1",""],["February","3.2",""],
+          ["March","6.8","BT-2 dump on Mar 14",true]
+        ],
+        chart:{values:[3.0,3.4,2.9,3.6,3.1,3.2,6.8],labels:["Sep","Oct","Nov","Dec","Jan","Feb","Mar"],avg:3.2},
+        fields:[
+          {key:"destroyed",label:"Destroyed on premises",value:3.5,unit:"bbl",step:.1,min:0,max:6.8},
+          {key:"removals",label:"Taxable removals",value:412.43,unit:"bbl",step:.01,min:0,max:5000,drivesExcise:true}
+        ],
+        describe:function(f){ var left=Math.max(0,6.8-f.destroyed); return "Record "+f.destroyed.toFixed(1)+" bbl as destroyed on premises, with the BT-2 note. The remaining loss of "+left.toFixed(1)+" bbl sits in your usual range. Taxable removals "+bblFmt(f.removals)+" bbl, excise "+money(excise(f.removals))+"."; },
+        doneText:function(f){ return "TTB draft accepted, March, "+bblFmt(f.removals)+" bbl"; },
+        explain:"Losses ran 6.8 bbl against a 3.2 average. 3.5 bbl was the BT-2 tank dumped on Mar 14 for infection, now recorded as destroyed with its note."
+      }
+    ],
+    done:[
+      {t:"Receipt posted, Cascade hop contract, $2,412.00", by:"Approved by you, Apr 3, 9:14 am"},
+      {t:"Matched 18 distributor keg returns to invoices", by:"Approved by you, Apr 2, 4:47 pm"}
+    ]
+  },
+  {
+    id:"lantern", name:"Lantern Hill Ales", period:"March", form:"Brewer's Report of Operations", cadence:"monthly filer",
+    bbl:175.00, filed:false, ownerApproved:null,
+    drafts:[
+      {
+        id:"l1", agent:"capture", exception:false, at:"Apr 6, 8:12 am",
+        title:"Can order invoice turned into a receipt, all lines match",
+        found:"Read from the PDF Ridgeway Can Co. sent on Apr 4. Every line matches purchase order PO-0207, so nothing is marked.",
+        sources:["ridgeway-inv-5512.pdf","Purchase order PO-0207"],
+        cols:["Line","Qty","Unit","Amount"],
+        rows:[
+          ["16 oz cans, printed, Porch Light Lager","5,280","$0.31","$1,636.80",false],
+          ["Can ends, 202","5,280","$0.04","$211.20",false],
+          ["Freight","1","$95.00","$95.00",false],
+          ["Total on invoice","","","$1,943.00","tot"]
+        ],
+        fields:[{key:"freight",label:"Freight",value:95,unit:"$",step:.01,min:0,max:1000,money:true}],
+        describe:function(f){ return "Post a receipt for "+money(1848+f.freight)+": cans and ends to packaging inventory, freight to Freight in."; },
+        doneText:function(f){ return "Receipt posted, Ridgeway Can Co., "+money(1848+f.freight); },
+        explain:null
+      }
+    ],
+    done:[{t:"Reconciled March taproom sales to 31 kegs", by:"Approved by you, Apr 4, 11:20 am"}]
+  },
+  {
+    id:"owl", name:"Owl and Anvil Brewhouse", period:"Q1, Jan to Mar", form:"Brewer's Report of Operations", cadence:"quarterly filer",
+    bbl:615.00, filed:false, ownerApproved:null, drafts:[],
+    done:[
+      {t:"TTB draft accepted, Q1, 615.00 bbl", by:"Approved by you, Apr 5, 2:03 pm"},
+      {t:"Receipt posted, Northfield Malt, $3,108.00", by:"Approved by you, Apr 1, 10:31 am"}
+    ]
+  },
+  {
+    id:"pine", name:"Tall Pine Beer Works", period:"February", form:"Brewer's Report of Operations", cadence:"monthly filer",
+    bbl:291.00, filed:true, ownerApproved:"Mar 9", drafts:[],
+    done:[
+      {t:"Filed in Pay.gov by the owner", by:"Marked filed by you, Mar 12, 3:30 pm"},
+      {t:"Owner approved February for filing", by:"Owner, Mar 9, 8:05 am"}
+    ]
+  }
+];
+
+var ui = { selected:"copper", open:{}, editing:{}, errors:{}, justFlipped:null, newDone:null };
+var stateLabel = {open:"Open", exceptions:"Exceptions", ready:"Ready to close", approved:"Approved for filing", filed:"Filed"};
+
+function byId(id){ for(var i=0;i<breweries.length;i++) if(breweries[i].id===id) return breweries[i]; }
+function stateOf(b){
+  if(b.filed) return "filed";
+  if(b.ownerApproved) return "approved";
+  if(!b.drafts.length) return "ready";
+  for(var i=0;i<b.drafts.length;i++) if(b.drafts[i].exception) return "exceptions";
+  return "open";
+}
+function vals(d){ var o={}; d.fields.forEach(function(f){o[f.key]=f.value;}); return o; }
+
+/* ---------- Render: console ---------- */
+function renderSide(){
+  var waiting=0, withDrafts=0, total=0;
+  breweries.forEach(function(b){ waiting+=b.drafts.length; if(b.drafts.length) withDrafts++; total+=excise(b.bbl); });
+  document.getElementById("side-lede").textContent = waiting
+    ? waiting+" draft"+(waiting===1?"":"s")+" waiting across "+withDrafts+" brewer"+(withDrafts===1?"y":"ies")+". March close."
+    : "No drafts waiting. Every March period is cleared.";
+  document.getElementById("excise-all").textContent = money(total);
+  var html = breweries.map(function(b){
+    var s=stateOf(b), n=b.drafts.length;
+    return '<li><button class="client'+(ui.justFlipped===b.id?' flash':'')+'" data-brewery="'+b.id+'" aria-current="'+(ui.selected===b.id)+'">'+
+      '<span><span class="nm">'+esc(b.name)+'</span><br><span class="per">'+esc(b.period)+' · '+esc(b.cadence)+'</span></span>'+
+      '<span class="ex num" title="Estimated excise">'+money(excise(b.bbl))+'</span>'+
+      '<span class="meta"><span class="pill '+s+(ui.justFlipped===b.id?' pop':'')+'" data-state="'+s+'">'+stateLabel[s]+'</span>'+
+      '<span class="drafts">'+(n? n+" draft"+(n===1?"":"s")+" waiting" : "No drafts")+'</span></span>'+
+    '</button></li>';
+  }).join("");
+  document.getElementById("clients").innerHTML = html;
+}
+
+/* ---------- Render: header ---------- */
+function renderHead(){
+  var b=byId(ui.selected), s=stateOf(b);
+  var stampHtml = "";
+  if(s==="ready") stampHtml = '<div class="stamp'+(ui.justFlipped===b.id?' land':'')+'">Ready to close<small>TTB draft attached</small></div>';
+  if(s==="approved") stampHtml = '<div class="stamp copper'+(ui.justApproved===b.id?' land':'')+'">Approved<small>for filing, by the owner</small></div>';
+  if(s==="filed") stampHtml = '<div class="stamp slate">Filed<small>in Pay.gov, by a person</small></div>';
+  var canMail = (s==="ready" || s==="approved");
+  document.getElementById("head").innerHTML =
+    '<div>'+
+      '<h1>'+esc(b.name)+'</h1>'+
+      '<div class="sub"><span>'+esc(b.form)+'</span><span class="dot">·</span><span>'+esc(b.period)+'</span><span class="dot">·</span><span>'+esc(b.cadence)+'</span>'+
+      '<span class="pill '+s+'" id="head-state" data-state="'+s+'">'+stateLabel[s]+'</span></div>'+
+    '</div>'+
+    '<div class="excise">'+
+      '<div class="lbl">Estimated excise</div>'+
+      '<div class="big num" id="head-excise">'+money(excise(b.bbl))+'</div>'+
+      '<div class="how num">'+bblFmt(b.bbl)+' bbl taxable × $3.50 small brewer rate</div>'+
+      '<div class="head-actions"><button class="btn ghost" id="open-mail" '+(canMail?'':'disabled title="Available once every draft is cleared"')+'>'+ICON.mail+' Preview owner email</button></div>'+
+    '</div>'+ stampHtml;
+}
+
+/* ---------- Render: inbox ---------- */
+function slipHtml(d){
+  var f=vals(d), editing=!!ui.editing[d.id], open=!!ui.open[d.id];
+  var isNum=function(i){ return d.numCols ? d.numCols.indexOf(i)>=0 : (d.cols.length===4 ? i>0 : i===1); };
+  var rows = d.rows.map(function(r){
+    var flag = r[d.cols.length], cls = flag==="tot" ? "tot" : (flag===true ? "hit" : "");
+    var cells = r.slice(0,d.cols.length).map(function(c,i){ return '<td class="'+(isNum(i)?'r num':'')+'">'+esc(c)+'</td>'; }).join("");
+    return '<tr class="'+cls+'">'+cells+'</tr>';
+  }).join("");
+  var head = d.cols.map(function(c,i){ return '<th class="'+(isNum(i)?'r':'')+'">'+esc(c)+'</th>'; }).join("");
+  var chart = "";
+  if(d.chart){
+    var max = Math.max.apply(null,d.chart.values)*1.08;
+    chart = '<div class="chart" aria-label="Losses by period, March against the prior six">'+
+      '<div class="k"><b>2.1×</b>March losses against your six-period average</div>'+
+      '<div class="bars">'+ d.chart.values.map(function(v,i){
+        var now=i===d.chart.values.length-1;
+        return '<div class="bar'+(now?' now':'')+'"><span style="height:'+(v/max*64).toFixed(1)+'px"></span><em>'+d.chart.labels[i]+'</em></div>';
+      }).join("")+
+      '<div class="avg" style="bottom:'+(d.chart.avg/max*64+19).toFixed(1)+'px"></div></div>'+
+    '</div>';
+  }
+  var fields = d.fields.map(function(fl){
+    var shown = fl.money ? money(fl.value) : (fl.unit==="bbl" ? (fl.key==="removals"?bblFmt(fl.value):fl.value.toFixed(1))+" bbl" : fl.value+" "+fl.unit);
+    var err = ui.errors[d.id+":"+fl.key];
+    return '<div class="field"><span class="fl" id="fl-'+d.id+'-'+fl.key+'">'+esc(fl.label)+(editing&&fl.unit!=="$"?' ('+fl.unit+')':'')+(editing&&fl.unit==="$"?' ($)':'')+'</span>'+
+      (editing
+        ? '<input type="number" inputmode="decimal" step="'+fl.step+'" min="'+fl.min+'" max="'+fl.max+'" value="'+fl.value+'" data-field="'+fl.key+'" aria-labelledby="fl-'+d.id+'-'+fl.key+'">'+(err?'<span class="err">'+esc(err)+'</span>':'')
+        : '<span class="fv num">'+shown+'</span>')+
+    '</div>';
+  }).join("");
+  var actions = editing
+    ? '<button class="btn primary" data-act="save" data-id="'+d.id+'">Save changes</button><button class="btn ghost" data-act="cancel" data-id="'+d.id+'">Cancel</button><span class="hint">Your edit is kept with the draft.</span>'
+    : '<button class="btn primary" data-act="approve" data-id="'+d.id+'">'+ICON.check+' Approve</button><button class="btn ghost" data-act="edit" data-id="'+d.id+'">Edit</button><button class="btn quiet" data-act="reject" data-id="'+d.id+'">Reject</button><span class="hint">Nothing is posted until you approve.</span>';
+  return '<div class="slip-wrap" id="wrap-'+d.id+'"><article class="slip'+(d.exception?' exc':'')+'" data-draft="'+d.id+'" aria-labelledby="t-'+d.id+'"><div class="slip-in">'+
+    '<div class="slip-top"><span class="agent"><i>'+ICON[d.agent]+'</i>'+AGENT[d.agent]+'</span>'+
+      (d.exception?'<span class="tag exc">Exception</span>':'<span class="tag draft">Draft</span>')+
+      (d.edited?'<span class="tag edited">Edited by you</span>':'')+
+      '<span class="when">'+esc(d.at)+'</span></div>'+
+    '<h3 id="t-'+d.id+'">'+esc(d.title)+'</h3>'+
+    '<p class="found">'+esc(d.found)+'</p>'+
+    '<div class="source"><span>Source</span>'+d.sources.map(function(s){return '<span class="file">'+esc(s)+'</span>';}).join("")+'</div>'+
+    chart+
+    '<button class="rows-btn" data-act="rows" data-id="'+d.id+'" aria-expanded="'+open+'" aria-controls="rows-'+d.id+'">'+ICON.chev+' Rows used ('+d.rows.length+')</button>'+
+    '<div class="rows" id="rows-'+d.id+'"'+(open?'':' hidden')+'><table><thead><tr>'+head+'</tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    '<div class="prop"><div class="lbl">Proposed change</div><p>'+esc(d.describe(f))+'</p><div class="fields">'+fields+'</div></div>'+
+    '<div class="actions">'+actions+'</div>'+
+  '</div></article></div>';
+}
+
+function renderInbox(){
+  var b=byId(ui.selected), s=stateOf(b), el=document.getElementById("slips");
+  document.getElementById("inbox-count").textContent = b.drafts.length ? b.drafts.length+" waiting" : "All clear";
+  if(b.drafts.length){ el.innerHTML = b.drafts.map(slipHtml).join(""); return; }
+  var cls = s==="filed"?"filed":(s==="approved"?"approved":"");
+  var title, body, extra="";
+  if(s==="ready"){
+    title = b.period+" is ready to close";
+    body = "Every draft is cleared. Close attached the TTB draft. Send the owner the month-end email to approve it for filing.";
+    extra = '<div class="attach"><div class="doc">TTB</div><div><b>'+esc(b.form)+', '+esc(b.period)+' (draft)</b><span>'+bblFmt(b.bbl)+' bbl taxable removals · '+money(excise(b.bbl))+' estimated excise</span></div></div>'+
+      '<div class="actions"><button class="btn primary" id="open-mail-2">'+ICON.mail+' Preview owner email</button><span class="hint">The owner approves. Nobody files from here.</span></div>';
+  } else if(s==="approved"){
+    title = "Approved for filing";
+    body = "The owner approved "+b.period+" on "+b.ownerApproved+". The next step happens outside this app: a person files and pays in Pay.gov.";
+    extra = '<div class="attach"><div class="doc">TTB</div><div><b>'+esc(b.form)+', '+esc(b.period)+'</b><span>'+money(excise(b.bbl))+' to pay in Pay.gov</span></div></div>'+
+      '<div class="actions"><button class="btn ghost" id="mark-filed">Mark as filed in Pay.gov</button><span class="hint">Only after a person has filed it.</span></div>';
+  } else {
+    title = b.period+" is filed";
+    body = "Filed and paid in Pay.gov by a person. The next period opens with the first export.";
+  }
+  el.innerHTML = '<div class="empty '+cls+(ui.justFlipped===b.id||ui.justApproved===b.id?' enter':'')+'"><div class="seal">'+ICON.seal+'</div><div><h3>'+esc(title)+'</h3><p>'+esc(body)+'</p>'+extra+'</div></div>';
+}
+
+function renderDone(){
+  var b=byId(ui.selected);
+  document.getElementById("done-count").textContent = b.done.length ? b.done.length+"" : "";
+  document.getElementById("done").innerHTML = b.done.length ? b.done.map(function(x,i){
+    return '<li class="'+(i===0&&ui.newDone===b.id?'new':'')+'"><span class="ck'+(x.rej?' rej':'')+'">'+(x.rej?ICON.undo:ICON.check)+'</span><div><div class="t">'+esc(x.t)+'</div><div class="by">'+esc(x.by)+'</div></div></li>';
+  }).join("") : '<li class="done-empty">Nothing approved yet this period.</li>';
+}
+
+function render(){ renderSide(); renderHead(); renderInbox(); renderDone(); ui.justFlipped=null; ui.newDone=null; ui.justApproved=null; }
+
+/* ---------- Actions ---------- */
+function resolve(id, approved){
+  var b=byId(ui.selected), idx=-1;
+  b.drafts.forEach(function(d,i){ if(d.id===id) idx=i; });
+  if(idx<0) return;
+  var d=b.drafts[idx], before=stateOf(b);
+  var wrap=document.getElementById("wrap-"+id);
+  var finish=function(){
+    b.drafts.splice(idx,1);
+    if(approved){
+      b.done.unshift({t:d.doneText(vals(d)), by:"Approved by you, "+stamp()+(d.edited?", with your edit":""), id:d.id});
+      d.fields.forEach(function(f){ if(f.drivesExcise) b.bbl=f.value; });
+      if(d.exception) (b.explained=b.explained||[]).push(d.explain);
+    } else {
+      b.done.unshift({t:AGENT[d.agent]+": "+d.title, by:"Rejected by you, "+stamp()+". Returned to "+AGENT[d.agent]+" to redo.", rej:true});
+      if(d.exception) b.returned=(b.returned||0)+1;
+    }
+    ui.newDone=b.id;
+    if(stateOf(b)==="ready" && before!=="ready") ui.justFlipped=b.id;
+    delete ui.editing[id]; delete ui.open[id];
+    render();
+  };
+  if(wrap && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+    wrap.classList.add("leaving");
+    setTimeout(finish, 320);
+  } else finish();
+}
+
+function saveEdit(id){
+  var b=byId(ui.selected), d=b.drafts.filter(function(x){return x.id===id;})[0];
+  var card=document.querySelector('[data-draft="'+id+'"]'), ok=true, changed=false;
+  d.fields.forEach(function(f){
+    var inp=card.querySelector('input[data-field="'+f.key+'"]'), v=parseFloat(inp.value), k=id+":"+f.key;
+    if(isNaN(v) || v<f.min || v>f.max){ ui.errors[k]="Enter a number from "+f.min+" to "+f.max+"."; ok=false; }
+    else { delete ui.errors[k]; }
+  });
+  if(!ok){ renderInbox(); var bad=document.querySelector('[data-draft="'+id+'"] .err'); if(bad) bad.previousElementSibling.focus(); return; }
+  d.fields.forEach(function(f){
+    var v=parseFloat(card.querySelector('input[data-field="'+f.key+'"]').value);
+    v = f.step>=1 ? Math.round(v) : Math.round(v*100)/100;
+    if(v!==f.value){ f.value=v; changed=true; }
+  });
+  if(changed) d.edited=true;
+  delete ui.editing[id];
+  render();
+  var btn=document.querySelector('[data-act="approve"][data-id="'+id+'"]'); if(btn) btn.focus();
+}
+
+document.addEventListener("click", function(e){
+  var c=e.target.closest("[data-brewery]");
+  if(c){ ui.selected=c.getAttribute("data-brewery"); render(); return; }
+  var a=e.target.closest("[data-act]");
+  if(a){
+    var id=a.getAttribute("data-id"), act=a.getAttribute("data-act");
+    if(act==="rows"){ ui.open[id]=!ui.open[id]; renderInbox(); var nb=document.querySelector('[data-act="rows"][data-id="'+id+'"]'); if(nb) nb.focus(); }
+    else if(act==="approve") resolve(id,true);
+    else if(act==="reject") resolve(id,false);
+    else if(act==="edit"){ ui.editing[id]=true; renderInbox(); var inp=document.querySelector('[data-draft="'+id+'"] input'); if(inp){ inp.focus(); inp.select(); } }
+    else if(act==="cancel"){ delete ui.editing[id]; Object.keys(ui.errors).forEach(function(k){ if(k.indexOf(id+":")===0) delete ui.errors[k]; }); renderInbox(); }
+    else if(act==="save") saveEdit(id);
+    return;
+  }
+  if(e.target.closest("#open-mail") || e.target.closest("#open-mail-2")){ openMail(); return; }
+  if(e.target.closest("#mark-filed")){
+    var b=byId(ui.selected); b.filed=true;
+    b.done.unshift({t:"Filed in Pay.gov, "+b.period, by:"Marked filed by you, "+stamp()}); ui.newDone=b.id; render(); return;
+  }
+  if(e.target.closest("#mail-approve")){ ownerApprove(); return; }
+  if(e.target.closest("#mail-close")){ document.getElementById("mail").close(); return; }
+});
+document.addEventListener("keydown", function(e){
+  if(e.key==="Enter" && e.target.matches && e.target.matches(".slip input")){ e.preventDefault(); saveEdit(e.target.closest("[data-draft]").getAttribute("data-draft")); }
+  if(e.key==="Escape" && e.target.matches && e.target.matches(".slip input")){ var id=e.target.closest("[data-draft]").getAttribute("data-draft"); delete ui.editing[id]; renderInbox(); }
+});
+
+/* ---------- Owner email ---------- */
+function exceptionLine(b){
+  var ex=(b.explained||[]).length, ret=b.returned||0;
+  var words=["No","One","Two","Three","Four"];
+  var s;
+  if(!ex) s="No exceptions.";
+  else if(ex===1) s="1 exception, explained.";
+  else if(ex===2) s="2 exceptions, both explained.";
+  else s=ex+" exceptions, all explained.";
+  if(ret) s+=" "+ret+" returned to an agent to redo.";
+  return s;
+}
+function mailHtml(){
+  var b=byId(ui.selected), s=stateOf(b);
+  var month=b.period.split(",")[0];
+  var list=(b.explained||[]).map(function(t,i){ return '<li><b>Exception '+(i+1)+'</b>'+esc(t)+'</li>'; }).join("");
+  var cta = s==="approved"
+    ? '<div class="confirm">'+ICON.seal.replace('width="26" height="26"','width="18" height="18"')+'<p><b>Approved for filing, '+esc(b.ownerApproved)+'.</b> Your bookkeeper files and pays in Pay.gov. [Product] never files or pays for you.</p></div>'
+    : '<div class="mail-cta"><button class="btn hop" id="mail-approve">'+ICON.check+' Approve '+esc(month)+'</button><span class="fine">Approving marks the period ready for filing. A person still files and pays in Pay.gov.</span></div>';
+  return '<div class="mail-bar"><span class="t">Preview: the email the owner gets</span><button class="x" id="mail-close" aria-label="Close preview">'+ICON.x+'</button></div>'+
+    '<dl class="mail-hdr"><dt>From</dt><dd>Ledgerline Books, via [Product]</dd><dt>To</dt><dd>Owner, '+esc(b.name)+'</dd><dt>Subject</dt><dd class="subj" id="mail-subj">'+esc(month)+' is ready to close</dd></dl>'+
+    '<div class="mail-body">'+
+      '<h2>'+esc(month)+' is ready to close.</h2>'+
+      '<p class="lead" id="mail-lead">'+esc(exceptionLine(b))+' Estimated excise <span class="num">'+money(excise(b.bbl))+'</span>. Approve?</p>'+
+      (list?'<ul class="exc-list">'+list+'</ul>':'')+
+      cta+
+    '</div>'+
+    '<div class="mail-foot">The TTB draft for '+esc(b.period)+' is attached. Every number opens the entries behind it. Agents wrote the drafts; your bookkeeper approved each one.</div>';
+}
+function openMail(){
+  var m=document.getElementById("mail");
+  m.innerHTML=mailHtml();
+  m.showModal();
+  var btn=m.querySelector("#mail-approve")||m.querySelector("#mail-close"); if(btn) btn.focus();
+}
+function ownerApprove(){
+  var b=byId(ui.selected), d=new Date();
+  b.ownerApproved = d.toLocaleDateString("en-US",{month:"short",day:"numeric"})+", "+clock(d);
+  b.done.unshift({t:"Owner approved "+b.period+" for filing", by:"Owner, "+stamp()});
+  ui.newDone=b.id; ui.justApproved=b.id;
+  render();
+  var m=document.getElementById("mail"); m.innerHTML=mailHtml();
+  var c=m.querySelector("#mail-close"); if(c) c.focus();
+}
+document.getElementById("mail").addEventListener("click", function(e){ if(e.target===this) this.close(); });
+
+render();
+})();
+</script>
+</body>
+</html>

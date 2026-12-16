@@ -3,20 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>[Product] prototype 2, Confident: floor and desk on one ledger</title>
-<meta name="description" content="Clickable prototype. A brewery floor app and a month-end close for Sample Brewing Co., both reading one append-only ledger.">
+<title>[Product] prototype 2, Confident: distillery floor and desk on one ledger</title>
+<meta name="claude:search" content="Clickable prototype of [Product] for craft distilleries. A phone floor app records still run cuts, barrel fills, regauges and dumps, and keeps working offline with an outbox. A desk view builds the month's TTB production, storage and processing report drafts from the same entries, and every report line opens the events behind it.">
+<meta name="description" content="Clickable prototype. A distillery floor app and a month-end close for Sample Distilling Co., both reading one append-only ledger.">
 <style>
 :root{
-  /* floor: a cellar at 6am, stainless, wet concrete, amber wort, glycol lines */
-  --cellar:#0B0D0E; --steel:#14181A; --steel-2:#1C2124; --steel-3:#262C30; --steel-4:#323A3F;
-  --rim:rgba(255,255,255,.08); --rim-2:rgba(255,255,255,.15);
-  --chalk:#F4F2EC; --chalk-2:rgba(244,242,236,.74); --chalk-3:rgba(244,242,236,.52);
-  --wort:#F5A524; --wort-ink:#1C1305; --glycol:#7CD4EA; --hop:#A9DA72; --tape-red:#FF6E5E; --tape-yellow:#FFD24A;
-  /* desk: the bookkeeper's ledger paper */
-  --bench:#E3DFD5; --paper:#FCFBF7; --paper-2:#F5F2EA; --paper-3:#EDE9DE;
-  --ink:#1D1C19; --ink-2:#47443D; --ink-3:#77736A; --ink-4:#A29E94;
-  --rule:rgba(29,28,25,.09); --rule-2:rgba(29,28,25,.17);
-  --copper:#A4501B; --copper-2:#8A4115; --copper-soft:rgba(164,80,27,.09);
+  /* floor: a rickhouse before sunrise. charred staves, a copper still, clear hearts, amber whiskey */
+  --char:#0D0B0A; --stave:#171411; --stave-2:#201C18; --stave-3:#2B2621; --stave-4:#3B342D;
+  --rim:rgba(255,240,220,.08); --rim-2:rgba(255,240,220,.16);
+  --bone:#F6F1E7; --bone-2:rgba(246,241,231,.76); --bone-3:rgba(246,241,231,.55);
+  --copper:#EA8B4C; --copper-ink:#1F0E04; --hearts:#BEE3F2; --heads:#FF7D6A; --tails:#E3BA50;
+  --amber:#D98A2C; --wash:#CDB688; --ok:#9DD47C; --tape-yellow:#FFD24A;
+  --oak:#6F4A2B; --oak-new:#C99D69; --oak-char:#2B201A; --hoop:#5C5650;
+  /* desk: the owner's ledger paper */
+  --bench:#E4DFD4; --paper:#FCFBF7; --paper-2:#F5F2EA; --paper-3:#ECE7DB;
+  --ink:#1D1B18; --ink-2:#47433C; --ink-3:#767167; --ink-4:#A19C91;
+  --rule:rgba(29,27,24,.09); --rule-2:rgba(29,27,24,.17);
+  --still:#9C4B1A; --still-soft:rgba(156,75,26,.09);
   --pass:#2C7649; --pass-soft:rgba(44,118,73,.10); --flag:#B12B20; --flag-soft:rgba(177,43,32,.08);
   --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
@@ -25,22 +28,23 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bench);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+body{background:var(--bench);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
 button:disabled{cursor:not-allowed}
-:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+:focus-visible{outline:2px solid var(--still);outline-offset:2px}
+.screen :focus-visible{outline-color:var(--copper)}
 .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
 
 /* top bar */
 .top{display:flex;align-items:center;gap:20px;max-width:1720px;margin:0 auto;padding:18px 32px 10px}
-.mark{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:-.01em;font-size:15px}
-.mark i{width:26px;height:26px;border-radius:7px;background:var(--ink);position:relative;display:block}
-.mark i::before,.mark i::after{content:"";position:absolute;left:6px;right:6px;height:2px;background:var(--wort);border-radius:1px}
-.mark i::before{top:9px}.mark i::after{top:15px;right:10px;background:var(--paper)}
+.mark{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:-.01em;font-size:15px;white-space:nowrap}
+.mark i{width:26px;height:26px;border-radius:50%;background:var(--ink);position:relative;display:block}
+.mark i::before{content:"";position:absolute;inset:6px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--copper)}
+.mark i::after{content:"";position:absolute;left:12px;top:3px;bottom:3px;width:2px;background:var(--paper);border-radius:1px}
 .mark small{font-weight:500;color:var(--ink-3);font-size:13px}
-.top .rule{color:var(--ink-2);font-size:13px;flex:1;text-wrap:balance}
+.top .rule{color:var(--ink-2);font-size:13px;flex:1;text-wrap:balance;margin:0}
 .top .rule b{font-weight:600;color:var(--ink)}
-.btn-ghost{height:36px;padding:0 14px;border-radius:9px;color:var(--ink-2);font-size:13px;font-weight:550;box-shadow:inset 0 0 0 1px var(--rule-2);transition:background-color .15s,transform .12s}
+.btn-ghost{height:36px;padding:0 14px;border-radius:9px;color:var(--ink-2);font-size:13px;font-weight:550;box-shadow:inset 0 0 0 1px var(--rule-2);transition:background-color .15s,transform .12s;white-space:nowrap}
 .btn-ghost:hover{background:var(--paper)}
 .btn-ghost:active{transform:scale(.97)}
 
@@ -53,213 +57,255 @@ button:disabled{cursor:not-allowed}
 /* the wire between floor and desk */
 .wire{position:sticky;top:14px;height:868px;margin-top:29px;display:flex;justify-content:center}
 .wire::before{content:"";position:absolute;top:40px;bottom:40px;left:50%;width:2px;margin-left:-1px;background:repeating-linear-gradient(to bottom,var(--rule-2) 0 6px,transparent 6px 12px)}
-.wire .pulse{position:absolute;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--wort);top:40px;opacity:0}
-.wire.syncing .pulse{animation:run 0.9s linear infinite}
+.wire .pulse{position:absolute;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--copper);top:40px;opacity:0}
+.wire.syncing .pulse{animation:run .9s linear infinite}
 @keyframes run{0%{top:40px;opacity:0}10%{opacity:1}90%{opacity:1}100%{top:calc(100% - 40px);opacity:0}}
 .wire .pill{position:relative;margin-top:380px;writing-mode:vertical-rl;transform:rotate(180deg);background:var(--paper);box-shadow:0 0 0 1px var(--rule-2);border-radius:99px;padding:14px 7px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);white-space:nowrap;height:max-content}
 .wire .pill .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--pass);margin-bottom:6px}
 .wire.off .pill .dot{background:var(--tape-yellow);box-shadow:0 0 0 1px #b59100}
-.wire.syncing .pill .dot{background:var(--wort)}
+.wire.syncing .pill .dot{background:var(--copper)}
 
 /* ---------- PHONE ---------- */
-.phone{width:414px;height:868px;border-radius:60px;background:#050606;padding:12px;box-shadow:0 0 0 1px #2a2f33,0 0 0 3px #0f1213,0 30px 60px -20px rgba(20,18,12,.45),0 12px 24px -12px rgba(20,18,12,.35);position:relative}
-.screen{width:390px;height:844px;border-radius:48px;background:var(--cellar);color:var(--chalk);overflow:hidden;position:relative;display:flex;flex-direction:column;font-size:16px}
+.phone{width:414px;height:868px;border-radius:60px;background:#060505;padding:12px;box-shadow:0 0 0 1px #2e2a27,0 0 0 3px #110f0e,0 30px 60px -20px rgba(20,16,10,.45),0 12px 24px -12px rgba(20,16,10,.35);position:relative}
+.screen{width:390px;height:844px;border-radius:48px;background:var(--char);color:var(--bone);overflow:hidden;position:relative;display:flex;flex-direction:column;font-size:16px}
 .island{position:absolute;top:11px;left:50%;width:120px;height:34px;margin-left:-60px;background:#000;border-radius:20px;z-index:5}
 .sbar{height:50px;flex:none;display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 8px 36px;font-size:15px;font-weight:600;letter-spacing:-.01em}
 .sbar .ic{display:flex;gap:6px;align-items:center}
 .sbar svg{display:block}
 .appbar{flex:none;display:flex;align-items:center;gap:10px;padding:6px 16px 12px 18px}
 .appbar .ttl{flex:1;min-width:0}
-.appbar .ttl small{display:block;font-size:12px;color:var(--chalk-3);font-weight:550;letter-spacing:.02em}
+.appbar .ttl small{display:block;font-size:12px;color:var(--bone-3);font-weight:550;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .appbar .ttl h2{margin:0;font-size:26px;line-height:1.1;font-weight:700;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.back{width:48px;height:48px;border-radius:14px;background:var(--steel-2);display:grid;place-items:center;flex:none}
+.appbar .ttl h2.id{font-family:var(--mono);letter-spacing:.02em}
+.back{width:48px;height:48px;border-radius:14px;background:var(--stave-2);display:grid;place-items:center;flex:none}
 .back:active{transform:scale(.96)}
-.net{height:44px;border-radius:99px;padding:0 14px 0 12px;display:flex;align-items:center;gap:8px;background:var(--steel-2);box-shadow:inset 0 0 0 1px var(--rim-2);font-size:14px;font-weight:650;flex:none;transition:background-color .2s}
-.net .d{width:10px;height:10px;border-radius:50%;background:var(--hop);box-shadow:0 0 0 3px rgba(169,218,114,.18)}
+.net{height:44px;border-radius:99px;padding:0 14px 0 12px;display:flex;align-items:center;gap:8px;background:var(--stave-2);box-shadow:inset 0 0 0 1px var(--rim-2);font-size:14px;font-weight:650;flex:none;transition:background-color .2s}
+.net .d{width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(157,212,124,.18)}
 .net[aria-checked="true"]{background:var(--tape-yellow);color:#1b1500;box-shadow:none}
 .net[aria-checked="true"] .d{background:#1b1500;box-shadow:none;border-radius:2px;transform:rotate(45deg);width:9px;height:9px}
 .net:active{transform:scale(.97)}
 .offbar{flex:none;margin:0 12px 10px;border-radius:14px;background:rgba(255,210,74,.12);box-shadow:inset 0 0 0 1px rgba(255,210,74,.35);color:var(--tape-yellow);padding:10px 14px;font-size:14px;font-weight:550;display:none;line-height:1.35}
 .offbar b{color:#fff3c4}
 .screen.offline .offbar{display:block}
-.content{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 12px 24px;scrollbar-width:none}
+.content{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 12px 24px;scrollbar-width:none;position:relative}
 .content::-webkit-scrollbar{display:none}
-.tabbar{flex:none;height:86px;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(20,24,26,.96);border-top:1px solid var(--rim);padding:6px 6px 22px}
-.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--chalk-3);border-radius:14px;position:relative}
+.tabbar{flex:none;height:86px;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(23,20,17,.97);border-top:1px solid var(--rim);padding:6px 4px 22px}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--bone-3);border-radius:14px;position:relative}
 .tab svg{width:24px;height:24px}
-.tab[aria-current="page"]{color:var(--wort)}
-.tab .badge{position:absolute;top:2px;left:50%;margin-left:6px;min-width:22px;height:22px;border-radius:11px;background:var(--tape-yellow);color:#1b1500;font-size:12px;font-weight:800;display:grid;place-items:center;padding:0 6px;font-family:var(--mono)}
+.tab[aria-current="page"]{color:var(--copper)}
+.tab .badge{position:absolute;top:0;left:50%;margin-left:5px;min-width:22px;height:22px;border-radius:11px;background:var(--tape-yellow);color:#1b1500;font-size:12px;font-weight:800;display:grid;place-items:center;padding:0 6px;font-family:var(--mono)}
 .tab .badge[hidden]{display:none}
-.tab .badge.sent{background:var(--hop)}
 
-.sect{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--chalk-3);margin:18px 6px 8px}
+.sect{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--bone-3);margin:18px 6px 8px;display:flex;justify-content:space-between;gap:8px}
 .sect:first-child{margin-top:4px}
+.sect span{letter-spacing:.02em;text-transform:none;font-weight:600}
 
 /* task cards */
 .tasks{display:flex;flex-direction:column;gap:8px}
-.task{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 14px;border-radius:16px;background:var(--steel);box-shadow:inset 0 0 0 1px var(--rim);text-align:left;width:100%}
-.task .k{width:36px;height:36px;border-radius:10px;background:rgba(245,165,36,.14);color:var(--wort);display:grid;place-items:center;flex:none}
-.task .t{flex:1;font-size:16px;font-weight:600;line-height:1.25}
-.task .t small{display:block;font-size:13px;color:var(--chalk-3);font-weight:500}
-.task.done .k{background:rgba(169,218,114,.14);color:var(--hop)}
-.task.done .t{color:var(--chalk-3)}
-.task:active,.trow:active{transform:scale(.985)}
+.task{display:flex;align-items:center;gap:12px;min-height:62px;padding:10px 14px;border-radius:16px;background:var(--stave);box-shadow:inset 0 0 0 1px var(--rim);text-align:left;width:100%;transition:transform .12s var(--ease)}
+.task .k{width:38px;height:38px;border-radius:11px;background:rgba(234,139,76,.14);color:var(--copper);display:grid;place-items:center;flex:none}
+.task .t{flex:1;font-size:16px;font-weight:600;line-height:1.25;min-width:0}
+.task .t small{display:block;font-size:13px;color:var(--bone-3);font-weight:500}
+.task.done .k{background:rgba(157,212,124,.14);color:var(--ok)}
+.task.done .t{color:var(--bone-3)}
+.task:active,.trow:active,.brow:active{transform:scale(.985)}
+.chev{color:var(--bone-3);display:grid;place-items:center}
 
-/* tank rows */
+/* vessel rows */
 .tlist{display:flex;flex-direction:column;gap:8px}
-.trow{display:grid;grid-template-columns:52px 1fr auto 14px;align-items:center;gap:12px;min-height:84px;padding:12px 14px 12px 12px;border-radius:18px;background:var(--steel);box-shadow:inset 0 0 0 1px var(--rim);text-align:left;width:100%;transition:transform .12s var(--ease)}
-.vessel{width:46px;height:60px;border-radius:12px 12px 16px 16px;background:var(--steel-3);position:relative;overflow:hidden;box-shadow:inset 0 0 0 1.5px var(--rim-2)}
-.vessel .lvl{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(to top,#C97A10,var(--wort));transition:height .6s var(--ease)}
-.vessel .lvl.dark{background:linear-gradient(to top,#2a160c,#5b3419)}
-.vessel .lvl.pale{background:linear-gradient(to top,#c9a227,#f1d46a)}
-.vessel b{position:absolute;inset:0;display:grid;place-items:center;font-size:24px;font-weight:800;letter-spacing:-.03em;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55)}
-.vessel small{position:absolute;top:3px;left:0;right:0;text-align:center;font-size:9px;font-weight:800;letter-spacing:.08em;color:rgba(255,255,255,.75)}
+.trow{display:grid;grid-template-columns:52px minmax(0,1fr) auto 14px;align-items:center;gap:12px;min-height:80px;padding:10px 14px 10px 12px;border-radius:18px;background:var(--stave);box-shadow:inset 0 0 0 1px var(--rim);text-align:left;width:100%;transition:transform .12s var(--ease)}
+.trow.static{grid-template-columns:52px minmax(0,1fr) auto}
+.vessel{width:46px;height:58px;border-radius:12px 12px 16px 16px;background:var(--stave-3);position:relative;overflow:hidden;box-shadow:inset 0 0 0 1.5px var(--rim-2)}
+.vessel .lvl{position:absolute;left:0;right:0;bottom:0;transition:height .6s var(--ease)}
+.lvl.wash{background:linear-gradient(to top,#8c7650,var(--wash))}
+.lvl.hearts{background:linear-gradient(to top,#6da9c2,var(--hearts))}
+.lvl.feints{background:linear-gradient(to top,#8a7023,var(--tails))}
+.lvl.amber{background:linear-gradient(to top,#8a4e12,var(--amber))}
+.lvl.gold{background:linear-gradient(to top,#a07a22,#e8c65e)}
+.vessel b{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;font-weight:800;letter-spacing:.01em;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);font-family:var(--mono)}
+.vessel.still{border-radius:50% 50% 14px 14px / 40% 40% 14px 14px;background:linear-gradient(160deg,#f2a46e,#b8612c 55%,#6e3410);box-shadow:inset 0 0 0 1.5px rgba(255,220,190,.35)}
+.vessel.still::before{content:"";position:absolute;left:19px;top:-2px;width:8px;height:12px;background:#d98450;border-radius:2px}
 .trow .who{min-width:0}
 .trow .who b{display:block;font-size:17px;font-weight:650;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.trow .who span{display:block;font-size:13px;color:var(--chalk-3);margin:1px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.trow .who .tape{display:inline-flex;margin:0;color:var(--wort-ink)}
-.trow .who .tape.cold{color:#06222a}.trow .who .tape.hop{color:#13200a}.trow .who .tape.clean{color:var(--chalk-2)}.trow .who .tape.cip{color:#2a0703}
-.tape{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:4px;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;background:var(--wort);color:var(--wort-ink)}
-.tape.cold{background:var(--glycol);color:#06222a}
-.tape.hop{background:var(--hop);color:#13200a}
-.tape.clean{background:var(--steel-4);color:var(--chalk-2)}
-.tape.cip{background:var(--tape-red);color:#2a0703}
+.trow .who span{display:block;font-size:13px;color:var(--bone-3);margin:1px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tape{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:4px;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;background:var(--copper);color:var(--copper-ink);white-space:nowrap;width:max-content;max-width:100%}
+.trow .who .tape{display:inline-flex;margin:0;color:var(--copper-ink)}
+.tape.cool,.trow .who .tape.cool{background:var(--hearts);color:#082230}
+.tape.ok,.trow .who .tape.ok{background:var(--ok);color:#13200a}
+.tape.dim,.trow .who .tape.dim{background:var(--stave-4);color:var(--bone-2)}
+.tape.warn,.trow .who .tape.warn{background:var(--tape-yellow);color:#1b1500}
+.tape.heads{background:var(--heads);color:#2a0703}
+.tape.hearts{background:var(--hearts);color:#082230}
+.tape.tails{background:var(--tails);color:#241a02}
 .read{text-align:right}
-.read .g{font-family:var(--mono);font-size:21px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.read .tp{font-family:var(--mono);font-size:14px;color:var(--glycol);font-weight:600}
-.read .vol{font-family:var(--mono);font-size:12px;color:var(--chalk-3)}
-.chev{color:var(--chalk-3)}
+.read .g{font-family:var(--mono);font-size:20px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.read .g small{font-size:12px;color:var(--bone-3);font-weight:600;margin-left:3px}
+.read .tp{font-family:var(--mono);font-size:13px;color:var(--hearts);font-weight:600;white-space:nowrap}
+.read .vol{font-family:var(--mono);font-size:12px;color:var(--bone-3);white-space:nowrap}
 
-/* detail */
+/* barrel head glyph: the signature */
+.bhead{--s:50px;width:var(--s);height:var(--s);border-radius:50%;position:relative;flex:none;display:grid;place-items:center;
+  background:repeating-linear-gradient(90deg,rgba(0,0,0,.22) 0 1px,transparent 1px 9px),radial-gradient(circle,var(--oak) 0 64%,var(--hoop) 64% 71%,#3d2817 71% 100%);
+  box-shadow:inset 0 0 0 2px rgba(0,0,0,.45),0 0 0 1px var(--rim)}
+.bhead b{font-family:var(--mono);font-size:calc(var(--s)*.25);font-weight:800;letter-spacing:.02em;color:var(--bone);text-shadow:0 1px 1px rgba(0,0,0,.6);position:relative}
+.bhead::after{content:"";position:absolute;width:calc(var(--s)*.12);height:calc(var(--s)*.12);border-radius:50%;background:#1a120c;top:16%;left:50%;margin-left:calc(var(--s)*-.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.bhead.b-full{box-shadow:inset 0 0 0 2px rgba(0,0,0,.45),0 0 0 2px rgba(217,138,44,.55)}
+.bhead.b-empty{background:repeating-linear-gradient(90deg,rgba(0,0,0,.14) 0 1px,transparent 1px 9px),radial-gradient(circle,var(--oak-new) 0 64%,var(--hoop) 64% 71%,#8a6a45 71% 100%)}
+.bhead.b-empty b{color:#2a1a0c;text-shadow:none}
+.bhead.b-dumped{background:repeating-linear-gradient(90deg,rgba(0,0,0,.25) 0 1px,transparent 1px 9px),radial-gradient(circle,var(--oak-char) 0 64%,var(--hoop) 64% 71%,#1d1612 71% 100%)}
+.bhead.b-dumped b{color:var(--bone-3)}
+.bhead.lg{--s:92px}
+.rick{display:grid;grid-template-columns:auto 1fr 14px;gap:14px;align-items:center;width:100%;text-align:left;padding:14px;border-radius:18px;background:var(--stave);box-shadow:inset 0 0 0 1px var(--rim)}
+.rick .stack{display:flex}
+.rick .stack .bhead{--s:38px;margin-left:-10px}
+.rick .stack .bhead:first-child{margin-left:0}
+.rick b{display:block;font-size:17px;font-weight:650}
+.rick span{font-size:13px;color:var(--bone-3)}
+
+/* segmented control, scan */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--stave);border-radius:16px;padding:4px;box-shadow:inset 0 0 0 1px var(--rim)}
+.seg.two{grid-template-columns:repeat(2,1fr)}
+.seg button{height:48px;border-radius:12px;font-size:15px;font-weight:700;color:var(--bone-2);transition:background-color .15s}
+.seg button[aria-pressed="true"]{background:var(--stave-4);color:var(--bone);box-shadow:inset 0 0 0 1px var(--rim-2)}
+.scan{width:100%;margin-top:10px;min-height:92px;border-radius:22px;background:var(--copper);color:var(--copper-ink);display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;padding:12px 18px;text-align:left;transition:transform .12s}
+.scan:active{transform:scale(.98)}
+.scan .q{width:60px;height:60px;border-radius:14px;background:rgba(31,14,4,.12);display:grid;place-items:center}
+.scan b{display:block;font-size:20px;font-weight:800;letter-spacing:-.01em}
+.scan small{display:block;font-size:13.5px;font-weight:600;opacity:.78}
+.scanning{position:absolute;inset:0 12px;z-index:4;background:rgba(13,11,10,.92);display:grid;place-items:center;border-radius:16px}
+.vf{width:220px;height:220px;position:relative;border-radius:18px;background:radial-gradient(circle at 50% 50%,rgba(234,139,76,.12),transparent 70%)}
+.vf i{position:absolute;width:44px;height:44px;border-color:var(--copper);border-style:solid;border-width:0}
+.vf i:nth-child(1){top:0;left:0;border-top-width:4px;border-left-width:4px;border-top-left-radius:16px}
+.vf i:nth-child(2){top:0;right:0;border-top-width:4px;border-right-width:4px;border-top-right-radius:16px}
+.vf i:nth-child(3){bottom:0;left:0;border-bottom-width:4px;border-left-width:4px;border-bottom-left-radius:16px}
+.vf i:nth-child(4){bottom:0;right:0;border-bottom-width:4px;border-right-width:4px;border-bottom-right-radius:16px}
+.vf .ln{position:absolute;left:14px;right:14px;height:2px;background:var(--copper);box-shadow:0 0 12px var(--copper);top:20px;animation:sweep .5s ease-in-out infinite alternate}
+@keyframes sweep{to{top:196px}}
+.vf .lbl{position:absolute;left:0;right:0;bottom:-40px;text-align:center;font-size:15px;font-weight:650;color:var(--bone-2)}
+
+/* barrel rows */
+.blist{display:flex;flex-direction:column;gap:8px}
+.brow{display:grid;grid-template-columns:50px minmax(0,1fr) auto 14px;gap:12px;align-items:center;min-height:72px;padding:10px 14px 10px 12px;border-radius:18px;background:var(--stave);box-shadow:inset 0 0 0 1px var(--rim);text-align:left;width:100%;transition:transform .12s var(--ease)}
+.brow .who b{display:block;font-family:var(--mono);font-size:16px;font-weight:700;letter-spacing:.02em}
+.brow .who span{display:block;font-size:13px;color:var(--bone-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brow .who .tape{margin-top:5px}
+.brow.due{box-shadow:inset 0 0 0 1.5px rgba(255,210,74,.5)}
+
+/* detail heroes */
 .hero{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;padding:6px 6px 14px}
-.hero .vessel{width:74px;height:100px;border-radius:18px 18px 26px 26px}
-.hero .vessel b{font-size:38px}
-.hero h3{margin:0 0 2px;font-size:24px;line-height:1.15;letter-spacing:-.02em}
-.hero p{margin:0 0 8px;color:var(--chalk-3);font-size:14px}
-.stats{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px}
-.stat{background:var(--steel);border-radius:16px;padding:12px 14px;box-shadow:inset 0 0 0 1px var(--rim)}
-.stat small{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--chalk-3)}
-.stat b{display:block;font-family:var(--mono);font-size:24px;font-weight:700;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums}
-.stat b.c{color:var(--glycol)}
-.stat span{font-size:12px;color:var(--chalk-3)}
-.spark{margin-top:8px;background:var(--steel);border-radius:16px;padding:12px 14px 8px;box-shadow:inset 0 0 0 1px var(--rim)}
-.spark .h{display:flex;justify-content:space-between;font-size:12px;color:var(--chalk-3);font-weight:600}
-.spark svg{display:block;width:100%;height:74px;margin-top:4px}
-.logcard{margin-top:12px;background:var(--steel-2);border-radius:20px;padding:14px;box-shadow:inset 0 0 0 1px var(--rim-2)}
-.logcard label{display:block;font-size:13px;font-weight:650;color:var(--chalk-2);margin:0 0 8px 2px}
-.logrow{display:flex;gap:10px;align-items:stretch}
-.logrow input{flex:1;min-width:0;height:64px;border-radius:14px;border:0;background:#07090A;color:var(--chalk);font:600 18px/1.2 var(--sans);padding:0 14px;box-shadow:inset 0 0 0 1px var(--rim-2)}
-.logrow input::placeholder{color:rgba(244,242,236,.32);font-weight:500}
-.logrow input:focus{outline:none;box-shadow:inset 0 0 0 2px var(--wort)}
-.mic{width:64px;height:64px;border-radius:50%;background:var(--wort);color:var(--wort-ink);display:grid;place-items:center;flex:none;position:relative;transition:transform .12s}
-.mic:active{transform:scale(.95)}
-.mic.listening{background:var(--tape-red);color:#fff}
-.mic.listening::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--tape-red);animation:ring 1s var(--ease) infinite}
-@keyframes ring{from{transform:scale(.9);opacity:1}to{transform:scale(1.25);opacity:0}}
-.parsed{display:flex;gap:6px;margin-top:10px}
-.pchip{flex:1;border-radius:12px;padding:7px 10px;background:#07090A;box-shadow:inset 0 0 0 1px var(--rim)}
-.pchip small{display:block;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--chalk-3)}
-.pchip b{font-family:var(--mono);font-size:17px;font-variant-numeric:tabular-nums}
-.pchip.ok{box-shadow:inset 0 0 0 1.5px rgba(169,218,114,.55)}
-.pchip.ok b{color:var(--hop)}
-.pchip.miss b{color:var(--chalk-3);font-family:var(--sans);font-size:14px;font-weight:600}
-.listen-note{font-size:13px;color:var(--tape-red);margin:8px 2px 0;font-weight:600;min-height:18px}
-.big{width:100%;min-height:64px;border-radius:18px;background:var(--wort);color:var(--wort-ink);font-size:18px;font-weight:750;letter-spacing:-.01em;margin-top:12px;transition:transform .12s,opacity .2s}
+.hero h3{margin:0 0 2px;font-size:22px;line-height:1.15;letter-spacing:-.02em}
+.hero p{margin:0 0 8px;color:var(--bone-3);font-size:14px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--rim);border-radius:16px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--rim)}
+.facts div{background:var(--stave);padding:10px 12px;min-width:0}
+.facts small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--bone-3)}
+.facts b{display:block;font-size:15px;font-weight:650;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.facts b.m{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* gauge form */
+.gcard{margin-top:12px;background:var(--stave-2);border-radius:22px;padding:6px 14px 14px;box-shadow:inset 0 0 0 1px var(--rim-2)}
+.gcard>label,.gcard .glbl{display:block;font-size:13px;font-weight:650;color:var(--bone-2);margin:10px 2px 6px}
+.grow{display:grid;grid-template-columns:1fr 56px 104px 56px;gap:8px;align-items:center;min-height:64px;border-bottom:1px solid var(--rim)}
+.grow:last-of-type{border-bottom:0}
+.grow .gl{font-size:14px;font-weight:650;color:var(--bone-2);line-height:1.2}
+.grow .gl small{display:block;font-size:12px;color:var(--bone-3);font-weight:500}
+.grow output{text-align:center;font-family:var(--mono);font-size:24px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stp{height:52px;border-radius:14px;background:var(--stave-4);font-family:var(--mono);font-size:24px;font-weight:700;box-shadow:inset 0 0 0 1px var(--rim-2);display:grid;place-items:center;transition:transform .1s}
+.stp:active{transform:scale(.94)}
+.result{margin-top:10px;border-radius:18px;background:#090807;box-shadow:inset 0 0 0 1px var(--rim);padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:end}
+.result .big-n{font-family:var(--mono);font-size:44px;font-weight:700;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.result .big-n small{font-size:16px;color:var(--bone-3);letter-spacing:0;margin-left:4px;font-weight:600}
+.result .diff{font-family:var(--mono);font-size:22px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.result .diff.neg{color:var(--heads)}
+.result .diff.pos{color:var(--ok)}
+.result .diff.zero{color:var(--bone-3)}
+.result .f{grid-column:1/3;font-family:var(--mono);font-size:12.5px;color:var(--bone-3);margin-top:8px}
+.result .f2{grid-column:1/3;font-size:12px;color:var(--bone-3)}
+.result .dl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--bone-3);text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chipb{min-height:48px;padding:0 14px;border-radius:13px;background:var(--stave);box-shadow:inset 0 0 0 1px var(--rim-2);font-size:14px;font-weight:700;font-family:var(--mono)}
+.chipb[aria-pressed="true"]{background:var(--copper);color:var(--copper-ink);box-shadow:none}
+.chipb:disabled{opacity:.35}
+.chipb small{font-family:var(--sans);font-weight:600;opacity:.8;margin-left:4px}
+.big{width:100%;min-height:64px;border-radius:18px;background:var(--copper);color:var(--copper-ink);font-size:17px;font-weight:750;letter-spacing:-.01em;margin-top:12px;transition:transform .12s,opacity .2s;padding:0 14px}
 .big:active{transform:scale(.98)}
 .big:disabled{opacity:.35}
-.big.alt{background:var(--steel-3);color:var(--chalk);box-shadow:inset 0 0 0 1px var(--rim-2)}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.actions .big{margin-top:0;font-size:15px;min-height:58px}
+.big.alt{background:var(--stave-3);color:var(--bone);box-shadow:inset 0 0 0 1px var(--rim-2)}
+.hint{font-size:13px;color:var(--bone-3);margin:8px 4px 0;line-height:1.4}
+.hint b{color:var(--bone-2);font-weight:650}
+.warn{color:var(--heads);font-size:14px;font-weight:600;margin:8px 4px 0}
+.vpick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ptile{min-height:76px;border-radius:16px;background:var(--stave);box-shadow:inset 0 0 0 1px var(--rim);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:8px 12px;text-align:left;transition:transform .12s}
+.ptile b{font-size:15px;font-weight:750;line-height:1.15}
+.ptile small{font-size:12px;color:var(--bone-3);font-weight:600;font-family:var(--mono)}
+.ptile[aria-pressed="true"]{background:var(--copper);color:var(--copper-ink);box-shadow:none}
+.ptile[aria-pressed="true"] small{color:rgba(31,14,4,.72)}
+.ptile:active{transform:scale(.96)}
+
+/* still run */
+.run{background:var(--stave-2);border-radius:20px;padding:14px 16px;box-shadow:inset 0 0 0 1px var(--rim-2)}
+.run small.e{font-size:12px;color:var(--bone-3);font-weight:650;letter-spacing:.04em;text-transform:uppercase}
+.run h3{margin:2px 0 2px;font-size:21px;letter-spacing:-.02em}
+.run p{margin:0;color:var(--bone-2);font-size:14px}
+.cutbar{display:flex;height:30px;border-radius:9px;overflow:hidden;margin-top:12px;background:repeating-linear-gradient(135deg,var(--stave-3) 0 6px,var(--stave-4) 6px 12px)}
+.cutbar i{display:block;height:100%;transition:width .5s var(--ease)}
+.cutbar i.h1{background:var(--heads)}.cutbar i.h2{background:var(--hearts)}.cutbar i.h3{background:var(--tails)}
+.cutleg{display:flex;justify-content:space-between;gap:6px;margin-top:8px;font-size:12px;color:var(--bone-3);font-family:var(--mono)}
+.cutleg span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.cutleg i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.cuts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.cut{border-radius:20px;background:var(--stave);box-shadow:inset 0 0 0 1px var(--rim);padding:12px 14px}
+.cut.next{background:var(--stave-2);box-shadow:inset 0 0 0 2px var(--copper)}
+.cut.later{opacity:.55}
+.cut .ch{display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center}
+.cut .ch .box{width:36px;height:36px;border-radius:11px;box-shadow:inset 0 0 0 2px var(--stave-4);display:grid;place-items:center;font-family:var(--mono);font-size:14px;font-weight:700;color:var(--bone-3)}
+.cut.next .ch .box{background:var(--copper);box-shadow:none;color:var(--copper-ink)}
+.cut.done .ch .box{background:var(--ok);box-shadow:none;color:#13200a}
+.cut .ch b{display:block;font-size:17px;font-weight:700}
+.cut .ch span{display:block;font-size:13px;color:var(--bone-3)}
+.cut .ch .pg{font-family:var(--mono);font-size:20px;font-weight:700;text-align:right;white-space:nowrap}
+.cut .ch .pg small{font-size:12px;color:var(--bone-3);margin-left:3px}
+.cut .grow{grid-template-columns:1fr 56px 104px 56px}
+.cut .when{display:block;font-size:12.5px;color:var(--ok);font-weight:600;margin-top:2px}
+.cut .row2{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
+.donecard{margin-top:12px;border-radius:20px;padding:14px 16px;background:rgba(157,212,124,.08);box-shadow:inset 0 0 0 1px rgba(157,212,124,.3)}
+.donecard b{display:block;font-size:16px}
+.donecard p{margin:4px 0 0;font-size:14px;color:var(--bone-2)}
+
+/* entries */
 .mine{display:flex;flex-direction:column;gap:6px}
-.entry{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px 12px 12px 14px;border-radius:16px;background:var(--steel);box-shadow:inset 0 0 0 1px var(--rim)}
+.entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 12px 12px 14px;border-radius:16px;background:var(--stave);box-shadow:inset 0 0 0 1px var(--rim)}
 .entry b{display:block;font-size:15px;font-weight:650}
-.entry span{display:block;font-size:13px;color:var(--chalk-3)}
+.entry span{display:block;font-size:13px;color:var(--bone-3)}
 .entry .st{display:inline-block;margin-top:4px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:4px}
 .st.q{background:rgba(255,210,74,.16);color:var(--tape-yellow)}
-.st.s{background:rgba(169,218,114,.14);color:var(--hop)}
-.st.r{background:var(--steel-3);color:var(--chalk-3)}
-.entry.reversed b{text-decoration:line-through;text-decoration-color:var(--chalk-3);color:var(--chalk-2)}
-.undo{height:48px;min-width:84px;padding:0 14px;border-radius:13px;background:var(--steel-3);font-size:15px;font-weight:700;color:var(--chalk);box-shadow:inset 0 0 0 1px var(--rim-2);display:flex;align-items:center;gap:6px;justify-content:center}
+.st.s{background:rgba(157,212,124,.14);color:var(--ok)}
+.st.r{background:var(--stave-3);color:var(--bone-3)}
+.entry.reversed b{text-decoration:line-through;text-decoration-color:var(--bone-3);color:var(--bone-2)}
+.undo{height:48px;min-width:84px;padding:0 14px;border-radius:13px;background:var(--stave-3);font-size:15px;font-weight:700;color:var(--bone);box-shadow:inset 0 0 0 1px var(--rim-2);display:flex;align-items:center;gap:6px;justify-content:center;flex:none}
 .undo:active{transform:scale(.97)}
-.empty{padding:22px 16px;text-align:center;color:var(--chalk-3);font-size:14px;border-radius:16px;box-shadow:inset 0 0 0 1px var(--rim)}
-
-/* transfer */
-.pick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.ptile{height:84px;border-radius:16px;background:var(--steel);box-shadow:inset 0 0 0 1px var(--rim);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .12s}
-.ptile b{font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1}
-.ptile small{font-size:11px;color:var(--chalk-3);font-weight:650;max-width:80px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ptile[aria-pressed="true"]{background:var(--wort);color:var(--wort-ink);box-shadow:none}
-.ptile[aria-pressed="true"] small{color:rgba(28,19,5,.72)}
-.ptile:disabled{opacity:.3}
-.ptile:not(:disabled):active{transform:scale(.96)}
-.volbox{background:var(--steel);border-radius:20px;padding:14px;box-shadow:inset 0 0 0 1px var(--rim)}
-.volbox .v{text-align:center;font-family:var(--mono);font-size:46px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1}
-.volbox .v small{font-size:18px;color:var(--chalk-3);font-weight:600;letter-spacing:0}
-.volbox .of{text-align:center;font-size:13px;color:var(--chalk-3);margin-bottom:10px}
-.steps4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.steps4 button,.stp{height:56px;border-radius:14px;background:var(--steel-3);font-family:var(--mono);font-size:17px;font-weight:700;box-shadow:inset 0 0 0 1px var(--rim-2)}
-.steps4 button:active,.stp:active{transform:scale(.96)}
-.toggle{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin-top:10px;padding:10px 14px;border-radius:16px;background:var(--steel);box-shadow:inset 0 0 0 1px var(--rim);text-align:left;font-size:15px;font-weight:600}
-.toggle .sw{width:50px;height:30px;border-radius:15px;background:var(--steel-4);position:relative;flex:none;transition:background-color .2s}
-.toggle .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s var(--ease)}
-.toggle[aria-checked="true"] .sw{background:var(--hop)}
-.toggle[aria-checked="true"] .sw::after{transform:translateX(20px)}
-.toggle small{display:block;font-size:13px;color:var(--chalk-3);font-weight:500}
-.pk{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:12px 12px 12px 14px;border-radius:18px;background:var(--steel);box-shadow:inset 0 0 0 1px var(--rim);margin-bottom:8px}
-.pk b{display:block;font-size:16px}
-.pk span{font-size:13px;color:var(--chalk-3)}
-.pk .ctl{display:flex;align-items:center;gap:8px}
-.pk .ctl .stp{width:52px}
-.pk .ctl output{min-width:52px;text-align:center;font-family:var(--mono);font-size:22px;font-weight:700}
-.sum{display:flex;justify-content:space-between;padding:4px 6px;font-size:14px;color:var(--chalk-2)}
-.sum b{font-family:var(--mono)}
-.warn{color:var(--tape-red);font-size:14px;font-weight:600;margin:6px 6px 0}
-
-/* brew day */
-.recipe{background:var(--steel-2);border-radius:20px;padding:14px 16px;box-shadow:inset 0 0 0 1px var(--rim-2)}
-.recipe small{font-size:12px;color:var(--chalk-3);font-weight:650;letter-spacing:.04em;text-transform:uppercase}
-.recipe h3{margin:2px 0 2px;font-size:22px;letter-spacing:-.02em}
-.recipe p{margin:0;color:var(--chalk-2);font-size:14px}
-.prog{height:8px;border-radius:4px;background:var(--steel-4);margin-top:12px;overflow:hidden}
-.prog i{display:block;height:100%;background:var(--wort);border-radius:4px;transition:width .4s var(--ease)}
-.steps{display:flex;flex-direction:column;gap:8px;margin-top:12px}
-.step{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start;width:100%;text-align:left;padding:14px 14px 14px 12px;border-radius:18px;background:var(--steel);box-shadow:inset 0 0 0 1px var(--rim);min-height:72px}
-.step .box{width:36px;height:36px;border-radius:11px;box-shadow:inset 0 0 0 2px var(--steel-4);display:grid;place-items:center;font-family:var(--mono);font-size:14px;font-weight:700;color:var(--chalk-3)}
-.step b{display:block;font-size:16px;font-weight:650;line-height:1.25}
-.step .tg{display:block;font-family:var(--mono);font-size:14px;color:var(--glycol);margin-top:3px}
-.step .lot{display:block;font-size:13px;color:var(--chalk-3);margin-top:3px}
-.step .lot em{font-style:normal;color:var(--chalk-2);font-family:var(--mono)}
-.step.next{background:var(--steel-2);box-shadow:inset 0 0 0 2px var(--wort)}
-.step.next .box{background:var(--wort);box-shadow:none;color:var(--wort-ink)}
-.step.next .cta{display:block;margin-top:8px;font-size:13px;font-weight:750;color:var(--wort);letter-spacing:.02em}
-.step .cta{display:none}
-.step.done .box{background:var(--hop);box-shadow:none;color:#13200a}
-.step.done b{color:var(--chalk-2)}
-.step.done .tg{color:var(--chalk-3)}
-.step:disabled{opacity:.42}
-.step.done:disabled{opacity:1}
-.step.done{padding-right:100px}
-.step:not(:disabled):active{transform:scale(.985)}
-.stepwrap{position:relative}
-.stepwrap .undo{position:absolute;right:10px;top:12px;height:40px;min-width:70px;font-size:13px}
-.step .when{display:block;font-size:12px;color:var(--hop);margin-top:4px;font-weight:600}
+.empty{padding:20px 16px;text-align:center;color:var(--bone-3);font-size:14px;border-radius:16px;box-shadow:inset 0 0 0 1px var(--rim)}
+.hist{display:flex;flex-direction:column}
+.hist div{display:grid;grid-template-columns:64px 1fr auto;gap:10px;padding:10px 6px;border-bottom:1px solid var(--rim);font-size:13.5px}
+.hist div:last-child{border-bottom:0}
+.hist .d{font-family:var(--mono);color:var(--bone-3);font-size:12.5px}
+.hist .v{font-family:var(--mono);font-weight:650}
 
 /* toast */
-.toast{position:absolute;left:12px;right:12px;bottom:96px;background:#F4F2EC;color:#111;border-radius:18px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 12px 30px rgba(0,0,0,.45);transform:translateY(20px);opacity:0;pointer-events:none;transition:transform .25s var(--ease),opacity .2s;z-index:6}
+.toast{position:absolute;left:12px;right:12px;bottom:96px;background:var(--bone);color:#111;border-radius:18px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 12px 30px rgba(0,0,0,.45);transform:translateY(20px);opacity:0;pointer-events:none;transition:transform .25s var(--ease),opacity .2s;z-index:6}
 .toast.show{transform:none;opacity:1;pointer-events:auto}
-.toast p{margin:0;flex:1;font-size:15px;font-weight:600;line-height:1.3}
-.toast p small{display:block;font-size:12px;color:#5d5a52;font-weight:550}
-.toast button{height:46px;padding:0 16px;border-radius:12px;background:#111;color:#fff;font-weight:700;font-size:15px}
+.toast p{margin:0;flex:1;font-size:15px;font-weight:600;line-height:1.3;min-width:0}
+.toast p small{display:block;font-size:12px;color:#5d5850;font-weight:550}
+.toast button{height:46px;padding:0 16px;border-radius:12px;background:#111;color:#fff;font-weight:700;font-size:15px;flex:none}
 
 /* ---------- DESK ---------- */
 .desk-col{min-width:0}
-.desk{background:var(--paper);border-radius:16px;box-shadow:0 0 0 1px var(--rule),0 1px 2px rgba(29,28,25,.04),0 12px 32px -16px rgba(29,28,25,.18);position:relative;overflow:hidden;min-height:868px}
+.desk{background:var(--paper);border-radius:16px;box-shadow:0 0 0 1px var(--rule),0 1px 2px rgba(29,27,24,.04),0 12px 32px -16px rgba(29,27,24,.18);position:relative;overflow:hidden;min-height:868px}
 .dhead{display:flex;align-items:flex-end;gap:24px;padding:26px 30px 20px;border-bottom:1px solid var(--rule)}
 .dhead .t{flex:1;min-width:0}
 .eyebrow{font-size:11px;font-weight:650;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3)}
 .dhead h1{margin:4px 0 4px;font-size:30px;line-height:1.1;letter-spacing:-.025em;font-weight:700}
 .dhead p{margin:0;color:var(--ink-3);font-size:13px}
-.ready{display:flex;align-items:center;gap:14px}
+.ready{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .segs{display:flex;gap:4px}
 .segs i{width:22px;height:6px;border-radius:3px;background:var(--paper-3);box-shadow:inset 0 0 0 1px var(--rule)}
 .segs i.on{background:var(--pass);box-shadow:none}
@@ -268,14 +314,14 @@ button:disabled{cursor:not-allowed}
 .btn:hover:not(:disabled){background:#000}
 .btn:active:not(:disabled){transform:scale(.97)}
 .btn:disabled{opacity:.32}
-.btn.sm{height:32px;padding:0 12px;font-size:13px;border-radius:8px}
+.btn.sm{height:34px;padding:0 12px;font-size:13px;border-radius:8px}
 .btn.line{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1px var(--rule-2)}
 .btn.line:hover:not(:disabled){background:var(--paper-2)}
-.stamp{display:none;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:10px;background:var(--pass-soft);color:var(--pass);font-weight:650;font-size:14px;box-shadow:inset 0 0 0 1px rgba(44,118,73,.3)}
+.stamp{display:none;align-items:center;gap:8px;min-height:40px;padding:6px 14px;border-radius:10px;background:var(--pass-soft);color:var(--pass);font-weight:650;font-size:14px;box-shadow:inset 0 0 0 1px rgba(44,118,73,.3)}
 .closed .stamp{display:flex}
 
-.checks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-bottom:1px solid var(--rule)}
-.ck{padding:16px 18px 18px 30px;border-right:1px solid var(--rule);display:flex;flex-direction:column;gap:6px;min-width:0}
+.checks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--rule)}
+.ck{padding:16px 18px 18px;border-right:1px solid var(--rule);display:flex;flex-direction:column;gap:6px;min-width:0}
 .ck:first-child{padding-left:30px}
 .ck:last-child{border-right:0;padding-right:30px}
 .ck .h{display:flex;align-items:center;gap:8px;font-weight:650;font-size:14px}
@@ -285,75 +331,112 @@ button:disabled{cursor:not-allowed}
 .ck p{margin:0;font-size:13px;color:var(--ink-3);line-height:1.4}
 .ck p b{color:var(--ink-2);font-weight:600}
 .ck .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:4px}
-.linkbtn{font-size:13px;font-weight:600;color:var(--copper);text-decoration:underline;text-decoration-color:rgba(164,80,27,.35);text-underline-offset:3px;min-height:32px}
-.linkbtn:hover{text-decoration-color:var(--copper)}
+.pills{display:flex;flex-wrap:wrap;gap:4px}
+.pills span{font-size:11.5px;font-weight:650;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.pills .y{background:var(--pass-soft);color:var(--pass)}
+.pills .n{background:var(--flag-soft);color:var(--flag)}
+.linkbtn{font-size:13px;font-weight:600;color:var(--still);text-decoration:underline;text-decoration-color:rgba(156,75,26,.35);text-underline-offset:3px;min-height:32px;text-align:left}
+.linkbtn:hover{text-decoration-color:var(--still)}
 
-.dgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px}
-.formcol{padding:24px 30px 32px;border-right:1px solid var(--rule);min-width:0}
-.formhead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding-bottom:14px;border-bottom:2px solid var(--ink)}
-.formhead h2{margin:0;font-family:var(--serif);font-size:22px;font-weight:600;letter-spacing:-.01em}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) 320px}
+.formcol{padding:22px 30px 32px;border-right:1px solid var(--rule);min-width:0}
+
+/* account flow strip */
+.acctwrap{padding:20px 30px 34px;border-bottom:1px solid var(--rule);background:var(--paper-2)}
+.accts{display:grid;grid-template-columns:minmax(0,1fr) 84px minmax(0,1fr) 84px minmax(0,1fr);align-items:stretch}
+.acct{display:flex;flex-direction:column;gap:2px;text-align:left;padding:14px 16px;border-radius:12px;background:var(--paper);box-shadow:0 0 0 1px var(--rule-2),0 1px 2px rgba(29,27,24,.05);transition:box-shadow .15s,transform .12s;min-width:0}
+.acct:hover{box-shadow:0 0 0 1px var(--ink-4),0 2px 6px rgba(29,27,24,.08)}
+.acct:active{transform:scale(.985)}
+.acct[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink)}
+.acct .an{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.acct .an em{font-style:normal;font-family:var(--mono);font-weight:600;letter-spacing:0;color:var(--ink-3)}
+.acct .bal{font-family:var(--mono);font-size:26px;font-weight:700;letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums}
+.acct .bal small{font-size:12px;color:var(--ink-3);font-weight:600;margin-left:4px;letter-spacing:0}
+.acct .sub{font-size:12px;color:var(--ink-3)}
+.acct.flash{animation:flash 1.8s var(--ease)}
+.flow{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 4px}
+.flow button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px;border-radius:8px;width:100%}
+.flow button:hover{background:var(--paper-2)}
+.flow small{font-size:10.5px;color:var(--ink-3);font-weight:600;white-space:nowrap}
+.flow svg{display:block;color:var(--ink-3)}
+.flow b{font-family:var(--mono);font-size:13px;font-weight:700}
+.bypass{grid-column:1/6;margin:0 calc((100% - 168px)/6);height:26px;border:1.5px dashed var(--rule-2);border-top:0;border-radius:0 0 12px 12px;position:relative}
+.bypass button{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);background:var(--paper-2);padding:0 10px;font-size:11.5px;color:var(--ink-3);font-weight:600;white-space:nowrap;height:22px}
+.bypass button b{font-family:var(--mono);color:var(--ink);margin-left:4px}
+.bypass button:hover{color:var(--ink)}
+
+.rtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0;border-bottom:2px solid var(--ink)}
+.rtab{position:relative;text-align:left;padding:10px 12px 10px;border-radius:10px 10px 0 0;color:var(--ink-3);transition:background-color .15s;min-width:0}
+.rtab:hover{background:var(--paper-2)}
+.rtab b{display:block;font-family:var(--mono);font-size:12px;font-weight:650}
+.rtab span{display:block;font-size:14px;font-weight:650;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rtab[aria-selected="true"]{background:var(--ink);color:var(--paper-3)}
+.rtab[aria-selected="true"] span{color:var(--paper)}
+.rtab .dot{position:absolute;top:10px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--copper);box-shadow:0 0 0 3px rgba(234,139,76,.25)}
+.formhead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:16px 0 12px;border-bottom:1px solid var(--rule-2)}
+.formhead h2{margin:0;font-family:var(--serif);font-size:21px;font-weight:600;letter-spacing:-.01em}
 .formhead p{margin:2px 0 0;font-size:12px;color:var(--ink-3)}
 .formhead .col{font-size:11px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);text-align:right;white-space:nowrap}
 .fsec{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);padding:16px 0 6px}
-.fline{display:grid;grid-template-columns:34px minmax(0,1fr) auto 18px;align-items:center;gap:10px;width:100%;text-align:left;min-height:38px;padding:0 6px 0 0;border-bottom:1px solid var(--rule);position:relative;transition:background-color .15s}
+.fline{display:grid;grid-template-columns:34px minmax(0,1fr) auto 18px;align-items:center;gap:10px;width:100%;text-align:left;min-height:40px;padding:0 6px 0 0;border-bottom:1px solid var(--rule);position:relative;transition:background-color .15s}
 .fline:hover{background:var(--paper-2)}
 .fline .n{font-family:var(--mono);font-size:12px;color:var(--ink-3);text-align:center;height:22px;line-height:22px;border-radius:5px;box-shadow:inset 0 0 0 1px var(--rule-2)}
 .fline .l{font-size:14px;color:var(--ink);display:flex;align-items:center;gap:8px;min-width:0}
 .fline .l span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fline .l em{font-style:normal;font-size:11px;color:var(--ink-4);white-space:nowrap}
-.fline .v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:14px;font-weight:600;text-align:right;min-width:84px}
+.fline .v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:14px;font-weight:600;text-align:right;min-width:72px}
 .fline .v.zero{color:var(--ink-4);font-weight:500}
-.fline .c{color:var(--ink-4);transition:transform .15s var(--ease),color .15s}
-.fline:hover .c{color:var(--copper);transform:translateX(2px)}
+.fline .c{color:var(--ink-4);transition:transform .15s var(--ease),color .15s;display:grid;place-items:center}
+.fline:hover .c{color:var(--still);transform:translateX(2px)}
 .fline.calc .l span{font-weight:650}
 .fline.calc{background:var(--paper-2)}
 .fline.calc:hover{background:var(--paper-3)}
 .fline.memo .l span{color:var(--ink-2);font-style:italic}
-.fline .delta{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--copper);background:var(--copper-soft);padding:1px 6px;border-radius:4px;white-space:nowrap}
+.fline .delta{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--still);background:var(--still-soft);padding:1px 6px;border-radius:4px;white-space:nowrap}
 .fline.flash{animation:flash 1.8s var(--ease)}
-@keyframes flash{0%{background:rgba(245,165,36,.38)}100%{background:transparent}}
-.fline.calc.flash{animation:flash 1.8s var(--ease)}
+@keyframes flash{0%{background:rgba(234,139,76,.40)}100%{background:transparent}}
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;margin-top:14px;font-size:12px;color:var(--ink-3)}
-.foot b{color:var(--ink-2);font-weight:600;white-space:nowrap}
-.foot>span{white-space:nowrap}
+.foot b{color:var(--ink-2);font-weight:600}
 .balance{display:inline-flex;align-items:center;gap:6px;color:var(--pass);font-weight:650}
 .balance.bad{color:var(--flag)}
+.ident{font-family:var(--mono);font-size:12px;color:var(--ink-2)}
 
-.feedcol{padding:24px 0 0;display:flex;flex-direction:column;min-width:0;background:linear-gradient(var(--paper),var(--paper))}
+.feedcol{padding:22px 0 0;display:flex;flex-direction:column;min-width:0}
 .feedhead{padding:0 22px 12px;display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--rule)}
 .feedhead h2{margin:0;font-size:15px;font-weight:700;letter-spacing:-.01em}
 .feedhead small{font-size:12px;color:var(--ink-3)}
-.feed{list-style:none;margin:0;padding:0;max-height:820px;overflow-y:auto}
-.fe{display:grid;grid-template-columns:52px 1fr auto;gap:2px 10px;padding:11px 22px 11px 22px;border-bottom:1px solid var(--rule);font-size:13px}
+.feed{list-style:none;margin:0;padding:0;max-height:1060px;overflow-y:auto}
+.fe{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:2px 10px;padding:11px 22px;border-bottom:1px solid var(--rule);font-size:13px}
 .fe .sq{font-family:var(--mono);font-size:11px;color:var(--ink-4);padding-top:2px}
 .fe .ty{font-weight:650;color:var(--ink)}
-.fe .bb{font-family:var(--mono);font-size:12px;font-weight:650;text-align:right;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.fe .bb{font-family:var(--mono);font-size:12px;font-weight:650;text-align:right;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
 .fe .meta{grid-column:2 / 4;color:var(--ink-3);font-size:12px;line-height:1.4}
 .fe .src{display:inline-flex;align-items:center;gap:4px}
 .fe .src i{width:6px;height:6px;border-radius:50%;background:var(--ink-4);display:inline-block}
-.fe.o-floor .src i{background:var(--wort)}
-.fe.o-desk .src i{background:var(--copper)}
+.fe.o-floor .src i{background:var(--copper)}
+.fe.o-desk .src i{background:var(--still)}
 .fe .tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border-radius:4px;margin-left:4px;vertical-align:1px}
 .fe .tag.rev{background:var(--flag-soft);color:var(--flag)}
 .fe .tag.dec{background:var(--paper-3);color:var(--ink-3)}
 .fe.reversed .ty,.fe.reversed .bb{text-decoration:line-through;text-decoration-color:var(--ink-4);color:var(--ink-3)}
 .fe.new{animation:arrive 2.4s var(--ease)}
-@keyframes arrive{0%{background:rgba(245,165,36,.30)}100%{background:transparent}}
+@keyframes arrive{0%{background:rgba(234,139,76,.32)}100%{background:transparent}}
 
 /* drawer */
-.scrim{position:absolute;inset:0;background:rgba(29,28,25,.16);opacity:0;pointer-events:none;transition:opacity .2s;z-index:8}
-.drawer{position:absolute;top:0;right:0;bottom:0;width:min(600px,100%);background:var(--paper);box-shadow:-1px 0 0 var(--rule-2),-24px 0 48px -24px rgba(29,28,25,.25);transform:translateX(102%);transition:transform .26s var(--ease);z-index:9;display:flex;flex-direction:column}
+.scrim{position:fixed;inset:0;background:rgba(29,27,24,.16);opacity:0;pointer-events:none;transition:opacity .2s;z-index:59}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(640px,100%);background:var(--paper);box-shadow:-1px 0 0 var(--rule-2),-24px 0 48px -24px rgba(29,27,24,.25);transform:translateX(102%);transition:transform .26s var(--ease),visibility .26s;z-index:60;display:flex;flex-direction:column;visibility:hidden}
 .desk.open .scrim{opacity:1;pointer-events:auto}
-.desk.open .drawer{transform:none}
+.desk.open .drawer{transform:none;visibility:visible}
 .drawer .dh{padding:22px 24px 16px;border-bottom:1px solid var(--rule);display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:start}
 .drawer .dh h3{margin:2px 0 0;font-size:19px;letter-spacing:-.015em;line-height:1.25}
-.drawer .dh .tot{grid-column:1/2;display:flex;align-items:baseline;gap:8px;margin-top:6px}
+.drawer .dh .tot{grid-column:1/2;display:flex;align-items:baseline;gap:8px;margin-top:6px;flex-wrap:wrap}
 .drawer .dh .tot b{font-family:var(--mono);font-size:26px;letter-spacing:-.02em}
 .drawer .dh .tot span{font-size:13px;color:var(--ink-3)}
 .x{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;box-shadow:inset 0 0 0 1px var(--rule-2);grid-row:1/3;grid-column:2}
 .x:hover{background:var(--paper-2)}
 .dbody{flex:1;overflow:auto;padding:6px 24px 24px}
 .dbody p.note{font-size:13px;color:var(--ink-3);margin:12px 0}
+.dbody h4{margin:22px 0 4px;font-size:13px;font-weight:700;letter-spacing:.02em;display:flex;justify-content:space-between;gap:12px}
 table.ev{width:100%;border-collapse:collapse;font-size:13px}
 table.ev th{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);text-align:left;padding:12px 6px 8px;border-bottom:1px solid var(--rule-2);position:sticky;top:0;background:var(--paper)}
 table.ev td{padding:9px 6px;border-bottom:1px solid var(--rule);vertical-align:top}
@@ -361,8 +444,8 @@ table.ev td.r,table.ev th.r{text-align:right}
 table.ev td.m{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
 table.ev td small{display:block;color:var(--ink-3);font-size:11.5px}
 table.ev tr.rv td{color:var(--ink-3)}
-table.ev tr.rv td.m{color:var(--flag)}
-table.ev tr.struck td.m,table.ev tr.struck td.t{text-decoration:line-through;text-decoration-color:var(--ink-4)}
+table.ev tr.rv td.m.r{color:var(--flag)}
+table.ev tr.struck td.m.r,table.ev tr.struck td.t{text-decoration:line-through;text-decoration-color:var(--ink-4)}
 table.ev tr.new td{animation:arrive 2.4s var(--ease)}
 table.ev tfoot td{font-weight:700;border-bottom:0;border-top:2px solid var(--ink);padding-top:10px}
 .formula{display:flex;flex-direction:column;gap:6px;margin-top:14px}
@@ -370,42 +453,64 @@ table.ev tfoot td{font-weight:700;border-bottom:0;border-top:2px solid var(--ink
 .formula button:hover{background:var(--paper-2)}
 .formula .op{font-family:var(--mono);color:var(--ink-3);font-weight:700;text-align:center}
 .formula .m{font-family:var(--mono);font-weight:650}
+.xref{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--paper-2);font-size:13px;color:var(--ink-2)}
 .pass{color:var(--pass);font-weight:650}
 .fail{color:var(--flag);font-weight:650}
 
 /* flying event chip */
 .chip{position:fixed;z-index:50;pointer-events:none;display:flex;align-items:center;gap:8px;height:34px;padding:0 14px 0 10px;border-radius:99px;background:#111;color:#fff;font-size:13px;font-weight:650;white-space:nowrap;box-shadow:0 10px 24px rgba(0,0,0,.3)}
-.chip i{width:9px;height:9px;border-radius:50%;background:var(--wort)}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--copper)}
 
 /* narrow: stack */
 @media (max-width:1240px){
-  .stage{grid-template-columns:1fr;padding:6px 20px 40px}
+  .stage{grid-template-columns:minmax(0,1fr);padding:6px 20px 40px}
   .phone-col{position:static}
   .col-label{align-self:center;padding-left:0}
   .wire{position:relative;top:0;height:64px;margin:6px 0}
-  .wire::before{top:6px;bottom:6px;left:50%}
+  .wire::before{top:6px;bottom:6px}
   .wire .pill{writing-mode:horizontal-tb;transform:none;margin-top:16px;padding:6px 14px;height:max-content;width:max-content}
   .wire .pill .dot{margin:0 6px 0 0}
   @keyframes run{0%{top:6px;opacity:0}10%{opacity:1}90%{opacity:1}100%{top:calc(100% - 6px);opacity:0}}
   .top{flex-wrap:wrap;padding:16px 20px 8px}
 }
-@media (max-width:900px){
+@media (max-width:1000px){
   .checks{grid-template-columns:1fr 1fr}
   .ck:nth-child(2){border-right:0}
   .ck:nth-child(-n+2){border-bottom:1px solid var(--rule)}
   .ck{padding-left:22px!important;padding-right:22px!important}
-  .dgrid{grid-template-columns:1fr}
+  .dgrid{grid-template-columns:minmax(0,1fr)}
   .formcol{border-right:0;border-bottom:1px solid var(--rule);padding:20px 22px}
   .dhead{flex-direction:column;align-items:flex-start;padding:22px}
+  .acctwrap{padding:18px 22px 30px}
   .feed{max-height:520px}
+}
+@media (max-width:640px){
+  .accts{grid-template-columns:minmax(0,1fr)}
+  .flow{flex-direction:row;padding:2px 0}
+  .flow button{flex-direction:row;justify-content:center;gap:8px}
+  .flow svg{transform:rotate(90deg)}
+  .bypass{grid-column:1;margin:8px 0 0;height:auto;border:0}
+  .bypass button{position:static;transform:none;width:100%;justify-content:center;display:flex;align-items:center;height:36px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--rule-2)}
+  .rtab span{font-size:12.5px}
+  .rtab{padding:8px}
 }
 @media (max-width:460px){
   .phone{zoom:.84}
-  .stage{padding:6px 14px 32px}
-  .top .rule{flex-basis:100%;order:3;margin:0}
+  .stage{padding:6px 12px 32px}
+  .top{padding:14px 14px 6px}
+  .top .rule{flex-basis:100%;order:3}
   .fline .l em{display:none}
-  .checks{grid-template-columns:1fr}
+  .checks{grid-template-columns:minmax(0,1fr)}
   .ck{border-right:0!important;border-bottom:1px solid var(--rule)}
+  .formcol{padding:18px 14px}
+  .acctwrap{padding:16px 14px 18px}
+  .fe{padding:11px 14px}
+  .feedhead{padding:0 14px 12px}
+  .dhead{padding:20px 16px}
+  table.ev{font-size:12px}
+  table.ev.trace thead th:nth-child(3),table.ev.trace tbody td:nth-child(3){display:none}
+  .dbody{padding:6px 12px 20px}
+  .drawer .dh{padding:18px 14px 14px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}
@@ -414,22 +519,22 @@ table.ev tfoot td{font-weight:700;border-bottom:0;border-top:2px solid var(--ink
 </head>
 <body>
 <!--
-Prototype 2 of 3, Confident direction. Throwaway. Self-contained, no network.
+Prototype 2 of 3, Confident direction, distilleries. Throwaway. Self-contained, no network.
 Every number on the desk is summed from one append-only event list. Floor entries go to an outbox first.
 -->
 <header class="top">
-  <div class="mark"><i aria-hidden="true"></i>[Product] <small>Sample Brewing Co.</small></div>
-  <p class="rule">Every number comes from a record of what happened, and you can open it. <b>Log something on the floor, then watch the desk.</b></p>
+  <div class="mark"><i aria-hidden="true"></i>[Product] <small>Sample Distilling Co.</small></div>
+  <p class="rule">Every number on your 5110 reports opens the entries behind it. <b>Log something on the floor, then watch the desk.</b></p>
   <button class="btn-ghost" id="reset" type="button">Reset sample data</button>
 </header>
 
 <main class="stage">
   <section class="phone-col" aria-label="Floor app on a phone">
-    <div class="col-label"><b>Floor</b> · Maya R., cellar · her phone</div>
+    <div class="col-label"><b>Floor</b> · Kai M., distiller · his phone</div>
     <div class="phone">
       <div class="screen" id="screen">
         <div class="island" aria-hidden="true"></div>
-        <div class="sbar" aria-hidden="true"><span>6:58</span><span class="ic" id="sbarIc"></span></div>
+        <div class="sbar" aria-hidden="true"><span>7:02</span><span class="ic" id="sbarIc"></span></div>
         <div class="appbar" id="appbar"></div>
         <div class="offbar" id="offbar" role="status"></div>
         <div class="content" id="content"></div>
@@ -455,438 +560,561 @@ Every number on the desk is summed from one append-only event list. Floor entrie
 (function(){
 "use strict";
 
-/* ---------------- reference data ---------------- */
-const BATCH = {
-  221:["Daylight","Session IPA"], 223:["Daylight","Session IPA"], 224:["Copper Line","Amber Lager"],
-  225:["Sunday Best","Kolsch"], 226:["Low Tide","West Coast IPA"], 227:["Night Shift","Oatmeal Stout"],
-  229:["Field Notes","Pilsner"], 230:["Hazy Ridge","Hazy IPA"], 231:["Porch Light","Pale Ale"]
-};
-const COLOR = {227:"dark",229:"pale",225:"pale"};
-const TANKS = [
-  {n:1,k:"FV",cap:33},{n:2,k:"FV",cap:33},{n:3,k:"FV",cap:17},{n:4,k:"FV",cap:33},
-  {n:5,k:"FV",cap:66},{n:6,k:"FV",cap:33},{n:7,k:"BT",cap:33},{n:8,k:"BT",cap:33}
-];
-const LOTS = {
-  "M-4471":{name:"2-Row",unit:"lb",start:2150},
-  "M-4502":{name:"Crystal 40",unit:"lb",start:240},
-  "22-091":{name:"Magnum",unit:"lb",start:18},
-  "22-118":{name:"Citra",unit:"lb",start:44},
-  "Y-0912":{name:"Chico yeast",unit:"bricks",start:6}
-};
-const LINES = [
-  {s:"A. Beer in cellars"},
-  {n:1,l:"On hand, first of month"},
-  {n:2,l:"Produced by fermentation"},
-  {n:3,l:"Received in bond from other breweries"},
-  {n:4,l:"Beer returned to the brewery"},
-  {n:5,l:"Total beer to account for",calc:[1,2,3,4],sign:[1,1,1,1],hint:"lines 1 to 4"},
-  {s:"B. Removed from cellars"},
-  {n:6,l:"Racked into kegs"},
-  {n:7,l:"Canned or bottled"},
-  {n:8,l:"Laboratory samples"},
-  {n:9,l:"Destroyed in cellars"},
-  {n:10,l:"Losses, racking and filtering"},
-  {n:11,l:"On hand, end of month",calc:[5,6,7,8,9,10],sign:[1,-1,-1,-1,-1,-1],hint:"line 5 less 6 to 10"},
-  {s:"C. Packaged beer, kegs and cans"},
-  {n:12,l:"On hand, first of month"},
-  {n:13,l:"Received from cellars"},
-  {n:14,l:"Removed tax-paid, distributors"},
-  {n:15,l:"Removed tax-paid, taproom"},
-  {n:16,l:"Removed for export"},
-  {n:17,l:"Breakage and losses, packaged"},
-  {n:18,l:"On hand, end of month",calc:[12,13,14,15,16,17],sign:[1,1,-1,-1,-1,-1],hint:"12 and 13 less 14 to 17"},
-  {s:"D. Memo"},
-  {n:19,l:"Moved between cellar vessels",memo:true,hint:"nets to zero"}
-];
-const LINE = {}; LINES.forEach(x=>{ if(x.n) LINE[x.n]=x; });
+/* ---------------- math ---------------- */
+function r1(x){ return Math.round((x+(x>=0?1e-9:-1e-9))*10)/10; }
+function f1(x){ const v=r1(x); return (Object.is(v,-0)?0:v).toFixed(1); }
+function sgn(x){ const v=r1(x); return (v>0?"+":"")+f1(v); }
+function fint(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,","); }
+function tpOf(obs,temp){ return r1(obs-0.25*(temp-60)); }          /* simplified temperature correction */
+function pgOf(wg,tp){ return r1(wg*tp/100); }                        /* proof gallons = wine gallons x proof / 100 */
+function fit(target,tp0,temp){
+  if(target<=0) return {wg:0,obs:r1(tp0+0.25*(temp-60)),temp};
+  let best=null;
+  for(let dt=-10;dt<=10;dt++){ const tp=r1(tp0+dt/10), w0=Math.round(target*1000/tp)/10;
+    for(let dw=-3;dw<=3;dw++){ const wg=r1(w0+dw/10), err=Math.abs(pgOf(wg,tp)-target);
+      if(err<1e-6) return {wg,obs:r1(tp+0.25*(temp-60)),temp};
+      if(!best||err<best.err) best={wg,tp,err}; } }
+  return {wg:best.wg,obs:r1(best.tp+0.25*(temp-60)),temp};
+}
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function fdate(d){ const p=d.split("-"); return ["","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+p[0]]+" "+(+p[1]); }
+function fiso(d){ const p=d.split("-"); return ["","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+p[1]]+" "+(+p[2])+", "+p[0]; }
+function age(iso){ const p=iso.split("-").map(Number); let m=(2026-p[0])*12+(11-p[1]); if(30<p[2]) m--; if(m<1) return "new"; const y=Math.floor(m/12), mo=m%12; return (y?y+" yr ":"")+(mo?mo+" mo":"").trim(); }
 
-const BREW = [
-  {id:"mash",t:"Mash in",tg:"152°F · 60 min rest",d:"Strike water 164°F, 18 bbl"},
-  {id:"grain1",t:"Deduct base malt",tg:"650 lb",lot:"M-4471",qty:650},
-  {id:"grain2",t:"Deduct specialty malt",tg:"55 lb",lot:"M-4502",qty:55},
-  {id:"sparge",t:"Vorlauf and sparge",tg:"168°F · pre-boil 1.044"},
-  {id:"boil",t:"Start the boil",tg:"60 min · rolling"},
-  {id:"hop1",t:"Bittering hops at 60 min",tg:"1.5 lb",lot:"22-091",qty:1.5},
-  {id:"hop2",t:"Whirlpool hops at flameout",tg:"11 lb",lot:"22-118",qty:11},
-  {id:"ko",t:"Knock out to tank 3",tg:"66°F · 15.20 bbl",bbl:15.2},
-  {id:"yeast",t:"Pitch yeast",tg:"2 bricks",lot:"Y-0912",qty:2},
-  {id:"og",t:"Original gravity",tg:"1.052 at 66°F",og:[1.052,66]}
+/* ---------------- reference data ---------------- */
+const REPORTS={
+  p:{form:"5110.40",short:"Production",title:"Monthly Report of Production Operations",col:"Proof gallons",lines:[
+    {s:"Part I. Spirits in the production account"},
+    {n:1,l:"On hand, first of month"},
+    {n:2,l:"Produced by distillation",hint:"heads, hearts, tails"},
+    {n:3,l:"Received from storage for redistillation",xref:["s",7]},
+    {n:4,l:"Total to account for",calc:[1,2,3],sign:[1,1,1],hint:"lines 1 to 3"},
+    {s:"Dispositions"},
+    {n:5,l:"Entered into storage account",xref:["s",2]},
+    {n:6,l:"Transferred to processing account",xref:["r",3]},
+    {n:7,l:"Entered for redistillation",hint:"to feints"},
+    {n:8,l:"Losses, production"},
+    {n:9,l:"On hand, end of month",calc:[4,5,6,7,8],sign:[1,-1,-1,-1,-1],hint:"line 4 less 5 to 8"}
+  ]},
+  s:{form:"5110.11",short:"Storage",title:"Monthly Report of Storage Operations",col:"Proof gallons",lines:[
+    {s:"Part I. Spirits in storage, all kinds"},
+    {n:1,l:"On hand, first of month"},
+    {n:2,l:"Entered into storage",hint:"from production",xref:["p",5]},
+    {n:3,l:"Received from other bonded premises"},
+    {n:4,l:"Gains, regauge"},
+    {n:5,l:"Total to account for",calc:[1,2,3,4],sign:[1,1,1,1],hint:"lines 1 to 4"},
+    {s:"Dispositions"},
+    {n:6,l:"Transferred to processing account",xref:["r",2]},
+    {n:7,l:"Transferred to production for redistillation",xref:["p",3]},
+    {n:8,l:"Transferred to other bonded premises"},
+    {n:9,l:"Losses, storage",hint:"regauges and dumps"},
+    {n:10,l:"On hand, end of month",calc:[5,6,7,8,9],sign:[1,-1,-1,-1,-1],hint:"line 5 less 6 to 9"},
+    {s:"Part VI. Barrels, memo"},
+    {n:11,l:"Barrels filled this month",count:true,memo:true},
+    {n:12,l:"Barrels on hand, end of month",count:true,memo:true,special:"barrels",hint:"from the barrel register"}
+  ]},
+  r:{form:"5110.28",short:"Processing",title:"Monthly Report of Processing Operations",col:"Proof gallons",lines:[
+    {s:"Part I. Bulk spirits"},
+    {n:1,l:"On hand, first of month"},
+    {n:2,l:"Received from storage account",xref:["s",6]},
+    {n:3,l:"Received from production account",xref:["p",6]},
+    {n:4,l:"Total bulk to account for",calc:[1,2,3],sign:[1,1,1],hint:"lines 1 to 3"},
+    {n:5,l:"Bottled",hint:"to line 9"},
+    {n:6,l:"Losses, bulk"},
+    {n:7,l:"On hand bulk, end of month",calc:[4,5,6],sign:[1,-1,-1],hint:"line 4 less 5 and 6"},
+    {s:"Part II. Bottled spirits"},
+    {n:8,l:"On hand bottled, first of month"},
+    {n:9,l:"Bottled this month",hint:"from line 5"},
+    {n:10,l:"Removed tax-paid",hint:"tasting room, shop, distributors"},
+    {n:11,l:"Losses, bottled"},
+    {n:12,l:"On hand bottled, end of month",calc:[8,9,10,11],sign:[1,1,-1,-1],hint:"8 and 9 less 10 and 11"}
+  ]}
+};
+const DEF={}; Object.keys(REPORTS).forEach(k=>{ DEF[k]={}; REPORTS[k].lines.forEach(d=>{ if(d.n) DEF[k][d.n]=d; }); });
+function dependents(rep,n){
+  const out=[]; const has=(d,x)=>d.calc&&d.calc.some(k=>k===x||has(DEF[rep][k],x));
+  Object.values(DEF[rep]).forEach(d=>{ if(has(d,n)) out.push(d.n); }); return out;
+}
+
+const VESSELS=[
+  {id:"FV1",k:"FV",name:"Fermenter 1",cap:1300},
+  {id:"FV2",k:"FV",name:"Fermenter 2",cap:1300},
+  {id:"FV3",k:"FV",name:"Fermenter 3",cap:1300},
+  {id:"FV4",k:"FV",name:"Fermenter 4",cap:1300},
+  {id:"ST1",k:"ST",name:"Still 1",sub:"Hybrid pot and column, 1,200 gal"},
+  {id:"RCVW",k:"RCV",name:"Receiver, whiskey",sub:"Hearts · production account",acct:"p",cap:400,proof:142,lvl:"hearts"},
+  {id:"RCVR",k:"RCV",name:"Receiver, rum",sub:"Hearts · production account",acct:"p",cap:400,proof:150,lvl:"hearts"},
+  {id:"FNT",k:"FNT",name:"Feints tank",sub:"Heads and tails for the next run",acct:null,cap:300,proof:118,lvl:"feints"},
+  {id:"PT1",k:"PT",name:"Proofing tank 1",sub:"Whiskey · processing account",acct:"r",cap:400,proof:92,lvl:"amber"},
+  {id:"PT2",k:"PT",name:"Proofing tank 2",sub:"Rum · processing account",acct:"r",cap:400,proof:80,lvl:"gold"}
+];
+const VES={}; VESSELS.forEach(x=>VES[x.id]=x);
+const SHORT={FV1:"FV1",FV2:"FV2",FV3:"FV3",FV4:"FV4",ST1:"ST1",RCVW:"RW",RCVR:"RR",FNT:"FT",PT1:"PT1",PT2:"PT2"};
+const VMETA0={
+  FV1:{stage:"Fermenting",wash:"Whiskey mash",wg:1100,abv:7.6,day:6},
+  FV2:{stage:"Ready to distill",wash:"Whiskey mash",wg:1120,abv:8.5,day:7},
+  FV3:{stage:"Fermenting",wash:"Molasses wash",wg:1050,abv:6.1,day:2},
+  FV4:{stage:"Clean",wash:null},
+  ST1:{stage:"Run due"}
+};
+const TRUTH={PT1:-0.8};   /* the physical gauge differs from the ledger until someone posts it */
+const SQ_WAIT=17.2;
+
+const W53="53 gal new oak, #3 char", W30="30 gal new oak, #4 char", EXB="53 gal ex-bourbon";
+const OPEN=[ // id, kind, cooperage, rack, filled, entry proof, fill gal, PG on Nov 1
+  ["0298","Whiskey",W53,"A-1-1","2023-01-18",120,52,58.6],["0299","Whiskey",W53,"A-1-2","2023-01-18",120,52,59.1],
+  ["0300","Whiskey",W53,"A-1-3","2023-02-07",118,52,57.4],["0301","Whiskey",W53,"A-2-1","2023-06-21",122,52,60.2],
+  ["0302","Whiskey",W53,"A-2-2","2023-06-21",122,52,60.9],["0303","Rum",EXB,"A-2-3","2023-09-12",115,53,57.8],
+  ["0304","Whiskey",W53,"A-3-1","2024-01-30",125,52,62.1],["0305","Whiskey",W53,"A-3-2","2024-01-30",125,52,61.7],
+  ["0306","Rum",EXB,"A-3-3","2024-04-16",115,53,58.3],["0307","Whiskey",W30,"B-1-1","2024-07-09",125,30,36.2],
+  ["0308","Whiskey",W53,"B-1-2","2024-07-09",125,52,62.4],["0309","Whiskey",W53,"B-1-3","2024-10-22",125,52,63.0],
+  ["0310","Rum",EXB,"B-2-1","2025-02-11",115,53,59.4],["0311","Whiskey",W53,"B-2-2","2025-02-11",125,52,63.6],
+  ["0312","Whiskey",W53,"B-2-3","2025-05-06",125,52,64.1],["0313","Whiskey",W53,"B-3-1","2025-08-19",125,52,64.8],
+  ["0314","Rum",EXB,"B-3-2","2025-11-03",115,53,60.2],["0315","Whiskey",W53,"B-3-3","2026-02-24",125,52,65.3],
+  ["0316","Whiskey",W53,"C-1-1","2026-05-12",125,53,65.7],["0317","Whiskey",W53,"C-1-2","2026-08-04",125,53,65.9],
+  ["0318","Rum",EXB,"C-1-3","2026-10-06",115,53,60.8]
+];
+const NEWB=["0319","0320","0321","0322","0323","0324","0325","0326","0327","0328","0329","0330"];
+const FREE_RACKS=["C-4-1","C-4-2","C-4-3","C-5-1","C-5-2","C-5-3"];
+const DUE=["0302","0305","0308"];
+const REGAUGE_LOSS={"0308":-1.4};
+function bmeta0(){
+  const m={};
+  OPEN.forEach(o=>m[o[0]]={status:"full",kind:o[1],coop:o[2],rack:o[3],fill:o[4],entry:o[5],wg:o[6]});
+  NEWB.forEach(id=>m[id]={status:"empty",kind:null,coop:W53,rack:"Cooperage bay",fill:null,entry:null,wg:null});
+  return m;
+}
+const ALLB=OPEN.map(o=>o[0]).concat(NEWB);
+const RUN={no:47,fv:"FV2",wg:1120,proof:17.0};
+const CUTS=[
+  {id:"heads",name:"Heads",to:"to the feints tank",d:{wg:6.0,pr:164.0}},
+  {id:"hearts",name:"Hearts",to:"to the whiskey receiver, production account",d:{wg:98.0,pr:142.0}},
+  {id:"tails",name:"Tails",to:"to the feints tank",d:{wg:22.0,pr:110.0}}
 ];
 
 /* ---------------- state ---------------- */
 let S, uid=0;
-const MAYA = {by:"Maya R.",via:"Maya's phone"}, DANA = {by:"Dana K.",via:"Desk"};
-
-function blankMeta(){ const m={}; TANKS.forEach(t=>m[t.n]={batch:null,stage:"Clean"}); return m; }
+const KAI={by:"Kai M.",via:"Kai's phone"}, DANA={by:"Dana K.",via:"Desk, laptop"};
 
 function seedEvents(){
   const L=[];
-  const E=(d,t,type,o)=>L.push(Object.assign({id:"s"+(++uid),d,t,type,lines:{},tanks:{},origin:"seed"},o));
-  const JON={by:"Jon T.",via:"Floor tablet"}, SQ={by:"Square POS",via:"Square sync"}, OCT={by:"October close",via:"Ledger"};
-  // opening balances, one per vessel
-  E("11-01","00:00","Opening balance",Object.assign({batch:226,tank:1,bbl:30.00,lines:{1:30.00},tanks:{1:30.00},metaSet:{1:{batch:226,stage:"Fermenting",since:-7}}},OCT));
-  E("11-01","00:00","Opening balance",Object.assign({batch:224,tank:2,bbl:28.30,lines:{1:28.30},tanks:{2:28.30},metaSet:{2:{batch:224,stage:"Conditioning",since:-19}}},OCT));
-  E("11-01","00:00","Opening balance",Object.assign({batch:225,tank:6,bbl:29.30,lines:{1:29.30},tanks:{6:29.30},metaSet:{6:{batch:225,stage:"Fermenting",since:-3}}},OCT));
-  E("11-01","00:00","Opening balance",Object.assign({batch:223,tank:8,bbl:29.00,lines:{1:29.00},tanks:{8:29.00},metaSet:{8:{batch:223,stage:"Carbonating",since:-24}}},OCT));
-  E("11-01","00:00","Opening balance, packaged",Object.assign({batch:"Various",tank:null,bbl:64.30,lines:{12:64.30},detail:"412 kegs and cases in the cold room"},OCT));
-  E("11-02","08:10","Removal, distributor",Object.assign({batch:221,tank:null,bbl:9.50,lines:{14:9.50},detail:"Hopline Distributing pickup, 19 half-barrel kegs"},JON));
-  E("11-05","09:20","Transfer",Object.assign({batch:224,tank:"2 to 7",bbl:27.80,lines:{19:27.80},tanks:{2:-27.80,7:27.80},metaSet:{7:{batch:224,stage:"Carbonating",since:-19},2:{batch:null,stage:"Needs CIP"}}},MAYA));
-  E("11-05","09:21","Loss, racking",Object.assign({batch:224,tank:2,bbl:0.50,lines:{10:0.50},tanks:{2:-0.50},detail:"Left in tank 2 after transfer"},MAYA));
-  E("11-06","07:05","Brew",Object.assign({batch:229,tank:2,bbl:30.10,lines:{2:30.10},tanks:{2:30.10},metaSet:{2:{batch:229,stage:"Fermenting",since:6}}},MAYA));
-  E("11-07","23:00","Taproom sales",Object.assign({batch:"Various",tank:null,bbl:3.42,lines:{15:3.42},detail:"Square batch, Nov 1 to 7"},SQ));
-  E("11-09","11:30","Packaging, kegs",Object.assign({batch:223,tank:8,bbl:7.00,lines:{6:7.00,13:7.00},tanks:{8:-7.00},detail:"14 half-barrel kegs"},JON));
-  E("11-09","13:45","Packaging, cans",Object.assign({batch:223,tank:8,bbl:21.48,lines:{7:21.48,13:21.48},tanks:{8:-21.48},detail:"222 cases, 24 x 16 oz"},JON));
-  E("11-09","13:50","Loss, packaging",Object.assign({batch:223,tank:8,bbl:0.52,lines:{10:0.52},tanks:{8:-0.52},metaSet:{8:{batch:null,stage:"Clean"}},detail:"Left in tank 8 after the run"},JON));
-  E("11-10","10:15","Lab sample",Object.assign({batch:225,tank:6,bbl:0.05,lines:{8:0.05},tanks:{6:-0.05}},MAYA));
-  E("11-12","14:00","Beer returned",Object.assign({batch:221,tank:null,bbl:1.50,lines:{4:1.50},detail:"3 kegs back from Hopline, off flavor"},DANA));
-  E("11-13","08:30","Destroyed",Object.assign({batch:221,tank:null,bbl:1.50,lines:{9:1.50},detail:"Poured to drain, witnessed by Dana K."},JON));
-  E("11-14","23:00","Taproom sales",Object.assign({batch:"Various",tank:null,bbl:3.88,lines:{15:3.88},detail:"Square batch, Nov 8 to 14"},SQ));
-  E("11-16","08:20","Removal, distributor",Object.assign({batch:"Various",tank:null,bbl:12.50,lines:{14:12.50},detail:"Hopline Distributing pickup"},JON));
-  E("11-18","06:50","Brew",Object.assign({batch:227,tank:5,bbl:58.20,lines:{2:58.20},tanks:{5:58.20},metaSet:{5:{batch:227,stage:"Fermenting",since:18}}},MAYA));
-  E("11-20","15:10","Loss, dry hop",Object.assign({batch:226,tank:1,bbl:0.60,lines:{10:0.60},tanks:{1:-0.60},metaSet:{1:{batch:226,stage:"Dry hopped",since:-7}},detail:"Hop absorption"},MAYA));
-  E("11-21","23:00","Taproom sales",Object.assign({batch:"Various",tank:null,bbl:3.65,lines:{15:3.65},detail:"Square batch, Nov 15 to 22"},SQ));
-  E("11-23","07:00","Brew",Object.assign({batch:230,tank:4,bbl:30.60,lines:{2:30.60},tanks:{4:30.60},metaSet:{4:{batch:230,stage:"Fermenting",since:23}}},MAYA));
-  E("11-24","10:40","Lab sample",Object.assign({batch:229,tank:2,bbl:0.07,lines:{8:0.07},tanks:{2:-0.07}},MAYA));
-  E("11-24","16:00","Stage change",Object.assign({batch:229,tank:2,bbl:null,metaSet:{2:{batch:229,stage:"Lagering",since:6}},detail:"Dropped to 34°F"},MAYA));
-  E("11-25","09:05","Loss, yeast dump",Object.assign({batch:225,tank:6,bbl:0.40,lines:{10:0.40},tanks:{6:-0.40},metaSet:{6:{batch:225,stage:"Crashing",since:-3}}},MAYA));
-  E("11-27","12:30","Packaged breakage",Object.assign({batch:223,tank:null,bbl:0.19,lines:{17:0.19},detail:"2 cases crushed on the pallet"},JON));
-  E("11-28","08:15","Removal, distributor",Object.assign({batch:"Various",tank:null,bbl:8.75,lines:{14:8.75},detail:"Hopline Distributing pickup"},JON));
-  E("11-30","06:40","Month-end count",Object.assign({batch:null,tank:"all",bbl:null,detail:"8 vessels dipped, cold room counted"},JON));
-  const R=(d,t,tank,g,temp,who)=>E(d,t,"Reading",Object.assign({batch:null,tank,bbl:null,reading:{g,temp}},who||MAYA));
-  [["11-23","07:40",1.062,66],["11-24","07:10",1.050,68],["11-25","07:05",1.036,69],["11-26","07:20",1.027,68],["11-27","07:00",1.021,68],["11-28","07:15",1.018,68],["11-29","07:10",1.016,68]].forEach(r=>R(r[0],r[1],4,r[2],r[3]));
-  [["11-18","09:00",1.072,65],["11-20","07:30",1.050,66],["11-22","07:30",1.034,66],["11-24","07:20",1.026,66],["11-26","07:25",1.022,66],["11-29","07:20",1.020,66]].forEach(r=>R(r[0],r[1],5,r[2],r[3]));
-  [["11-12","07:30",1.014,64],["11-20","07:30",1.012,64],["11-29","07:00",1.011,62]].forEach(r=>R(r[0],r[1],1,r[2],r[3]));
-  [["11-06","09:00",1.048,52],["11-12","07:35",1.020,52],["11-18","07:40",1.010,54],["11-29","07:05",1.009,34]].forEach(r=>R(r[0],r[1],2,r[2],r[3]));
-  [["11-10","10:10",1.010,62],["11-20","07:40",1.008,62],["11-29","07:30",1.008,36]].forEach(r=>R(r[0],r[1],6,r[2],r[3],{by:"Jon T.",via:"Floor tablet"}));
-  [["11-16","08:00",1.011,34],["11-29","07:35",1.010,34]].forEach(r=>R(r[0],r[1],7,r[2],r[3],{by:"Jon T.",via:"Floor tablet"}));
-  L.sort((a,b)=> (a.d+a.t).localeCompare(b.d+b.t));
+  const NOA={by:"Noa P.",via:"Floor tablet"}, SQ={by:"Square POS",via:"Square sync"}, OCT={by:"October close",via:"Ledger"};
+  const DIST={by:"Dana K.",via:"Desk, laptop"};
+  const E=(d,t,type,o,who)=>L.push(Object.assign({id:"s"+(++uid),d,t,type,lines:{},vessels:{},barrels:{},origin:"seed"},who||KAI,o));
+  // opening balances from the October close
+  const ob={}; let os=0; OPEN.forEach(o=>{ ob[o[0]]=o[7]; os=r1(os+o[7]); });
+  E("11-01","00:00","Opening balance, production",{ref:"Receiver, whiskey",pg:41.6,lines:{p1:41.6},vessels:{RCVW:41.6}},OCT);
+  E("11-01","00:00","Opening balance, storage",{ref:"21 barrels",pg:os,lines:{s1:os},barrels:ob,detail:"21 barrels on racks A to C"},OCT);
+  E("11-01","00:00","Opening balance, processing",{ref:"Proofing tank 2",pg:38.4,lines:{r1:38.4},vessels:{PT2:38.4},detail:"Rum being proofed"},OCT);
+  E("11-01","00:00","Opening balance, bottled",{ref:"Case goods",pg:296.8,lines:{r8:296.8},detail:"281 cases in the bonded room"},OCT);
+  E("11-01","00:00","Opening balance, feints",{ref:"Feints tank",pg:null,vessels:{FNT:64.0},detail:"64.0 PG of feints, not in an account"},OCT);
+  // still runs
+  const run=(d,t,no,fv,kind,h1,h2,h3,rcv,who)=>{
+    E(d,t,"Still run, heads",{ref:"Still 1 · run "+no,pg:h1,lines:{p2:h1,p7:h1},vessels:{FNT:h1},detail:fv+" "+kind+" wash, heads to feints"},who);
+    E(d,addMin(t,95),"Still run, hearts",{ref:"Still 1 · run "+no,pg:h2,lines:{p2:h2},vessels:(()=>{const o={};o[rcv]=h2;return o;})(),detail:fv+" "+kind+" wash, hearts to "+VES[rcv].name.toLowerCase()},who);
+    E(d,addMin(t,190),"Still run, tails",{ref:"Still 1 · run "+no,pg:h3,lines:{p2:h3,p7:h3},vessels:{FNT:h3},detail:fv+" "+kind+" wash, tails to feints"},who);
+  };
+  run("11-03","06:40",43,"FV1","whiskey",9.1,131.4,22.6,"RCVW");
+  run("11-10","06:35",44,"FV3","whiskey",8.8,127.9,23.4,"RCVW",NOA);
+  run("11-17","06:50",45,"FV4","rum",7.9,119.6,20.1,"RCVR");
+  run("11-24","06:30",46,"FV1","whiskey",9.4,133.8,21.9,"RCVW");
+  // barrel fills, production to storage
+  const fill=(d,t,id,rack,kind,pg,rcv,who)=>{ const b={}; b[id]=pg; const v={}; v[rcv]=-pg;
+    const bs={}; bs[id]={status:"full",kind,coop:kind==="Rum"?EXB:W53,rack,fill:"2026-"+d,entry:125,wg:53};
+    E(d,t,"Barrel filled",{ref:"SD-"+id,barrel:id,pg,lines:{p5:pg,s2:pg,s11:1},vessels:v,barrels:b,bset:bs,detail:"53.0 gal at 125.0 proof, rack "+rack},who); };
+  fill("11-04","08:10","0319","C-2-1","Whiskey",66.3,"RCVW"); fill("11-04","08:30","0320","C-2-2","Whiskey",66.0,"RCVW");
+  fill("11-11","08:05","0321","C-2-3","Whiskey",65.8,"RCVW",NOA); fill("11-11","08:25","0322","C-3-1","Whiskey",66.3,"RCVW",NOA);
+  fill("11-18","08:20","0323","C-3-2","Rum",66.1,"RCVR"); fill("11-25","08:15","0324","C-3-3","Whiskey",66.4,"RCVW");
+  // regauges
+  const regauge=(d,t,id,book,now,who)=>{ const diff=r1(now-book); const b={}; b[id]=diff; const ln=diff<0?{s9:-diff}:{s4:diff};
+    E(d,t,"Regauge",{ref:"SD-"+id,barrel:id,pg:Math.abs(diff),gauge:{pg:now},lines:ln,barrels:b,detail:"Book "+f1(book)+", gauged "+f1(now)+" PG, "+(diff<0?"storage loss":"gain")},who); };
+  regauge("11-09","10:20","0302",60.9,60.1); regauge("11-16","10:05","0305",61.7,60.6,NOA); regauge("11-23","09:50","0311",63.6,63.9);
+  // dumps, storage to processing
+  const dump=(d,t,id,book,now)=>{ const loss=r1(book-now); const b={}; b[id]=-book; const bs={}; const m=bmeta0()[id]; bs[id]=Object.assign({},m,{status:"dumped",dumped:"2026-"+d,to:"PT1"});
+    E(d,t,"Barrel dumped",{ref:"SD-"+id+" to PT-1",barrel:id,pg:now,gauge:{pg:now},lines:{s6:now,r2:now,s9:loss},barrels:b,vessels:{PT1:now},bset:bs,detail:"Dump gauge "+f1(now)+" PG, book "+f1(book)+", "+f1(loss)+" storage loss"}); };
+  dump("11-20","09:10","0298",58.6,58.0); dump("11-20","09:40","0299",59.1,58.6); dump("11-20","10:05","0300",57.4,56.9);
+  // production to processing, white rum
+  E("11-19","07:30","Transfer to processing",{ref:"Receiver, rum to PT-2",pg:52.6,lines:{p6:52.6,r3:52.6},vessels:{RCVR:-52.6,PT2:52.6},detail:"Unaged rum for bottling"});
+  E("11-19","07:45","Loss, production",{ref:"Receiver, rum",pg:0.9,lines:{p8:0.9},vessels:{RCVR:-0.9},detail:"Left in the receiver after transfer"});
+  // bottling runs
+  E("11-06","09:00","Bottling run",{ref:"PT-2",pg:37.9,lines:{r5:37.9,r9:37.9,r6:0.5},vessels:{PT2:-38.4},detail:"Aged rum, 36 cases, 0.5 PG bulk loss"},NOA);
+  E("11-21","09:15","Bottling run",{ref:"PT-2",pg:52.0,lines:{r5:52.0,r9:52.0,r6:0.6},vessels:{PT2:-52.6},detail:"White rum, 55 cases, 0.6 PG bulk loss"},NOA);
+  E("11-27","08:45","Bottling run",{ref:"PT-1",pg:120.0,lines:{r5:120.0,r9:120.0},vessels:{PT1:-120.0},detail:"Whiskey, 112 cases at 90 proof"},NOA);
+  // removals and breakage
+  E("11-05","13:00","Removed tax-paid",{ref:"Distributor",pg:64.2,lines:{r10:64.2},detail:"Island distributor pickup, 60 cases"},DIST);
+  E("11-07","23:00","Removed tax-paid",{ref:"Tasting room and shop",pg:18.3,lines:{r10:18.3},detail:"Square batch, Nov 1 to 7"},SQ);
+  E("11-12","15:20","Breakage, bottled",{ref:"Case goods",pg:1.1,lines:{r11:1.1},detail:"One case dropped on the dock"},NOA);
+  E("11-14","23:00","Removed tax-paid",{ref:"Tasting room and shop",pg:16.9,lines:{r10:16.9},detail:"Square batch, Nov 8 to 14"},SQ);
+  E("11-19","13:30","Removed tax-paid",{ref:"Distributor",pg:85.6,lines:{r10:85.6},detail:"Island distributor pickup, 80 cases"},DIST);
+  E("11-21","23:00","Removed tax-paid",{ref:"Tasting room and shop",pg:19.4,lines:{r10:19.4},detail:"Square batch, Nov 15 to 21"},SQ);
+  E("11-30","06:30","Month-end inventory",{ref:"All barrels and tanks",pg:null,detail:"30 barrels on racks checked, 2 proofing tanks gauged, case goods counted"},NOA);
+  L.sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t));
   let seq=1001; L.forEach(e=>{ e.seq=seq++; });
-  return {list:L, seq};
+  return {list:L,seq};
 }
+function addMin(t,m){ const p=t.split(":").map(Number); const x=p[0]*60+p[1]+m; return String(Math.floor(x/60)).padStart(2,"0")+":"+String(x%60).padStart(2,"0"); }
 
 function init(){
   uid=0;
   const sd=seedEvents();
   S={
-    ledger:sd.list, outbox:[], seq:sd.seq, online:true, syncing:false, clock:7*60+2,
-    screen:"tanks", tank:4, text:"",
-    tr:{src:null,dst:null,vol:0,empty:true},
-    pk:{kegs:20,cases:180,empty:true},
-    drawer:null, closed:null, flash:{}, delta:{}, newIds:{}
+    ledger:sd.list, outbox:[], seq:sd.seq, online:true, syncing:false, clock:7*60+4,
+    screen:"today", mode:"fill", barrel:null, bact:"fill", gv:"PT1", scanning:false,
+    cut:{heads:Object.assign({},CUTS[0].d),hearts:Object.assign({},CUTS[1].d),tails:Object.assign({},CUTS[2].d)},
+    g:{}, rep:"p", drawer:null, closed:null, flash:{}, delta:{}, newIds:{}, changed:{}, acctFlash:{}
   };
 }
 
 /* ---------------- derived state ---------------- */
 function view(events){
-  const reversedBy={}; events.forEach(e=>{ if(e.reverses) reversedBy[e.reverses]=e; });
-  const vol={}, meta=blankMeta(), lines={}, readings={}, lotsUsed={}, steps={}, clears={};
-  TANKS.forEach(t=>{vol[t.n]=0; readings[t.n]=[];});
-  for(let i=1;i<=19;i++) lines[i]=0;
+  const rb={}; events.forEach(e=>{ if(e.reverses) rb[e.reverses]=e; });
+  const lines={}, ves={}, vmeta=JSON.parse(JSON.stringify(VMETA0)), bpg={}, bmeta=bmeta0(), cuts={}, clears={}, gauged={}, bhist={};
+  VESSELS.forEach(x=>ves[x.id]=0); ALLB.forEach(id=>{ bpg[id]=0; bhist[id]=[]; });
   events.forEach(e=>{
-    Object.keys(e.tanks||{}).forEach(k=>vol[k]=r2(vol[k]+e.tanks[k]));
-    if(!e.dec) Object.keys(e.lines||{}).forEach(k=>lines[k]=r2(lines[k]+e.lines[k]));
-    if(e.metaSet) Object.keys(e.metaSet).forEach(k=>meta[k]=Object.assign({},e.metaSet[k]));
-    if(e.lotUse) Object.keys(e.lotUse).forEach(k=>lotsUsed[k]=r2((lotsUsed[k]||0)+e.lotUse[k]));
+    if(!e.dec) Object.keys(e.lines||{}).forEach(k=>lines[k]=r1((lines[k]||0)+e.lines[k]));
+    Object.keys(e.vessels||{}).forEach(k=>ves[k]=r1(ves[k]+e.vessels[k]));
+    Object.keys(e.barrels||{}).forEach(k=>bpg[k]=r1(bpg[k]+e.barrels[k]));
+    if(e.vset) Object.keys(e.vset).forEach(k=>vmeta[k]=Object.assign({},e.vset[k]));
+    if(e.bset) Object.keys(e.bset).forEach(k=>bmeta[k]=Object.assign({},e.bset[k]));
+    if(e.barrel&&bhist[e.barrel]) bhist[e.barrel].push(e);
     if(e.reverses) return;
-    const live=!reversedBy[e.id];
-    if(e.reading && live) readings[e.tank].push(e);
-    if(e.step && live) steps[e.step]=e;
-    if(e.clears && live) clears[e.clears]=e;
+    const live=!rb[e.id];
+    if(!live) return;
+    if(e.cut) cuts[e.cut]=e;
+    if(e.clears) clears[e.clears]=e;
+    if(e.clearsTruth) clears["truth:"+e.clearsTruth]=e;
+    if(e.barrel&&e.gauge) gauged[e.barrel]=e;
   });
-  return {vol,meta,lines,readings,lotsUsed,steps,clears,reversedBy};
+  return {lines,ves,vmeta,bpg,bmeta,cuts,clears,gauged,bhist,rb};
 }
 function floorView(){ return view(S.ledger.concat(S.outbox)); }
 function deskView(){ return view(S.ledger); }
-function lineValue(L,n){
-  const d=LINE[n]; if(!d.calc) return L[n];
-  return r2(d.calc.reduce((a,k,i)=>a+d.sign[i]*lineValue(L,k),0));
+function physical(v,id){ return r1(v.ves[id]+((TRUTH[id]&&!v.clears["truth:"+id])?TRUTH[id]:0)); }
+function fullBarrels(v){ return ALLB.filter(id=>v.bmeta[id].status==="full"); }
+function lv(v,rep,n){
+  const d=DEF[rep][n];
+  if(d.calc) return r1(d.calc.reduce((a,k,i)=>a+d.sign[i]*lv(v,rep,k),0));
+  if(d.special==="barrels") return fullBarrels(v).length;
+  return v.lines[rep+n]||0;
 }
-function r2(x){ return Math.round(x*100)/100; }
-function f2(x){ const v=r2(x); return (Object.is(v,-0)?0:v).toFixed(2); }
-function fdate(d){ const p=d.split("-"); return ["","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+p[0]]+" "+(+p[1]); }
-function nextTime(){ S.clock+= 2+Math.floor(Math.random()*3); const h=Math.floor(S.clock/60), m=S.clock%60; return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0"); }
-function bname(b){ return BATCH[b]?BATCH[b][0]:""; }
-function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
-function stageTape(st){
-  const cls={Fermenting:"",Conditioning:"cold",Carbonating:"cold",Lagering:"cold",Crashing:"cold","Dry hopped":"hop",Clean:"clean","Needs CIP":"cip"}[st];
-  return '<span class="tape '+(cls||"")+'">'+esc(st)+'</span>';
+function allVals(v){ const o={}; Object.keys(DEF).forEach(rep=>Object.keys(DEF[rep]).forEach(n=>o[rep+n]=lv(v,rep,+n))); return o; }
+function val(v,key){ if(S.closed) return S.closed.vals[key]; return lv(v,key[0],+key.slice(1)); }
+function acctBal(vals,rep,which){
+  if(rep==="p") return which==="open"?vals.p1:vals.p9;
+  if(rep==="s") return which==="open"?vals.s1:vals.s10;
+  return which==="open"?r1(vals.r1+vals.r8):r1(vals.r7+vals.r12);
 }
+function nextTime(){ S.clock+=2+Math.floor(Math.random()*3); const h=Math.floor(S.clock/60), m=S.clock%60; return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0"); }
 
 /* ---------------- icons ---------------- */
 const I={
   chev:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
   back:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
-  mic:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>',
   check:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   checkL:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   bang:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M12 6v8M12 18.5v.5"/></svg>',
   x:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   undo:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>',
-  tanks:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 4h5v13l-2.5 3L6 17zM13 4h5v13l-2.5 3L13 17z"/></svg>',
-  move:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>',
-  brew:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h14v8a3 3 0 01-3 3H8a3 3 0 01-3-3zM3 9h18M9 4c0 1.5 1 1.5 1 3M14 4c0 1.5 1 1.5 1 3"/></svg>',
+  today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 5h5v15H5zM14 9h5v11h-5z"/></svg>',
+  still:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20h9v-6a4.5 4.5 0 00-9 0zM9.5 9.5V6h4l6 4v4"/></svg>',
+  barrel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 3h10c1.5 3 1.5 15 0 18H7C5.5 18 5.5 6 7 3z"/><path d="M6 8h12M6 16h12"/></svg>',
+  gauge:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h4v11a2 2 0 01-4 0zM10 8h2M10 11h2"/><path d="M8 21h8"/></svg>',
   box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg>',
+  qr:'<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"/><path d="M14 14h2v2h-2zM18 14h2M14 18v2h2M18 18h2v2"/></svg>',
   drop:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z"/></svg>',
-  can:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M7 5h10v15H7zM9 3h6"/></svg>',
-  pot:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M5 9h14v9a2 2 0 01-2 2H7a2 2 0 01-2-2zM3 9h18"/></svg>'
+  arrow:'<svg width="56" height="12" viewBox="0 0 56 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h50M47 1.5L52 6l-5 4.5"/></svg>'
 };
 
 /* ---------------- floor rendering ---------------- */
 const $=id=>document.getElementById(id);
-function vesselHTML(t,v,meta){
-  const pct=Math.max(0,Math.min(100,(v.vol[t.n]/t.cap)*100));
-  const shade=COLOR[meta.batch]||"";
-  return '<span class="vessel" aria-hidden="true"><small>'+t.k+'</small><span class="lvl '+shade+'" style="height:'+pct.toFixed(0)+'%"></span><b>'+t.n+'</b></span>';
+function vesselGlyph(x,v){
+  if(x.k==="ST") return '<span class="vessel still" aria-hidden="true"><b>'+SHORT[x.id]+'</b></span>';
+  let pct=0, cls="wash";
+  if(x.k==="FV"){ const m=v.vmeta[x.id]; pct=m.wash?(m.wg/x.cap*100):0; }
+  else { pct=Math.max(0,v.ves[x.id])/x.cap*100; cls=x.lvl; }
+  pct=Math.max(0,Math.min(100,pct));
+  return '<span class="vessel" aria-hidden="true"><span class="lvl '+cls+'" style="height:'+pct.toFixed(0)+'%"></span><b>'+SHORT[x.id]+'</b></span>';
 }
-function latest(v,n){ const r=v.readings[n]; return r.length?r[r.length-1]:null; }
+function bheadHTML(id,v,lg){ const st=v.bmeta[id].status; return '<span class="bhead b-'+st+(lg?" lg":"")+'" aria-hidden="true"><b>'+id.slice(1)+'</b></span>'; }
 
 function renderChrome(){
-  const scr=$("screen");
-  scr.classList.toggle("offline",!S.online);
+  $("screen").classList.toggle("offline",!S.online);
   const q=S.outbox.length;
-  $("sbarIc").innerHTML = S.online
-    ? '<svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="15" height="8" rx="1.6" fill="currentColor"/></svg>'
-    : '<svg width="18" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 00-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="15" height="8" rx="1.6" fill="currentColor"/></svg>';
+  const batt='<svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="15" height="8" rx="1.6" fill="currentColor"/></svg>';
+  $("sbarIc").innerHTML = (S.online
+    ? '<svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>'
+    : '<svg width="18" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 00-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>')+batt;
   $("offbar").innerHTML = q
     ? 'Offline. <b>'+q+' '+(q===1?"entry":"entries")+'</b> saved on this phone. They send when signal comes back.'
     : 'Offline. Keep working. Entries save on this phone and send when signal comes back.';
-  const tabs=[["tanks","Today",I.tanks],["transfer","Transfer",I.move],["brew","Brew day",I.brew],["entries","Entries",I.box]];
-  const cur = S.screen==="tank"||S.screen==="package" ? "tanks" : S.screen;
-  $("tabbar").innerHTML = tabs.map(t=>'<button class="tab" type="button" data-go="'+t[0]+'"'+(cur===t[0]?' aria-current="page"':'')+'>'+t[2]+t[1]+(t[0]==="entries"?'<span class="badge" id="obadge"'+(q?'':' hidden')+'>'+q+'</span>':'')+'</button>').join("");
+  const tabs=[["today","Today",I.today],["still","Still run",I.still],["barrels","Barrels",I.barrel],["gauge","Gauge",I.gauge],["entries","Entries",I.box]];
+  const cur=S.screen==="barrel"?"barrels":S.screen;
+  $("tabbar").innerHTML=tabs.map(t=>'<button class="tab" type="button" data-go="'+t[0]+'"'+(cur===t[0]?' aria-current="page"':'')+'>'+t[2]+t[1]+(t[0]==="entries"?'<span class="badge" id="obadge"'+(q?'':' hidden')+'>'+q+'</span>':'')+'</button>').join("");
   const w=$("wire"); w.classList.toggle("off",!S.online); w.classList.toggle("syncing",S.syncing);
   $("wirePill").innerHTML='<span class="dot"></span> '+(S.syncing?"Ledger sync · sending":(!S.online?"Phone offline · "+q+" waiting":"Ledger sync · live"));
   renderAppbar();
 }
 function renderAppbar(){
-  const titles={tanks:"Today",tank:"Tank "+S.tank,transfer:"Transfer",brew:"Brew day",entries:"Your entries",package:"Package tank 7"};
-  const sub={tanks:"Mon, Nov 30 · Sample Brewing Co.",tank:"Back to today",transfer:"Move beer between vessels",brew:"Batch 231 · tank 3",entries:"Outbox and undo",package:"Batch 224 · Copper Line"};
-  const back = (S.screen==="tank"||S.screen==="package");
-  $("appbar").innerHTML =
-    (back?'<button class="back" type="button" data-go="'+(S.screen==="package"?"tank":"tanks")+'" aria-label="Back">'+I.back+'</button>':'')+
-    '<div class="ttl"><small>'+esc(sub[S.screen])+'</small><h2>'+esc(titles[S.screen])+'</h2></div>'+
+  const titles={today:"Today",still:"Still run "+RUN.no,barrels:"Barrels",barrel:S.barrel?"SD-"+S.barrel:"",gauge:"Gauge",entries:"Your entries"};
+  const sub={today:"Mon, Nov 30 · Sample Distilling Co.",still:"FV2 wash into still 1 · whiskey",barrels:"Scan to fill, regauge or dump",barrel:"Back to barrels",gauge:"Wine gallons, proof, temperature",entries:"Outbox and undo"};
+  const back=S.screen==="barrel";
+  $("appbar").innerHTML=(back?'<button class="back" type="button" data-go="barrels" aria-label="Back to barrels">'+I.back+'</button>':'')+
+    '<div class="ttl"><small>'+esc(sub[S.screen])+'</small><h2'+(back?' class="id"':'')+'>'+esc(titles[S.screen])+'</h2></div>'+
     '<button class="net" type="button" role="switch" id="net" aria-checked="'+(!S.online)+'" aria-label="Offline mode"><span class="d"></span>'+(S.online?"Online":"Offline")+'</button>';
 }
-
 function renderFloor(){
   renderChrome();
-  const v=floorView();
-  const c=$("content"); let h="";
-  if(S.screen==="tanks") h=tanksScreen(v);
-  else if(S.screen==="tank") h=tankScreen(v);
-  else if(S.screen==="transfer") h=transferScreen(v);
-  else if(S.screen==="brew") h=brewScreen(v);
+  const v=floorView(); let h="";
+  if(S.screen==="today") h=todayScreen(v);
+  else if(S.screen==="still") h=stillScreen(v);
+  else if(S.screen==="barrels") h=barrelsScreen(v);
+  else if(S.screen==="barrel") h=barrelScreen(v);
+  else if(S.screen==="gauge") h=gaugeScreen(v);
   else if(S.screen==="entries") h=entriesScreen(v);
-  else if(S.screen==="package") h=packageScreen(v);
-  c.innerHTML=h;
-  if(S.screen==="tank") updateParse();
+  if(S.scanning) h+='<div class="scanning" role="status"><div class="vf"><i></i><i></i><i></i><i></i><span class="ln"></span><span class="lbl">Reading the barrel label</span></div></div>';
+  $("content").innerHTML=h;
 }
 
-function tanksScreen(v){
-  const brewDone=!!v.steps.ko, pkDone=v.meta[7].batch!==224;
+function todayScreen(v){
+  const runDone=!!v.cuts.tails, rcv=v.ves.RCVW, due=DUE.filter(id=>!v.gauged[id]);
+  const filledToday=S.ledger.concat(S.outbox).filter(e=>e.origin==="floor"&&e.type==="Barrel filled"&&!v.rb[e.id]).length;
+  const pt1Done=!!v.clears["truth:PT1"];
+  const task=(done,go,icon,t,sm)=>'<button class="task'+(done?" done":"")+'" type="button" '+go+'><span class="k">'+(done?I.checkL:icon)+'</span><span class="t">'+t+'<small>'+sm+'</small></span><span class="chev">'+I.chev+'</span></button>';
   let h='<div class="sect">Due today</div><div class="tasks">'+
-    '<button class="task'+(brewDone?" done":"")+'" type="button" data-go="brew"><span class="k">'+I.pot+'</span><span class="t">Brew Porch Light into tank 3<small>'+(brewDone?"Knocked out, fermenting":"Recipe, 10 steps, 15 bbl")+'</small></span><span class="chev">'+I.chev+'</span></button>'+
-    '<button class="task'+(pkDone?" done":"")+'" type="button" data-pack="1"><span class="k">'+I.can+'</span><span class="t">Package tank 7<small>'+(pkDone?"Run posted":"Copper Line, kegs and cans")+'</small></span><span class="chev">'+I.chev+'</span></button>'+
-    '<button class="task" type="button" data-tank="4"><span class="k">'+I.drop+'</span><span class="t">Gravity on tanks 4 and 5<small>Morning readings</small></span><span class="chev">'+I.chev+'</span></button>'+
-    '</div><div class="sect">Tanks</div><div class="tlist">';
-  TANKS.forEach(t=>{
-    const m=v.meta[t.n], r=latest(v,t.n), has=m.batch!=null && v.vol[t.n]>0;
-    h+='<button class="trow" type="button" data-tank="'+t.n+'" aria-label="Tank '+t.n+'">'+vesselHTML(t,v,m)+
-      '<span class="who"><b>'+(has?esc(bname(m.batch)):(t.n===3&&!brewDone?"Brewing today":"Empty"))+'</b><span>'+(has?esc(BATCH[m.batch][1])+' · batch '+m.batch:t.cap+' bbl '+(t.k==="FV"?"fermenter":"brite"))+'</span>'+stageTape(m.stage)+'</span>'+
-      '<span class="read">'+(has&&r?'<div class="g">'+r.reading.g.toFixed(3)+'</div><div class="tp">'+r.reading.temp+'°F</div>':'')+'<div class="vol">'+(has?f2(v.vol[t.n])+" bbl":"")+'</div></span>'+
-      '<span class="chev">'+I.chev+'</span></button>';
+    task(runDone,'data-go="still"',I.still.replace('viewBox','width="20" height="20" viewBox'),"Still run "+RUN.no+", FV2 to still 1",runDone?"Cuts recorded, hearts in the receiver":fint(RUN.wg)+" gal wash · heads, hearts, tails")+
+    task(filledToday>=2,'data-go="barrels" data-mode="fill"',I.barrel.replace('viewBox','width="20" height="20" viewBox'),"Fill barrels from the hearts",filledToday?filledToday+" filled today · "+f1(rcv)+" PG left in the receiver":f1(rcv)+" PG in the whiskey receiver")+
+    task(!due.length,due.length?'data-barrel="'+due[0]+'" data-act-mode="regauge"':'data-go="barrels" data-mode="regauge"',I.drop,due.length?"Regauge SD-"+due[0]:"Regauges done","Due this month"+(due.length?", rack "+v.bmeta[due[0]].rack:""))+
+    task(pt1Done,'data-gauge="PT1"',I.gauge.replace('viewBox','width="20" height="20" viewBox'),"Gauge proofing tank 1",pt1Done?"Gauged and posted":"Before Monday's bottling")+
+    '</div>';
+  h+='<div class="sect">Vessels</div><div class="tlist">';
+  VESSELS.forEach(x=>{
+    const m=v.vmeta[x.id]||{};
+    if(x.k==="FV"){
+      const has=!!m.wash;
+      const tape=m.stage==="Ready to distill"?'<span class="tape">Ready to distill</span>':(m.stage==="Fermenting"?'<span class="tape cool">Fermenting</span>':'<span class="tape dim">'+esc(m.stage)+'</span>');
+      const inner=vesselGlyph(x,v)+'<span class="who"><b>'+x.name+'</b><span>'+(has?esc(m.wash)+" · day "+m.day:"1,300 gal fermenter")+'</span>'+tape+'</span><span class="read">'+(has?'<div class="g">'+fint(m.wg)+'<small>gal</small></div><div class="tp">'+m.abv.toFixed(1)+'% ABV</div>':'')+'</span>';
+      if(x.id==="FV2") h+='<button class="trow" type="button" data-go="still">'+inner+'<span class="chev">'+I.chev+'</span></button>';
+      else h+='<div class="trow static">'+inner+'</div>';
+    } else if(x.k==="ST"){
+      const st=m.stage, tape=st==="Run due"?'<span class="tape">Run due</span>':(st.indexOf("Running")===0?'<span class="tape cool">'+esc(st)+'</span>':'<span class="tape dim">'+esc(st)+'</span>');
+      h+='<button class="trow" type="button" data-go="still">'+vesselGlyph(x,v)+'<span class="who"><b>'+x.name+'</b><span>'+x.sub+'</span>'+tape+'</span><span class="read"><div class="vol">run '+RUN.no+'</div></span><span class="chev">'+I.chev+'</span></button>';
+    } else {
+      const pg=v.ves[x.id];
+      h+='<button class="trow" type="button" data-gauge="'+x.id+'">'+vesselGlyph(x,v)+'<span class="who"><b>'+x.name+'</b><span>'+x.sub+'</span>'+(pg>0?'<span class="tape dim">'+(x.acct?REPORTS[x.acct].short:"No account")+'</span>':'<span class="tape dim">Empty</span>')+'</span><span class="read"><div class="g">'+f1(pg)+'<small>PG</small></div>'+(pg>0?'<div class="tp">'+f1(x.proof)+' proof</div>':'')+'</span><span class="chev">'+I.chev+'</span></button>';
+    }
   });
-  return h+'</div>';
-}
-
-function sparkSVG(rs){
-  if(rs.length<2) return '<svg viewBox="0 0 300 74"><text x="0" y="40" fill="rgba(244,242,236,.45)" font-size="13" font-family="sans-serif">One reading so far</text></svg>';
-  const gs=rs.map(r=>r.reading.g), max=Math.max.apply(null,gs), min=Math.min.apply(null,gs.concat([1.008]));
-  const W=300,H=74,p=6;
-  const pts=rs.map((r,i)=>[p+i*(W-2*p)/(rs.length-1), p+(max-r.reading.g)/((max-min)||1)*(H-2*p)]);
-  const d=pts.map((q,i)=>(i?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1)).join(" ");
-  const last=pts[pts.length-1];
-  return '<svg viewBox="0 0 300 74" preserveAspectRatio="none"><path d="'+d+' L'+last[0].toFixed(1)+' '+H+' L'+p+' '+H+' Z" fill="rgba(245,165,36,.12)"/><path d="'+d+'" fill="none" stroke="#F5A524" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'+pts.map(q=>'<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="2.6" fill="#F5A524"/>').join("")+'<circle cx="'+last[0].toFixed(1)+'" cy="'+last[1].toFixed(1)+'" r="5" fill="none" stroke="#F4F2EC" stroke-width="2"/></svg>';
-}
-
-function tankScreen(v){
-  const t=TANKS[S.tank-1], m=v.meta[t.n], r=latest(v,t.n), has=m.batch!=null&&v.vol[t.n]>0;
-  const rs=v.readings[t.n].slice(-8);
-  let h='<div class="hero">'+vesselHTML(t,v,m)+'<div><h3>'+(has?esc(bname(m.batch)):"Empty")+'</h3><p>'+(has?esc(BATCH[m.batch][1])+' · batch '+m.batch+' · ':'')+t.k+', '+t.cap+' bbl</p>'+stageTape(m.stage)+'</div></div>';
-  if(has){
-    h+='<div class="stats"><div class="stat"><small>Gravity</small><b>'+(r?r.reading.g.toFixed(3):"none")+'</b><span>'+(r?fdate(r.d)+" "+r.t:"")+'</span></div>'+
-      '<div class="stat"><small>Temp</small><b class="c">'+(r?r.reading.temp+"°":"none")+'</b><span>°F</span></div>'+
-      '<div class="stat"><small>Volume</small><b>'+f2(v.vol[t.n])+'</b><span>bbl'+(m.since!=null?" · day "+(30-m.since+1):"")+'</span></div></div>';
-    h+='<div class="spark"><div class="h"><span>Gravity, last '+rs.length+' readings</span><span>'+(rs.length?rs[0].reading.g.toFixed(3)+" to "+rs[rs.length-1].reading.g.toFixed(3):"")+'</span></div>'+sparkSVG(rs)+'</div>';
-  }
-  h+='<div class="logcard"><label for="rin">Log a reading. Type it or say it.</label><div class="logrow"><input id="rin" type="text" autocomplete="off" spellcheck="false" placeholder="tank '+t.n+', gravity 1.012, 68 degrees" value="'+esc(S.text)+'"><button class="mic" id="mic" type="button" aria-label="Speak the reading">'+I.mic+'</button></div>'+
-    '<div class="listen-note" id="lnote" aria-live="polite"></div><div class="parsed" id="parsed"></div><button class="big" id="logBtn" type="button" disabled>Log reading</button></div>';
-  h+='<div class="actions">';
-  if(has) h+='<button class="big alt" type="button" data-xfer="'+t.n+'">Transfer out</button>';
-  if(t.n===7&&m.batch===224) h+='<button class="big alt" type="button" data-pack="1">Package</button>';
   h+='</div>';
-  const mine=myEntries().filter(e=>String(e.tank).split(" ").indexOf(String(t.n))>=0);
-  h+='<div class="sect">Your entries on tank '+t.n+'</div>'+(mine.length?'<div class="mine">'+mine.map(entryHTML).join("")+'</div>':'<div class="empty">Nothing from you on this tank today.</div>');
+  const full=fullBarrels(v), empty=ALLB.filter(id=>v.bmeta[id].status==="empty");
+  h+='<div class="sect">Rickhouse</div><button class="rick" type="button" data-go="barrels"><span class="stack">'+full.slice(-4).map(id=>bheadHTML(id,v)).join("")+'</span><span><b>'+full.length+' barrels in storage</b><span>'+empty.length+' empty and ready · '+due.length+' regauge'+(due.length===1?"":"s")+' due</span></span><span class="chev">'+I.chev+'</span></button>';
   return h;
 }
 
-function transferScreen(v){
-  const tr=S.tr;
-  const hasBeer=n=>v.meta[n].batch!=null&&v.vol[n]>0;
-  let h='<div class="sect">From</div><div class="pick">'+TANKS.map(t=>'<button class="ptile" type="button" data-src="'+t.n+'" aria-pressed="'+(tr.src===t.n)+'"'+(hasBeer(t.n)?'':' disabled')+'><b>'+t.n+'</b><small>'+(hasBeer(t.n)?esc(bname(v.meta[t.n].batch)):"empty")+'</small></button>').join("")+'</div>';
-  h+='<div class="sect">To</div><div class="pick">'+TANKS.map(t=>{
-    const ok=tr.src && t.n!==tr.src && !hasBeer(t.n) && v.meta[t.n].stage==="Clean" && t.cap>=tr.vol;
-    return '<button class="ptile" type="button" data-dst="'+t.n+'" aria-pressed="'+(tr.dst===t.n)+'"'+(ok?'':' disabled')+'><b>'+t.n+'</b><small>'+(hasBeer(t.n)?esc(bname(v.meta[t.n].batch)):(v.meta[t.n].stage==="Clean"?"clean":"needs CIP"))+'</small></button>';
-  }).join("")+'</div>';
-  if(tr.src){
-    const have=v.vol[tr.src], loss=r2(have-tr.vol);
-    h+='<div class="sect">Volume</div><div class="volbox"><div class="v num" id="tvol">'+f2(tr.vol)+' <small>bbl</small></div><div class="of">Tank '+tr.src+' holds '+f2(have)+' bbl</div>'+
-      '<div class="steps4"><button type="button" data-dv="-1">-1</button><button type="button" data-dv="-0.1">-0.1</button><button type="button" data-dv="0.1">+0.1</button><button type="button" data-dv="1">+1</button></div></div>'+
-      '<button class="toggle" type="button" role="switch" data-empty="1" aria-checked="'+tr.empty+'"><span class="sw"></span><span>Tank '+tr.src+' is empty after this<small>'+(tr.empty&&loss>0?f2(loss)+" bbl left behind posts as a racking loss":"Remaining beer stays in tank "+tr.src)+'</small></span></button>';
+function stepRow(label,sub,key,value,step,dec){
+  return '<div class="grow"><span class="gl">'+label+(sub?'<small>'+sub+'</small>':'')+'</span><button class="stp" type="button" data-adj="'+key+':-'+step+'" aria-label="'+label+' down">&minus;</button><output class="num">'+value.toFixed(dec==null?1:dec)+'</output><button class="stp" type="button" data-adj="'+key+':'+step+'" aria-label="'+label+' up">+</button></div>';
+}
+
+function stillScreen(v){
+  const charged=pgOf(RUN.wg,RUN.proof);
+  const rec=CUTS.map(c=>v.cuts[c.id]?v.cuts[c.id].pg:0);
+  const tot=r1(rec[0]+rec[1]+rec[2]);
+  const nextIdx=CUTS.findIndex(c=>!v.cuts[c.id]);
+  let h='<div class="run"><small class="e">Run '+RUN.no+' · whiskey</small><h3>FV2 wash into still 1</h3><p>'+fint(RUN.wg)+' gal at '+f1(RUN.proof)+' proof · <b class="num">'+f1(charged)+'</b> PG charged</p>'+
+    '<div class="cutbar" role="img" aria-label="Proof gallons by cut">'+CUTS.map((c,i)=>'<i class="h'+(i+1)+'" style="width:'+(rec[i]/charged*100).toFixed(2)+'%"></i>').join("")+'</div>'+
+    '<div class="cutleg"><span><i style="background:var(--heads)"></i>'+f1(rec[0])+'</span><span><i style="background:var(--hearts)"></i>'+f1(rec[1])+'</span><span><i style="background:var(--tails)"></i>'+f1(rec[2])+'</span><span>'+f1(tot)+' of '+f1(charged)+' PG</span></div></div>';
+  h+='<div class="cuts">';
+  CUTS.forEach((c,i)=>{
+    const ev=v.cuts[c.id], isNext=i===nextIdx, f=S.cut[c.id], pg=pgOf(f.wg,f.pr);
+    if(ev){
+      h+='<div class="cut done"><div class="ch"><span class="box">'+I.checkL+'</span><span><b>'+c.name+'</b><span>'+f1(ev.gauge.wg)+' gal at '+f1(ev.gauge.tp)+' proof</span><span class="when">Recorded '+ev.t+' · '+esc(ev.by)+'</span></span><span class="pg">'+f1(ev.pg)+'<small>PG</small></span></div>'+
+        (ev.origin==="floor"?'<div class="row2"><span class="hint" style="margin:0">'+(c.id==="hearts"?'Posted to production, line 2.':'Production line 2 and 7, to feints.')+'</span><button class="undo" type="button" data-undo="'+ev.id+'">'+I.undo+'Undo</button></div>':'')+'</div>';
+    } else if(isNext){
+      h+='<div class="cut next" id="cut-'+c.id+'"><div class="ch"><span class="box">'+(i+1)+'</span><span><b>'+c.name+'</b><span>'+c.to+'</span></span><span class="pg num">'+f1(pg)+'<small>PG</small></span></div>'+
+        stepRow("Wine gallons","in the cut","cut."+c.id+".wg",f.wg,0.5)+stepRow("Proof","true, at 60°F","cut."+c.id+".pr",f.pr,0.5)+
+        '<div class="hint">'+f1(f.wg)+' gal × '+f1(f.pr)+' proof ÷ 100 = <b>'+f1(pg)+' PG</b></div>'+
+        '<button class="big" type="button" data-cut="'+c.id+'">Record '+c.name.toLowerCase()+', '+f1(pg)+' PG</button></div>';
+    } else {
+      h+='<div class="cut later"><div class="ch"><span class="box">'+(i+1)+'</span><span><b>'+c.name+'</b><span>Target '+f1(c.d.wg)+' gal at '+f1(c.d.pr)+' proof</span></span><span class="pg">'+f1(pgOf(c.d.wg,c.d.pr))+'<small>PG</small></span></div></div>';
+    }
+  });
+  h+='</div>';
+  if(nextIdx<0){
+    h+='<div class="donecard"><b>Run '+RUN.no+' recorded. '+f1(tot)+' of '+f1(charged)+' PG collected.</b><p>Hearts, '+f1(rec[1])+' PG, are in the whiskey receiver on the production account. Heads and tails, '+f1(r1(rec[0]+rec[2]))+' PG, wait in the feints tank for the next run.</p></div>'+
+      '<button class="big" type="button" data-go="barrels" data-mode="fill">Fill barrels from these hearts</button>';
+  } else if(v.cuts.hearts){
+    h+='<p class="hint">Hearts are on the production account now. Record the tails to finish the run.</p>';
   }
-  const ok=tr.src&&tr.dst&&tr.vol>0&&tr.vol<=v.vol[tr.src];
-  h+='<button class="big" type="button" id="postXfer"'+(ok?'':' disabled')+'>'+(ok?"Move "+f2(tr.vol)+" bbl, tank "+tr.src+" to "+tr.dst:"Pick both tanks")+'</button>';
   return h;
 }
 
-function packageScreen(v){
-  const have=v.vol[7];
-  if(v.meta[7].batch!==224||have<=0) return '<div class="empty">Tank 7 has been packaged. The run is in your entries.</div>';
-  const kb=r2(S.pk.kegs*0.5), cb=r2(S.pk.cases*0.0968), tot=r2(kb+cb), loss=r2(have-tot);
-  let h='<div class="hero">'+vesselHTML(TANKS[6],v,v.meta[7])+'<div><h3>Copper Line</h3><p>Amber Lager · batch 224 · '+f2(have)+' bbl</p>'+stageTape(v.meta[7].stage)+'</div></div>';
-  h+='<div class="pk"><div><b>Half-barrel kegs</b><span>'+f2(kb)+' bbl</span></div><div class="ctl"><button class="stp" type="button" data-pkk="-1" aria-label="One keg fewer">-</button><output class="num">'+S.pk.kegs+'</output><button class="stp" type="button" data-pkk="1" aria-label="One keg more">+</button></div></div>';
-  h+='<div class="pk"><div><b>Cases, 24 x 16 oz cans</b><span>'+f2(cb)+' bbl</span></div><div class="ctl"><button class="stp" type="button" data-pkc="-10" aria-label="Ten cases fewer">-</button><output class="num">'+S.pk.cases+'</output><button class="stp" type="button" data-pkc="10" aria-label="Ten cases more">+</button></div></div>';
-  h+='<div class="sum"><span>Packaged</span><b>'+f2(tot)+' bbl</b></div>';
-  h+='<button class="toggle" type="button" role="switch" data-pkempty="1" aria-checked="'+S.pk.empty+'"><span class="sw"></span><span>Tank 7 is empty after the run<small>'+(S.pk.empty&&loss>0?f2(loss)+" bbl left behind posts as a packaging loss":"Remaining beer stays in tank 7")+'</small></span></button>';
-  const ok=tot>0&&tot<=have;
-  if(!ok) h+='<p class="warn">That is more than tank 7 holds.</p>';
-  h+='<button class="big" id="postPack" type="button"'+(ok?'':' disabled')+'>Post packaging run</button>';
-  return h;
+function scanTarget(v,mode){
+  if(mode==="fill") return ALLB.find(id=>v.bmeta[id].status==="empty")||null;
+  const full=fullBarrels(v);
+  if(mode==="regauge") return full.find(id=>DUE.indexOf(id)>=0&&!v.gauged[id])||full[0]||null;
+  return full.slice().sort((a,b)=>v.bmeta[a].fill.localeCompare(v.bmeta[b].fill))[0]||null;
 }
-
-function lotLeft(v,lot){ return r2(LOTS[lot].start-(v.lotsUsed[lot]||0)); }
-function brewScreen(v){
-  const done=BREW.filter(s=>v.steps[s.id]).length;
-  const nextIdx=BREW.findIndex(s=>!v.steps[s.id]);
-  let h='<div class="recipe"><small>Recipe · batch 231</small><h3>Porch Light Pale Ale</h3><p>15 bbl into tank 3 · OG 1.052 · 38 IBU</p><div class="prog"><i style="width:'+(done/BREW.length*100)+'%"></i></div></div><div class="steps">';
-  BREW.forEach((s,i)=>{
-    const ev=v.steps[s.id], isNext=i===nextIdx;
-    let lot="";
-    if(s.lot){ const left=lotLeft(v,s.lot); const q=x=>String(r2(x)), u=LOTS[s.lot].unit; lot='<span class="lot">'+esc(LOTS[s.lot].name)+' lot <em>'+s.lot+'</em> · '+(ev?'<em>'+q(left)+'</em> '+u+' left':'<em>'+q(left)+'</em> '+u+' on hand, <em>'+q(left-s.qty)+'</em> after')+'</span>'; }
-    h+='<div class="stepwrap"><button class="step'+(ev?" done":"")+(isNext?" next":"")+'" type="button" data-step="'+s.id+'"'+(ev||!isNext?' disabled':'')+'><span class="box">'+(ev?I.checkL:(i+1))+'</span><span><b>'+esc(s.t)+'</b><span class="tg">'+esc(s.tg)+'</span>'+lot+(s.d?'<span class="lot">'+esc(s.d)+'</span>':'')+(ev?'<span class="when">Done '+ev.t+' · '+esc(ev.by)+'</span>':'')+'<span class="cta">Tap when done</span></span></button>'+
-      (ev&&ev.origin==="floor"?'<button class="undo" type="button" data-undo="'+ev.id+'">'+I.undo+'Undo</button>':'')+'</div>';
+function barrelsScreen(v){
+  const m=S.mode;
+  let h='<div class="seg" role="group" aria-label="What to do">'+[["fill","Fill"],["regauge","Regauge"],["dump","Dump"]].map(x=>'<button type="button" data-mode="'+x[0]+'" aria-pressed="'+(m===x[0])+'">'+x[1]+'</button>').join("")+'</div>';
+  const sub={fill:"Picks up the next empty barrel",regauge:"Picks up the next barrel due",dump:"Picks up the oldest barrel"}[m];
+  h+='<button class="scan" type="button" id="scanBtn"><span class="q">'+I.qr+'</span><span><b>Scan a barrel</b><small>'+sub+'</small></span></button>';
+  let list;
+  if(m==="fill") list=ALLB.filter(id=>v.bmeta[id].status==="empty");
+  else { list=fullBarrels(v); if(m==="regauge") list.sort((a,b)=>((DUE.indexOf(b)>=0&&!v.gauged[b])-(DUE.indexOf(a)>=0&&!v.gauged[a]))); else list.sort((a,b)=>v.bmeta[a].fill.localeCompare(v.bmeta[b].fill)); }
+  h+='<div class="sect">Or pick one<span>'+list.length+' '+(m==="fill"?"empty":"in storage")+'</span></div><div class="blist">';
+  if(!list.length) h+='<div class="empty">'+(m==="fill"?"No empty barrels left. Order more from the cooperage.":"No barrels in storage.")+'</div>';
+  list.forEach(id=>{
+    const b=v.bmeta[id], due=DUE.indexOf(id)>=0&&!v.gauged[id];
+    h+='<button class="brow'+(due&&m==="regauge"?" due":"")+'" type="button" data-barrel="'+id+'" data-act-mode="'+m+'">'+bheadHTML(id,v)+'<span class="who"><b>SD-'+id+'</b><span>'+(b.status==="empty"?esc(b.coop):esc(b.kind)+' · rack '+b.rack)+'</span>'+(due?'<span class="tape warn">Regauge due</span>':'')+'</span><span class="read">'+(b.status==="full"?'<div class="g">'+f1(v.bpg[id])+'<small>PG</small></div><div class="vol">'+age(b.fill)+'</div>':'<div class="vol">new</div>')+'</span><span class="chev">'+I.chev+'</span></button>';
   });
   return h+'</div>';
 }
 
-function myEntries(){
-  return S.ledger.concat(S.outbox).filter(e=>e.origin==="floor").slice().reverse();
+function freeRacks(v){ const used={}; ALLB.forEach(id=>{ if(v.bmeta[id].status==="full") used[v.bmeta[id].rack]=1; }); return FREE_RACKS.filter(r=>!used[r]); }
+function prefill(v,id,act){
+  const b=v.bmeta[id], book=v.bpg[id];
+  if(act==="fill"){ const racks=freeRacks(v); S.g={wg:b.coop===W30?30:53,entry:125,rack:racks[0]||"C-6-1",src:"RCVW"}; return; }
+  const n=+id, tp0=(b.entry||125)+(b.kind==="Rum"?1.5:3.0);
+  const loss=act==="regauge"?(REGAUGE_LOSS[id]!=null?REGAUGE_LOSS[id]:-r1(0.3+(n%7)/10)):-r1(0.4+(n%3)/10);
+  const g=fit(r1(book+loss),tp0,76);
+  S.g={wg:g.wg,obs:g.obs,temp:g.temp,dest:b.kind==="Rum"?"PT2":"PT1"};
 }
+function prefillVessel(v,id){ const x=VES[id]; const g=fit(physical(v,id),x.proof,78); S.g={wg:g.wg,obs:g.obs,temp:g.temp}; }
+function openBarrel(id,act){
+  const v=floorView(), b=v.bmeta[id];
+  if(b.status!=="full") act="fill"; else if(act==="fill") act="regauge";
+  S.barrel=id; S.bact=act; prefill(v,id,act); S.screen="barrel";
+}
+
+function barrelScreen(v){
+  const id=S.barrel, b=v.bmeta[id], book=v.bpg[id];
+  if(b.status==="full"&&(S.g.obs==null||S.bact==="fill")){ if(S.bact==="fill") S.bact="regauge"; prefill(v,id,S.bact); }
+  if(b.status!=="full"&&S.g.entry==null){ S.bact="fill"; prefill(v,id,"fill"); }
+  const g=S.g;
+  let h='<div class="hero">'+bheadHTML(id,v,true)+'<div><h3>'+(b.status==="full"?esc(b.kind):b.status==="dumped"?"Dumped "+fiso(b.dumped):"Empty barrel")+'</h3><p>'+esc(b.coop)+'</p>'+
+    (b.status==="full"?'<span class="tape">In storage</span>':b.status==="dumped"?'<span class="tape dim">Dumped to '+(b.to==="PT2"?"PT-2":"PT-1")+'</span>':'<span class="tape ok">Ready to fill</span>')+'</div></div>';
+  h+='<div class="facts"><div><small>Rack</small><b>'+esc(b.status==="full"?b.rack:"none")+'</b></div><div><small>Filled</small><b>'+(b.fill?fdate(b.fill.slice(5))+" "+b.fill.slice(2,4):"not yet")+'</b></div><div><small>Age</small><b>'+(b.fill?age(b.fill):"none")+'</b></div>'+
+    '<div><small>Entry proof</small><b class="m">'+(b.entry?f1(b.entry):"none")+'</b></div><div><small>Fill gal</small><b class="m">'+(b.wg?f1(b.wg):"none")+'</b></div><div><small>Book PG</small><b class="m">'+f1(book)+'</b></div></div>';
+  if(b.status==="full"){
+    h+='<div class="seg two" style="margin-top:12px" role="group" aria-label="Action">'+[["regauge","Regauge"],["dump","Dump"]].map(x=>'<button type="button" data-bact="'+x[0]+'" aria-pressed="'+(S.bact===x[0])+'">'+x[1]+'</button>').join("")+'</div>';
+    const tp=tpOf(g.obs,g.temp), pg=pgOf(g.wg,tp), diff=r1(pg-book);
+    h+='<div class="gcard"><span class="glbl">'+(S.bact==="dump"?"Dump gauge":"Regauge")+', as read at the barrel</span>'+
+      stepRow("Wine gallons","","g.wg",g.wg,0.5)+stepRow("Proof","observed","g.obs",g.obs,0.5)+stepRow("Temperature","°F","g.temp",g.temp,1,0)+
+      '<div class="result"><div><div class="dl" style="text-align:left">Proof gallons</div><div class="big-n">'+f1(pg)+'<small>PG</small></div></div><div><div class="dl">vs book '+f1(book)+'</div><div class="diff '+(diff<0?"neg":diff>0?"pos":"zero")+'">'+sgn(diff)+'</div></div>'+
+      '<div class="f">'+f1(g.wg)+' gal × '+f1(tp)+' true proof ÷ 100</div><div class="f2">True proof = observed less 0.25 per °F over 60. Simplified gauging for the prototype.</div></div>';
+    if(S.bact==="dump"){
+      h+='<span class="glbl">Dump into</span><div class="chips">'+["PT1","PT2"].map(t=>'<button class="chipb" type="button" data-dest="'+t+'" aria-pressed="'+(g.dest===t)+'">'+(t==="PT1"?"PT-1":"PT-2")+'<small>'+(t==="PT1"?"whiskey":"rum")+'</small></button>').join("")+'</div>';
+      h+='<button class="big" type="button" id="postDump"'+(g.wg>0?'':' disabled')+'>Dump to '+(g.dest==="PT1"?"PT-1":"PT-2")+', '+f1(pg)+' PG</button>';
+      h+='<p class="hint">Moves <b>'+f1(pg)+' PG</b> from storage to processing.'+(diff<0?' The '+f1(-diff)+' PG difference posts as a storage loss.':diff>0?' The '+f1(diff)+' PG difference posts as a gain.':'')+'</p>';
+    } else {
+      h+='<button class="big" type="button" id="postRegauge">Post regauge'+(diff?', '+sgn(diff)+' PG':'')+'</button>';
+      h+='<p class="hint">'+(diff<0?'The barrel lost <b>'+f1(-diff)+' PG</b> since its last gauge. It posts to storage, line 9.':diff>0?'The barrel gained <b>'+f1(diff)+' PG</b>. It posts to storage, line 4.':'Matches the book. The gauge is recorded with no difference.')+'</p>';
+    }
+    h+='</div>';
+  } else {
+    const src=v.ves.RCVW, pg=pgOf(g.wg,g.entry), racks=freeRacks(v), ok=pg>0&&pg<=src;
+    h+='<div class="gcard"><span class="glbl">Fill from the whiskey receiver, '+f1(src)+' PG of hearts</span>'+
+      stepRow("Wine gallons","into the barrel","g.wg",g.wg,0.5)+stepRow("Entry proof","true, at 60°F","g.entry",g.entry,0.5)+
+      '<span class="glbl">Rack</span><div class="chips">'+(racks.length?racks:["C-6-1"]).map(r=>'<button class="chipb" type="button" data-rack="'+r+'" aria-pressed="'+(g.rack===r)+'">'+r+'</button>').join("")+'</div>'+
+      '<div class="result"><div><div class="dl" style="text-align:left">Proof gallons</div><div class="big-n">'+f1(pg)+'<small>PG</small></div></div><div><div class="dl">Fill date</div><div class="diff zero" style="font-size:16px">Nov 30</div></div><div class="f">'+f1(g.wg)+' gal × '+f1(g.entry)+' proof ÷ 100</div></div>'+
+      (ok?'':'<p class="warn">That is more than the receiver holds.</p>')+
+      '<button class="big" type="button" id="postFill"'+(ok?'':' disabled')+'>Fill SD-'+id+', '+f1(pg)+' PG</button>'+
+      '<p class="hint">Moves <b>'+f1(pg)+' PG</b> from production to storage. Hearts are cut to entry proof with water, so proof gallons stay the same.</p></div>';
+  }
+  const hist=v.bhist[id].slice().reverse();
+  h+='<div class="sect">This barrel in the ledger</div>'+(hist.length?'<div class="hist">'+hist.map(e=>'<div><span class="d">'+fdate(e.d)+'</span><span>'+esc(e.title||e.type)+(S.outbox.indexOf(e)>=0?' <span class="st q" style="font-size:10px;padding:1px 5px;border-radius:3px">queued</span>':'')+'</span><span class="v">'+(e.pg!=null?f1(e.pg):"")+'</span></div>').join("")+'</div>':'<div class="empty">'+(b.status==="full"?"Opening balance from the October close.":"Nothing yet. This barrel is new.")+'</div>');
+  return h;
+}
+
+function gaugeScreen(v){
+  const id=S.gv, x=VES[id], g=S.g, tp=tpOf(g.obs,g.temp), pg=pgOf(g.wg,tp), led=v.ves[id], diff=r1(pg-led);
+  let h='<div class="sect">Vessel</div><div class="vpick">'+VESSELS.filter(q=>q.k!=="FV"&&q.k!=="ST").map(q=>'<button class="ptile" type="button" data-gauge="'+q.id+'" aria-pressed="'+(q.id===id)+'"><b>'+q.name.replace("Receiver, ","Receiver ").replace("Proofing tank ","PT-")+'</b><small>'+f1(v.ves[q.id])+' PG</small></button>').join("")+'</div>';
+  h+='<div class="gcard"><span class="glbl">'+x.name+' · '+(x.acct?REPORTS[x.acct].short+" account":"not in an account")+'</span>'+
+    stepRow("Wine gallons","by the sight glass","g.wg",g.wg,0.5)+stepRow("Proof","observed","g.obs",g.obs,0.5)+stepRow("Temperature","°F","g.temp",g.temp,1,0)+
+    '<div class="result"><div><div class="dl" style="text-align:left">Proof gallons</div><div class="big-n">'+f1(pg)+'<small>PG</small></div></div><div><div class="dl">vs ledger '+f1(led)+'</div><div class="diff '+(diff<0?"neg":diff>0?"pos":"zero")+'">'+sgn(diff)+'</div></div>'+
+    '<div class="f">'+f1(g.wg)+' gal × '+f1(tp)+' true proof ÷ 100</div><div class="f2">True proof = observed less 0.25 per °F over 60. Simplified gauging for the prototype.</div></div>'+
+    '<button class="big" type="button" id="postGauge">Post gauge'+(diff?', '+sgn(diff)+' PG':'')+'</button>'+
+    '<p class="hint">'+(diff&&x.acct?'The difference posts as a '+(diff<0?"loss":"gain")+' on the '+REPORTS[x.acct].short.toLowerCase()+' account, line '+(x.acct==="p"?8:6)+'.':diff?'Feints are not in an account. The gauge is recorded for the next run.':'Matches the ledger. The gauge is recorded with no difference.')+'</p></div>';
+  return h;
+}
+
+function myEntries(){ return S.ledger.concat(S.outbox).filter(e=>e.origin==="floor").slice().reverse(); }
 function entryHTML(e){
-  const all=S.ledger.concat(S.outbox);
-  const rev=all.find(x=>x.reverses===e.id);
-  const queued=S.outbox.indexOf(e)>=0;
-  const st= rev?'<span class="st r">Reversed</span>':(queued?'<span class="st q">Queued on phone</span>':'<span class="st s">In ledger #'+e.seq+'</span>');
+  const all=S.ledger.concat(S.outbox), rev=all.find(x=>x.reverses===e.id), queued=S.outbox.indexOf(e)>=0;
+  const st=rev?'<span class="st r">Reversed</span>':(queued?'<span class="st q">Queued on phone</span>':'<span class="st s">In ledger #'+e.seq+'</span>');
   return '<div class="entry'+(rev?" reversed":"")+'"><div><b>'+esc(e.title||e.type)+'</b><span>'+e.t+(e.sub?' · '+esc(e.sub):'')+'</span>'+st+'</div>'+
     (!rev&&!e.reverses?'<button class="undo" type="button" data-undo="'+e.id+'">'+I.undo+'Undo</button>':'')+'</div>';
 }
 function entriesScreen(){
   const q=S.outbox.length, mine=myEntries();
   let h='<div class="sect">Outbox</div><div class="empty" style="text-align:left">'+(q?'<b style="color:var(--tape-yellow)">'+q+' waiting.</b> '+(S.online?"Sending now.":"They go to the ledger as soon as the phone is back online."):'Nothing waiting. Every entry from this phone is in the ledger.')+'</div>';
-  h+='<div class="sect">Today</div>'+(mine.length?'<div class="mine">'+mine.map(entryHTML).join("")+'</div>':'<div class="empty">Log a reading, a transfer or a brew step and it shows here, with undo.</div>');
+  h+='<div class="sect">Today</div>'+(mine.length?'<div class="mine">'+mine.map(entryHTML).join("")+'</div>':'<div class="empty">Record a cut, fill a barrel or post a gauge and it shows here, with undo.</div>');
   return h;
 }
 
-/* ---------------- reading parser ---------------- */
-function parseLine(s){
-  const t=(s||"").toLowerCase();
-  let tank=null,g=null,temp=null,m;
-  m=t.match(/\b(?:tank|fv|bt|vessel|number)\s*#?\s*(\d{1,2})\b/); if(m) tank=+m[1];
-  m=t.match(/\b(?:gravity|grav|sg)\s*(?:is|of|at|=)?\s*(1[.,]\d{3}|10\d{2}|\d\.\d+)/);
-  if(m){ let x=m[1].replace(",","."); if(x.indexOf(".")<0) x=x[0]+"."+x.slice(1); g=parseFloat(x); }
-  else { m=t.match(/\b(1\.0\d{2})\b/); if(m) g=parseFloat(m[1]); }
-  m=t.match(/(\d{2,3}(?:\.\d)?)\s*(?:degrees?|deg\b|°|f\b|fahrenheit)/) || t.match(/\b(?:temp(?:erature)?)\s*(?:is|of|at|=)?\s*(\d{2,3}(?:\.\d)?)/);
-  if(m) temp=parseFloat(m[1]);
-  if(tank!=null&&(tank<1||tank>8)) tank=null;
-  if(g!=null&&(g<0.990||g>1.130)) g=null;
-  if(temp!=null&&(temp<28||temp>212)) temp=null;
-  return {tank,g,temp};
-}
-window.__parseLine=parseLine;
-function updateParse(){
-  const inp=$("rin"); if(!inp) return;
-  const p=parseLine(inp.value);
-  const tank=p.tank!=null?p.tank:(inp.value.trim()?S.tank:null);
-  const chip=(lbl,val,show)=>'<div class="pchip '+(val!=null?"ok":"miss")+'"><small>'+lbl+'</small><b>'+(val!=null?show:"missing")+'</b></div>';
-  $("parsed").innerHTML=chip("Tank",tank,tank)+chip("Gravity",p.g,p.g!=null?p.g.toFixed(3):"")+chip("Temp",p.temp,p.temp+"°F");
-  const ok=tank!=null&&(p.g!=null||p.temp!=null);
-  const b=$("logBtn"); b.disabled=!ok; b.textContent= ok?("Log reading on tank "+tank):"Log reading";
-}
-
 /* ---------------- posting ---------------- */
-function snapMeta(v,tanks){ const o={}; tanks.forEach(n=>o[n]=Object.assign({},v.meta[n])); return o; }
+function snap(src,keys){ const o={}; keys.forEach(k=>o[k]=Object.assign({},src[k])); return o; }
 function post(o){
-  const e=Object.assign({id:"f"+(++uid),d:"11-30",t:nextTime(),lines:{},tanks:{},origin:"floor"},MAYA,o);
+  const e=Object.assign({id:"f"+(++uid),d:"11-30",t:nextTime(),lines:{},vessels:{},barrels:{},origin:"floor"},KAI,o);
   if(S.closed) e.dec=true;
-  S.outbox.push(e);
-  showToast(e);
-  renderFloor();
+  S.outbox.push(e); showToast(e); renderFloor();
   if(S.online) sync();
   return e;
 }
 function deskPost(o){
-  const e=Object.assign({id:"d"+(++uid),d:"11-30",t:nextTime(),lines:{},tanks:{},origin:"desk"},DANA,o);
+  const e=Object.assign({id:"d"+(++uid),d:"11-30",t:nextTime(),lines:{},vessels:{},barrels:{},origin:"desk"},DANA,o);
+  if(S.closed) e.dec=true;
   e.seq=S.seq++; S.ledger.push(e); arrived(e); renderDesk(); renderFloor();
 }
-function negate(obj){ const o={}; Object.keys(obj||{}).forEach(k=>o[k]=r2(-obj[k])); return o; }
+function negate(obj){ const o={}; Object.keys(obj||{}).forEach(k=>o[k]=r1(-obj[k])); return o; }
 function undo(id){
-  const all=S.ledger.concat(S.outbox);
-  const e0=all.find(x=>x.id===id); if(!e0) return;
-  const group=e0.group?all.filter(x=>x.group===e0.group&&!x.reverses):[e0];
-  group.forEach(e=>{ if(all.some(x=>x.reverses===e.id)) return; reverseOne(e); });
+  const all=S.ledger.concat(S.outbox), e=all.find(x=>x.id===id);
+  if(!e||all.some(x=>x.reverses===id)) return;
+  post({type:"Reversal",title:"Undo: "+(e.title||e.type),sub:e.seq?"reverses #"+e.seq:"reverses a queued entry",reverses:e.id,ref:e.ref,barrel:e.barrel,pg:e.pg,rep:e.rep,
+    lines:negate(e.lines),vessels:negate(e.vessels),barrels:negate(e.barrels),vset:e.vprev||null,bset:e.bprev||null,detail:"Reversal of "+(e.seq?"#"+e.seq:"a queued entry")+", "+(e.title||e.type)});
 }
-function reverseOne(e){
-  const lotUse={}; Object.keys(e.lotUse||{}).forEach(k=>lotUse[k]=-e.lotUse[k]);
-  post({type:"Reversal",title:"Undo: "+(e.title||e.type),sub:e.seq?"reverses #"+e.seq:"reverses a queued entry",reverses:e.id,revSeq:e.seq||null,batch:e.batch,tank:e.tank,bbl:e.bbl,
-    lines:negate(e.lines),tanks:negate(e.tanks),metaSet:e.metaPrev||null,lotUse:lotUse,detail:"Reversal of "+(e.seq?"#"+e.seq:"queued entry")+", "+(e.title||e.type)});
-}
-
-function logReading(){
-  const inp=$("rin"); const p=parseLine(inp.value);
-  const tank=p.tank!=null?p.tank:S.tank;
-  const v=floorView(); const prev=latest(v,tank);
-  const g=p.g!=null?p.g:(prev?prev.reading.g:null), temp=p.temp!=null?p.temp:(prev?prev.reading.temp:null);
-  post({type:"Reading",title:"Reading, tank "+tank,sub:(g!=null?g.toFixed(3):"")+" · "+temp+"°F",tank,batch:v.meta[tank].batch,bbl:null,reading:{g,temp},detail:"Gravity "+(g!=null?g.toFixed(3):"none")+", "+temp+"°F",heard:inp.value});
-  S.text=""; if(tank!==S.tank) S.tank=tank;
-  renderFloor();
-}
-function postTransfer(){
-  const v=floorView(), tr=S.tr, src=tr.src, dst=tr.dst, vol=r2(tr.vol), m=v.meta[src];
-  const loss=tr.empty?r2(v.vol[src]-vol):0;
-  const metaSet={}; metaSet[dst]={batch:m.batch,stage:TANKS[dst-1].k==="BT"?"Carbonating":"Conditioning",since:m.since};
-  if(tr.empty) metaSet[src]={batch:null,stage:"Needs CIP"};
-  const tanks={}; tanks[src]=-vol; tanks[dst]=vol;
-  const gid="g"+(++uid);
-  post({group:gid,type:"Transfer",title:"Transfer, tank "+src+" to "+dst,sub:f2(vol)+" bbl",tank:src+" to "+dst,batch:m.batch,bbl:vol,lines:{19:vol},tanks,metaSet,metaPrev:snapMeta(v,[src,dst]),detail:bname(m.batch)+", "+f2(vol)+" bbl"});
-  if(loss>0){ const t2={}; t2[src]=-loss; post({group:gid,type:"Loss, racking",title:"Racking loss, tank "+src,sub:f2(loss)+" bbl",tank:src,batch:m.batch,bbl:loss,lines:{10:loss},tanks:t2,detail:"Left in tank "+src+" after transfer"}); }
-  S.tr={src:null,dst:null,vol:0,empty:true};
-  renderFloor();
-}
-function postPack(){
-  const v=floorView(), have=v.vol[7];
-  const kb=r2(S.pk.kegs*0.5), cb=r2(S.pk.cases*0.0968), loss=S.pk.empty?r2(have-kb-cb):0, group="g"+(++uid);
-  if(kb>0) post({group,metaPrev:snapMeta(v,[7]),type:"Packaging, kegs",title:"Kegged "+S.pk.kegs+" half-barrels",sub:"tank 7 · "+f2(kb)+" bbl",tank:7,batch:224,bbl:kb,lines:{6:kb,13:kb},tanks:{7:-kb},detail:S.pk.kegs+" half-barrel kegs"});
-  if(cb>0) post({group,type:"Packaging, cans",title:"Canned "+S.pk.cases+" cases",sub:"tank 7 · "+f2(cb)+" bbl",tank:7,batch:224,bbl:cb,lines:{7:cb,13:cb},tanks:{7:-cb},detail:S.pk.cases+" cases, 24 x 16 oz"});
-  if(loss>0) post({group,type:"Loss, packaging",title:"Packaging loss, tank 7",sub:f2(loss)+" bbl",tank:7,batch:224,bbl:loss,lines:{10:loss},tanks:{7:-loss},metaSet:{7:{batch:null,stage:"Needs CIP"}},metaPrev:snapMeta(v,[7]),detail:"Left in tank 7 after the run"});
-  else if(S.pk.empty) post({group,type:"Stage change",title:"Tank 7 emptied",tank:7,batch:224,bbl:null,metaSet:{7:{batch:null,stage:"Needs CIP"}},metaPrev:snapMeta(v,[7])});
-  S.screen="tanks"; renderFloor();
-}
-function doStep(id){
-  const s=BREW.find(x=>x.id===id), v=floorView();
-  const o={type:"Brew step",title:s.t,sub:s.tg,step:id,batch:231,tank:3,bbl:null,detail:s.t+", "+s.tg};
-  if(s.lot){ o.type="Lot deducted"; o.lotUse={}; o.lotUse[s.lot]=s.qty; o.title=LOTS[s.lot].name+" lot "+s.lot+", "+s.qty+" "+LOTS[s.lot].unit; o.detail=o.title; o.sub="brew 231"; }
-  if(s.bbl){ o.type="Brew"; o.bbl=s.bbl; o.lines={2:s.bbl}; o.tanks={3:s.bbl}; o.metaSet={3:{batch:231,stage:"Fermenting",since:30}}; o.metaPrev=snapMeta(v,[3]); o.title="Knocked out to tank 3"; o.sub=f2(s.bbl)+" bbl"; o.detail="Porch Light, "+f2(s.bbl)+" bbl at 66°F"; }
-  if(s.og){ o.type="Reading"; o.reading={g:s.og[0],temp:s.og[1]}; o.title="Original gravity, tank 3"; o.sub="1.052 · 66°F"; o.detail="Gravity 1.052, 66°F"; }
+function recordCut(cid){
+  const v=floorView(), c=CUTS.find(x=>x.id===cid), f=S.cut[cid], pg=pgOf(f.wg,f.pr);
+  const o={type:"Still run, "+cid,title:c.name+" cut, run "+RUN.no,sub:f1(pg)+" PG · "+f1(f.wg)+" gal at "+f1(f.pr),cut:cid,ref:"Still 1 · run "+RUN.no,pg,gauge:{wg:f.wg,tp:f.pr},rep:"p",
+    detail:f1(f.wg)+" gal at "+f1(f.pr)+" proof, "+c.to};
+  if(cid==="hearts"){ o.lines={p2:pg}; o.vessels={RCVW:pg}; }
+  else { o.lines={p2:pg,p7:pg}; o.vessels={FNT:pg}; }
+  if(cid==="heads"){ o.vset={FV2:{stage:"Needs cleaning",wash:null},ST1:{stage:"Running, run "+RUN.no}}; o.vprev=snap(v.vmeta,["FV2","ST1"]); }
+  if(cid==="tails"){ o.vset={ST1:{stage:"Run "+RUN.no+" done"}}; o.vprev=snap(v.vmeta,["ST1"]); }
   post(o);
+}
+function postFill(){
+  const v=floorView(), id=S.barrel, g=S.g, pg=pgOf(g.wg,g.entry), b=v.bmeta[id];
+  const bs={}; bs[id]={status:"full",kind:"Whiskey",coop:b.coop,rack:g.rack,fill:"2026-11-30",entry:g.entry,wg:g.wg};
+  const bar={}; bar[id]=pg;
+  S.screen="barrels"; S.mode="fill";
+  post({type:"Barrel filled",title:"Filled SD-"+id,sub:f1(pg)+" PG · rack "+g.rack,barrel:id,ref:"SD-"+id,pg,lines:{p5:pg,s2:pg,s11:1},vessels:{RCVW:-pg},barrels:bar,bset:bs,bprev:snap(v.bmeta,[id]),gauge:{wg:g.wg,tp:g.entry},rep:"s",
+    detail:f1(g.wg)+" gal at "+f1(g.entry)+" proof, run "+RUN.no+" hearts, rack "+g.rack});
+  S.screen="barrels"; S.mode="fill"; renderFloor(); $("content").scrollTop=0;
+}
+function postRegauge(){
+  const v=floorView(), id=S.barrel, g=S.g, tp=tpOf(g.obs,g.temp), pg=pgOf(g.wg,tp), book=v.bpg[id], diff=r1(pg-book);
+  const bar={}; bar[id]=diff; S.screen="barrels"; S.mode="regauge";
+  post({type:"Regauge",title:"Regauged SD-"+id,sub:(diff?sgn(diff)+" PG":"no difference")+" · "+f1(pg)+" PG",barrel:id,ref:"SD-"+id,pg:Math.abs(diff),lines:diff<0?{s9:-diff}:diff>0?{s4:diff}:{},barrels:bar,gauge:{wg:g.wg,obs:g.obs,temp:g.temp,tp,pg},rep:"s",
+    detail:f1(g.wg)+" gal, "+f1(g.obs)+" proof at "+g.temp+"°F, "+f1(pg)+" PG against book "+f1(book)});
+  S.screen="barrels"; S.mode="regauge"; renderFloor(); $("content").scrollTop=0;
+}
+function postDump(){
+  const v=floorView(), id=S.barrel, g=S.g, tp=tpOf(g.obs,g.temp), pg=pgOf(g.wg,tp), book=v.bpg[id], diff=r1(pg-book);
+  const bar={}; bar[id]=-book; const ves={}; ves[g.dest]=pg;
+  const ln={s6:pg,r2:pg}; if(diff<0) ln.s9=-diff; if(diff>0) ln.s4=diff;
+  const bs={}; bs[id]=Object.assign({},v.bmeta[id],{status:"dumped",dumped:"2026-11-30",to:g.dest});
+  S.screen="barrels"; S.mode="dump";
+  post({type:"Barrel dumped",title:"Dumped SD-"+id+" to "+(g.dest==="PT1"?"PT-1":"PT-2"),sub:f1(pg)+" PG"+(diff?" · "+sgn(diff)+" at dump":""),barrel:id,ref:"SD-"+id+" to "+(g.dest==="PT1"?"PT-1":"PT-2"),pg,lines:ln,barrels:bar,vessels:ves,bset:bs,bprev:snap(v.bmeta,[id]),gauge:{wg:g.wg,obs:g.obs,temp:g.temp,tp,pg},rep:"r",
+    detail:"Dump gauge "+f1(g.wg)+" gal, "+f1(g.obs)+" proof at "+g.temp+"°F, "+f1(pg)+" PG, book "+f1(book)});
+  S.screen="barrels"; S.mode="dump"; renderFloor(); $("content").scrollTop=0;
+}
+function postGauge(){
+  const v=floorView(), id=S.gv, x=VES[id], g=S.g, tp=tpOf(g.obs,g.temp), pg=pgOf(g.wg,tp), led=v.ves[id], diff=r1(pg-led);
+  const ves={}; ves[id]=diff; const ln={};
+  if(diff&&x.acct==="p") ln.p8=-diff; if(diff&&x.acct==="r") ln.r6=-diff;
+  post({type:diff&&x.acct?(diff<0?"Gauge, loss":"Gauge, gain"):"Gauge",title:"Gauged "+x.name.toLowerCase(),sub:f1(pg)+" PG"+(diff?" · "+sgn(diff):""),ref:x.name,pg:diff?Math.abs(diff):pg,lines:ln,vessels:ves,clearsTruth:TRUTH[id]?id:null,gauge:{wg:g.wg,obs:g.obs,temp:g.temp,tp,pg},rep:x.acct||null,
+    detail:f1(g.wg)+" gal, "+f1(g.obs)+" proof at "+g.temp+"°F, "+f1(pg)+" PG against ledger "+f1(led)});
+  prefillVessel(floorView(),id); renderFloor();
 }
 
 /* ---------------- sync with flying chips ---------------- */
@@ -895,11 +1123,10 @@ function flyChip(e){
     const from=$("tabbar"), to=$("feedList");
     const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if(!from||!to||reduce){ setTimeout(res,reduce?40:0); return; }
-    const a=$("tabbar").getBoundingClientRect(), b=to.getBoundingClientRect();
-    const chip=document.createElement("div"); chip.className="chip";
-    chip.innerHTML='<i></i>'+esc(e.title||e.type);
+    const a=from.getBoundingClientRect(), b=to.getBoundingClientRect();
+    const chip=document.createElement("div"); chip.className="chip"; chip.innerHTML='<i></i>'+esc(e.title||e.type);
     document.body.appendChild(chip);
-    const x0=a.left+a.width/2-80, y0=a.top-30, x1=b.left+20, y1=b.top+6;
+    const x0=a.left+a.width/2-80, y0=a.top-30, x1=Math.min(b.left+20,window.innerWidth-260), y1=b.top+6;
     chip.style.left=x0+"px"; chip.style.top=y0+"px";
     const dx=x1-x0, dy=y1-y0;
     const anim=chip.animate([
@@ -918,191 +1145,212 @@ async function sync(){
     const e=S.outbox[0];
     await flyChip(e);
     if(S.outbox[0]!==e) continue;
-    S.outbox.shift();
-    e.seq=S.seq++;
-    S.ledger.push(e);
-    arrived(e);
-    renderDesk();
-    refreshFloorQuiet();
+    S.outbox.shift(); e.seq=S.seq++; S.ledger.push(e);
+    arrived(e); renderDesk(); renderFloor();
     await new Promise(r=>setTimeout(r,120));
   }
   S.syncing=false; renderChrome();
-  const b=$("obadge"); if(b&&!S.outbox.length){ b.hidden=true; }
-}
-function refreshFloorQuiet(){
-  // keep the reading input intact while typing
-  if(S.screen==="tank"){ const inp=$("rin"); if(inp) S.text=inp.value; const focused=document.activeElement===inp; renderFloor(); if(focused){ const n=$("rin"); n.focus(); n.setSelectionRange(n.value.length,n.value.length);} }
-  else renderFloor();
 }
 function arrived(e){
-  S.newIds={}; S.newIds[e.id]=1; S.flash={};
-  if(!e.dec) Object.keys(e.lines||{}).forEach(k=>{
-    const n=+k; S.flash[n]=1; S.delta[n]={v:e.lines[k],until:Date.now()+7000};
-    if(n<=4){ S.flash[5]=1; S.flash[11]=1; }
-    else if(n<=10){ S.flash[11]=1; }
-    else if(n<=17){ S.flash[18]=1; }
-  });
-  clearTimeout(arrived._t); arrived._t=setTimeout(()=>{ S.flash={}; S.newIds={}; renderDesk(true); },7200);
+  S.newIds={}; S.newIds[e.id]=1; S.flash={}; S.acctFlash={};
+  if(!e.dec){
+    const reps={};
+    Object.keys(e.lines||{}).forEach(k=>{
+      const rep=k[0], n=+k.slice(1); reps[rep]=1;
+      S.flash[k]=1; S.delta[k]={v:e.lines[k],until:Date.now()+7000};
+      dependents(rep,n).forEach(m=>S.flash[rep+m]=1);
+    });
+    if(e.bset) S.flash.s12=1;
+    Object.keys(reps).forEach(r=>{ S.changed[r]=Date.now()+7000; S.acctFlash[r]=1; });
+    if(e.rep&&reps[e.rep]&&!S.drawer) S.rep=e.rep;
+  }
+  clearTimeout(arrived._t); arrived._t=setTimeout(()=>{ S.flash={}; S.newIds={}; S.acctFlash={}; renderDesk(true); },7200);
 }
 
 /* ---------------- desk ---------------- */
 function checklist(v){
-  const L=v.lines;
-  const counted=S.ledger.some(e=>e.type==="Month-end count");
-  const ex1=!v.clears.t6 && v.vol[6]>0;
-  const ex2=!v.clears.citra;
-  const pos=!!v.clears.sq4;
-  const gauge=n=> r2(v.vol[n]+((n===6&&ex1)?-0.40:0));
-  const vessels=TANKS.map(t=>({t,ledger:v.vol[t.n],gauge:gauge(t.n),diff:r2(gauge(t.n)-v.vol[t.n])}));
-  const consOK=vessels.every(x=>Math.abs(x.diff)<0.005) && Math.abs(lineValue(L,11)-r2(TANKS.reduce((a,t)=>a+v.vol[t.n],0)))<0.005;
-  return {counted,ex1,ex2,exOK:!ex1&&!ex2,pos,consOK,vessels,
-    ready:[counted,!ex1&&!ex2,pos,consOK].filter(Boolean).length};
+  const vals=allVals(v);
+  const counted=S.ledger.some(e=>e.type==="Month-end inventory");
+  const ex1=!v.clears["truth:PT1"], ex2=!v.clears.sq;
+  const bottledPhys=r1(vals.r12-(ex2?SQ_WAIT:0));
+  const rcv=r1(v.ves.RCVW+v.ves.RCVR), bsum=r1(fullBarrels(v).reduce((a,id)=>a+v.bpg[id],0));
+  const pts=r1(physical(v,"PT1")+physical(v,"PT2"));
+  const xfer=[["p",5,"s",2],["p",6,"r",3],["s",6,"r",2],["s",7,"p",3]].map(x=>({a:x,ok:Math.abs(vals[x[0]+x[1]]-vals[x[2]+x[3]])<0.05}));
+  const cons={
+    p:Math.abs(vals.p9-rcv)<0.05&&xfer.every(x=>x.ok),
+    s:Math.abs(vals.s10-bsum)<0.05,
+    r:Math.abs(vals.r7-pts)<0.05&&Math.abs(vals.r12-bottledPhys)<0.05
+  };
+  const due=DUE.filter(id=>!v.gauged[id]);
+  const consOK=cons.p&&cons.s&&cons.r;
+  return {vals,counted,ex1,ex2,exOK:!ex1&&!ex2,cons,consOK,due,regOK:!due.length,rcv,bsum,pts,bottledPhys,xfer,
+    ready:[counted,!ex1&&!ex2,consOK,!due.length].filter(Boolean).length};
 }
 
 function renderDesk(noFlash){
-  const v=deskView();
-  const ck=checklist(v);
-  const L=S.closed?S.closed.lines:v.lines;
-  const desk=$("desk"); desk.classList.toggle("closed",!!S.closed);
-  const segs=[ck.counted,ck.exOK,ck.pos,ck.consOK].map(b=>'<i class="'+(b||S.closed?"on":"")+'"></i>').join("");
-  let h='<div class="dhead"><div class="t"><div class="eyebrow">Period close · Sample Brewing Co.</div><h1>November 2026</h1><p>Nov 1 to 30 · '+S.ledger.length+' ledger entries · draft updates as entries arrive</p></div>'+
-    '<div class="ready">'+(S.closed?'<span class="stamp">'+I.checkL+' Closed '+S.closed.t+' by Dana K. Ready to review and file.</span>':'<div class="segs" aria-hidden="true">'+segs+'</div><span class="lbl">'+ck.ready+' of 4 ready</span><button class="btn" type="button" id="closeBtn"'+(ck.ready===4?'':' disabled')+'>Close November</button>')+'</div></div>';
+  const v=deskView(), ck=checklist(v), V=S.closed?S.closed.vals:ck.vals, now=Date.now();
+  $("desk").classList.toggle("closed",!!S.closed);
+  const segs=[ck.counted,ck.exOK,ck.consOK,ck.regOK].map(b=>'<i class="'+(b||S.closed?"on":"")+'"></i>').join("");
+  let h='<div class="dhead"><div class="t"><div class="eyebrow">Period close · Sample Distilling Co.</div><h1>November 2026</h1><p>Nov 1 to 30 · '+S.ledger.length+' ledger entries · drafts update as entries arrive</p></div>'+
+    '<div class="ready">'+(S.closed?'<span class="stamp" id="closedStamp">'+I.checkL+' Closed '+S.closed.t+' by Dana K. Ready to review and file.</span>':'<div class="segs" aria-hidden="true">'+segs+'</div><span class="lbl">'+ck.ready+' of 4 ready</span><button class="btn" type="button" id="closeBtn"'+(ck.ready===4?'':' disabled')+'>Close November</button>')+'</div></div>';
 
-  const card=(ok,title,body,acts)=>'<div class="ck '+(ok?"ok":"no")+'"><div class="h"><span class="ico">'+(ok?I.check:I.bang)+'</span>'+title+'</div><p>'+body+'</p>'+(acts&&!S.closed?'<div class="acts">'+acts+'</div>':'')+'</div>';
-  const countEv=S.ledger.find(e=>e.type==="Month-end count");
+  const card=(ok,title,body,acts)=>'<div class="ck '+(ok||S.closed?"ok":"no")+'"><div class="h"><span class="ico">'+(ok||S.closed?I.check:I.bang)+'</span>'+title+'</div>'+body+(acts&&!S.closed?'<div class="acts">'+acts+'</div>':'')+'</div>';
+  const inv=S.ledger.find(e=>e.type==="Month-end inventory");
   h+='<div class="checks">'+
-    card(ck.counted,"Counts posted",ck.counted?'Posted Nov 30, '+countEv.t+' by <b>Jon T.</b> 8 vessels and the cold room.':'Waiting for the month-end count.','')+
-    card(ck.exOK,"Exceptions cleared",ck.exOK?'No open exceptions.':[
-        ck.ex1?'<b>Tank 6</b> dip reads 0.40 bbl under the ledger.':'',
-        ck.ex2?'<b>Citra 22-118</b> count is 1 lb under the ledger.':''].filter(Boolean).join(" "),
-      (ck.ex1?'<button class="btn sm line" type="button" data-act="ex1">Post 0.40 bbl loss</button>':'')+(ck.ex2?'<button class="btn sm line" type="button" data-act="ex2">Accept count</button>':''))+
-    card(ck.pos,"POS reconciled",ck.pos?'All 4 Square batches match taproom removals.':'3 of 4 Square batches matched. <b>Nov 23 to 29</b> is waiting, 4.10 bbl.',ck.pos?'':'<button class="btn sm line" type="button" data-act="pos">Match batch</button>')+
-    card(ck.consOK,"Conservation, every vessel",ck.consOK?'All 8 vessels balance. Line 11 equals the sum of the tanks.':(ck.vessels.filter(x=>Math.abs(x.diff)>=0.005).length)+' of 8 vessels off. Tank 6 is short 0.40 bbl.','<button class="linkbtn" type="button" data-act="cons">Open vessel check</button>')+
+    card(ck.counted,"Counts posted",'<p>'+(ck.counted?'Posted Nov 30, '+inv.t+' by <b>Noa P.</b> Barrels, proofing tanks and case goods.':'Waiting for the month-end inventory.')+'</p>','')+
+    card(ck.exOK,"Exceptions cleared",'<p>'+(ck.exOK?'No open exceptions.':[ck.ex1?'<b>PT-1</b> gauges 0.8 PG under the ledger.':'',ck.ex2?'<b>Square, Nov 22 to 28</b> not matched, '+f1(SQ_WAIT)+' PG.':''].filter(Boolean).join(" "))+'</p>',
+      (ck.ex1?'<button class="btn sm line" type="button" data-act="ex1">Post 0.8 PG loss</button>':'')+(ck.ex2?'<button class="btn sm line" type="button" data-act="ex2">Match batch</button>':''))+
+    card(ck.consOK,"Conservation",'<div class="pills">'+["p","s","r"].map(r=>'<span class="'+(ck.cons[r]?"y":"n")+'">'+REPORTS[r].short+'</span>').join("")+'</div><p>Opening plus in equals out plus losses plus closing, and each closing matches the gauges.</p>','<button class="linkbtn" type="button" data-act="cons">Open conservation check</button>')+
+    card(ck.regOK,"Regauges done",'<p>'+(ck.regOK?'All '+DUE.length+' barrels due this month are regauged.':(DUE.length-ck.due.length)+' of '+DUE.length+' done. <b>SD-'+ck.due.join(", SD-")+'</b> is due on the floor.')+'</p>','<button class="linkbtn" type="button" data-line="s12">Open barrel register</button>')+
     '</div>';
 
-  h+='<div class="dgrid"><div class="formcol"><div class="formhead"><div><h2>Brewer’s Report of Operations</h2><p>Draft in the style of TTB F 5130.9 · Part 1, beer · barrels to two places</p></div><div class="col">Barrels</div></div>';
-  LINES.forEach(d=>{
-    if(d.s){ h+='<div class="fsec">'+esc(d.s)+'</div>'; return; }
-    const val=lineValue(L,d.n);
-    const dl=S.delta[d.n]&&S.delta[d.n].until>Date.now()&&!S.closed?S.delta[d.n]:null;
-    h+='<button class="fline'+(d.calc?" calc":"")+(d.memo?" memo":"")+(!noFlash&&S.flash[d.n]&&!S.closed?" flash":"")+'" type="button" data-line="'+d.n+'" aria-label="Line '+d.n+', '+esc(d.l)+', '+f2(val)+' barrels. Open entries."><span class="n">'+d.n+'</span><span class="l"><span>'+esc(d.l)+'</span>'+(d.hint?'<em>'+esc(d.hint)+'</em>':'')+(dl?'<span class="delta">'+(dl.v>0?"+":"")+f2(dl.v)+'</span>':'')+'</span><span class="v'+(Math.abs(val)<0.005?" zero":"")+'">'+f2(val)+'</span><span class="c">'+I.chev+'</span></button>';
-  });
-  const tankSum=r2(TANKS.reduce((a,t)=>a+v.vol[t.n],0));
-  const bal=Math.abs(lineValue(v.lines,11)-tankSum)<0.005;
-  h+='<div class="foot"><span>Removed tax-paid this period: <b class="num">'+f2(lineValue(L,14)+lineValue(L,15))+' bbl</b></span><span class="balance'+(bal?"":" bad")+'">'+(bal?I.check+" Line 11 matches the tanks, "+f2(tankSum)+" bbl":"Line 11 differs from the tanks")+'</span></div></div>';
+  // accounts strip
+  const acct=r=>{ const R=REPORTS[r], cl=acctBal(V,r,"close"), op=acctBal(V,r,"open");
+    return '<button class="acct'+(!noFlash&&S.acctFlash[r]&&!S.closed?" flash":"")+'" type="button" data-rep="'+r+'" aria-pressed="'+(S.rep===r)+'"><span class="an">'+R.short+'<em>'+R.form+'</em></span><span class="bal">'+f1(cl)+'<small>PG</small></span><span class="sub">on hand · '+f1(op)+' on Nov 1</span></button>'; };
+  const flow=(key,lbl)=>'<div class="flow"><button type="button" data-line="'+key+'" aria-label="'+lbl+', '+f1(V[key])+' proof gallons"><small>'+lbl+'</small>'+I.arrow+'<b>'+f1(V[key])+'</b></button></div>';
+  h+='<div class="acctwrap"><div class="accts">'+acct("p")+flow("p5","to storage")+acct("s")+flow("s6","to processing")+acct("r")+
+    '<div class="bypass"><button type="button" data-line="p6">Production straight to processing<b>'+f1(V.p6)+'</b></button></div></div></div>';
+  h+='<div class="dgrid"><div class="formcol">';
 
+  // report tabs and form
+  h+='<div class="rtabs" role="tablist">'+["p","s","r"].map(r=>'<button class="rtab" type="button" role="tab" data-rep="'+r+'" aria-selected="'+(S.rep===r)+'"><b>'+REPORTS[r].form+'</b><span>'+REPORTS[r].short+'</span>'+(S.changed[r]&&S.changed[r]>now&&S.rep!==r&&!S.closed?'<i class="dot"></i>':'')+'</button>').join("")+'</div>';
+  const R=REPORTS[S.rep];
+  h+='<div class="formhead"><div><h2>'+R.title+'</h2><p>Draft in the style of TTB F '+R.form+' · proof gallons to tenths</p></div><div class="col">'+R.col+'</div></div>';
+  R.lines.forEach(d=>{
+    if(d.s){ h+='<div class="fsec">'+esc(d.s)+'</div>'; return; }
+    const key=S.rep+d.n, x=V[key];
+    const dl=S.delta[key]&&S.delta[key].until>now&&!S.closed?S.delta[key]:null;
+    const shown=d.count?String(x):f1(x);
+    h+='<button class="fline'+(d.calc?" calc":"")+(d.memo?" memo":"")+(!noFlash&&S.flash[key]&&!S.closed?" flash":"")+'" type="button" data-line="'+key+'" id="line-'+key+'" aria-label="Line '+d.n+', '+esc(d.l)+', '+shown+(d.count?" barrels":" proof gallons")+'. Open entries."><span class="n">'+d.n+'</span><span class="l"><span>'+esc(d.l)+'</span>'+(d.hint?'<em>'+esc(d.hint)+'</em>':'')+(dl?'<span class="delta">'+(d.count?(dl.v>0?"+":"")+dl.v:sgn(dl.v))+'</span>':'')+'</span><span class="v'+(Math.abs(x)<0.05?" zero":"")+'">'+shown+'</span><span class="c">'+I.chev+'</span></button>';
+  });
+  const id=identity(V,S.rep), ok=Math.abs(id.lhs-id.rhs)<0.05;
+  h+='<div class="foot"><span class="ident">Opening '+f1(id.open)+' + in '+f1(id.inn)+' = out '+f1(id.out)+' + losses '+f1(id.loss)+' + on hand '+f1(id.close)+'</span><span class="balance'+(ok?"":" bad")+'">'+(ok?I.check+" Balances":"Does not balance")+'</span><span>Line numbers simplified for the prototype.</span></div></div>';
+
+  // ledger feed
   h+='<div class="feedcol"><div class="feedhead"><h2>Ledger</h2><small>append-only · newest first</small></div><ul class="feed" id="feedList">';
-  const rb={}; S.ledger.forEach(e=>{ if(e.reverses) rb[e.reverses]=e; });
-  S.ledger.slice().reverse().slice(0,60).forEach(e=>{
-    const cls=(e.origin==="floor"?" o-floor":e.origin==="desk"?" o-desk":"")+(rb[e.id]?" reversed":"")+(!noFlash&&S.newIds[e.id]?" new":"");
-    const what=[e.tank!=null&&e.tank!==""?(String(e.tank)==="all"?"all vessels":"tank "+e.tank):"",e.batch&&BATCH[e.batch]?"batch "+e.batch:(e.batch==="Various"?"various batches":""),e.detail||""].filter(Boolean).join(" · ");
-    h+='<li class="fe'+cls+'"><span class="sq">#'+e.seq+'</span><span class="ty">'+esc(e.type)+(rb[e.id]?'<span class="tag rev">reversed by #'+rb[e.id].seq+'</span>':'')+(e.dec?'<span class="tag dec">December</span>':'')+'</span><span class="bb">'+(e.bbl!=null?(e.reverses?"-":"")+f2(e.bbl):"")+'</span><span class="meta">'+fdate(e.d)+' '+e.t+' · '+esc(what)+'<br><span class="src"><i></i>'+esc(e.by)+', '+esc(e.via)+'</span></span></li>';
+  S.ledger.slice().reverse().slice(0,70).forEach(e=>{
+    const cls=(e.origin==="floor"?" o-floor":e.origin==="desk"?" o-desk":"")+(v.rb[e.id]?" reversed":"")+(!noFlash&&S.newIds[e.id]?" new":"");
+    h+='<li class="fe'+cls+'"><span class="sq">#'+e.seq+'</span><span class="ty">'+esc(e.type)+(v.rb[e.id]?'<span class="tag rev">reversed by #'+v.rb[e.id].seq+'</span>':'')+(e.dec?'<span class="tag dec">December</span>':'')+'</span><span class="bb">'+(e.pg!=null?(e.reverses?"-":"")+f1(e.pg)+" PG":"")+'</span><span class="meta">'+fdate(e.d)+' '+e.t+' · '+esc(e.ref||"")+(e.detail?' · '+esc(e.detail):'')+'<br><span class="src"><i></i>'+esc(e.by)+', '+esc(e.via)+'</span></span></li>';
   });
   h+='</ul></div></div>';
   $("deskMain").innerHTML=h;
   if(S.drawer) renderDrawer(noFlash);
 }
+function identity(V,r){
+  if(r==="p") return {open:V.p1,inn:r1(V.p2+V.p3),out:r1(V.p5+V.p6+V.p7),loss:V.p8,close:V.p9,lhs:r1(V.p1+V.p2+V.p3),rhs:r1(V.p5+V.p6+V.p7+V.p8+V.p9)};
+  if(r==="s") return {open:V.s1,inn:r1(V.s2+V.s3+V.s4),out:r1(V.s6+V.s7+V.s8),loss:V.s9,close:V.s10,lhs:r1(V.s1+V.s2+V.s3+V.s4),rhs:r1(V.s6+V.s7+V.s8+V.s9+V.s10)};
+  const open=r1(V.r1+V.r8), inn=r1(V.r2+V.r3), out=V.r10, loss=r1(V.r6+V.r11), close=r1(V.r7+V.r12);
+  return {open,inn,out,loss,close,lhs:r1(open+inn),rhs:r1(out+loss+close)};
+}
 
-function openDrawer(kind){ S.drawer=kind; renderDrawer(true); $("desk").classList.add("open"); setTimeout(()=>{ const x=$("drawerX"); if(x) x.focus(); },30); }
-function closeDrawer(){ const k=S.drawer; S.drawer=null; $("desk").classList.remove("open"); const b=document.querySelector('[data-line="'+k+'"]'); if(b) b.focus(); }
+function openDrawer(kind){ S.drawer=kind; renderDrawer(true); $("desk").classList.add("open"); setTimeout(()=>{ const x=$("drawerX"); if(x) x.focus({preventScroll:true}); },30); }
+function closeDrawer(){ const k=S.drawer; S.drawer=null; $("desk").classList.remove("open"); const b=document.querySelector('.formcol [data-line="'+k+'"]'); if(b) b.focus({preventScroll:true}); }
+function evTable(rows,key,noFlash,v){
+  let h='<table class="ev trace"><thead><tr><th>Date</th><th>Event</th><th>Barrel or vessel</th><th class="r">'+(key&&DEF[key[0]][+key.slice(1)].count?"Barrels":"Proof gal")+'</th><th>Recorded by</th></tr></thead><tbody>';
+  rows.forEach(e=>{
+    const cls=(e.reverses?"rv ":"")+(v.rb[e.id]?"struck ":"")+(!noFlash&&S.newIds[e.id]?"new":"");
+    const amt=key?e.lines[key]:e.pg;
+    const isCount=key&&DEF[key[0]][+key.slice(1)].count;
+    h+='<tr class="'+cls+'"><td class="m">'+fdate(e.d)+'<small>'+e.t+' · #'+e.seq+'</small></td><td class="t">'+esc(e.type)+(e.detail?'<small>'+esc(e.detail)+'</small>':'')+'</td><td>'+esc(e.ref||"")+'</td><td class="m r">'+(amt==null?"":(isCount?amt:f1(amt)))+'</td><td>'+esc(e.by)+'<small>'+esc(e.via)+'</small></td></tr>';
+  });
+  return h+'</tbody>';
+}
 function renderDrawer(noFlash){
-  const v=deskView(); const k=S.drawer; let h="";
+  const v=deskView(), k=S.drawer, ck=checklist(v), V=S.closed?S.closed.vals:ck.vals; let h="";
+  const head=(eb,title,tot,unit)=>'<div class="dh"><div class="eyebrow">'+eb+'</div><h3 id="drawerTitle">'+title+'</h3><div class="tot"><b class="num">'+tot+'</b><span>'+unit+'</span></div><button class="x" id="drawerX" type="button" aria-label="Close">'+I.x+'</button></div><div class="dbody">';
   if(k==="cons"){
-    const ck=checklist(v);
-    const sum=r2(TANKS.reduce((a,t)=>a+v.vol[t.n],0));
-    h='<div class="dh"><div class="eyebrow">Conservation check</div><h3 id="drawerTitle">Every vessel, ledger against the dip</h3><div class="tot"><b class="num">'+f2(sum)+'</b><span>bbl in cellars, line 11 is '+f2(lineValue(v.lines,11))+'</span></div><button class="x" id="drawerX" type="button" aria-label="Close">'+I.x+'</button></div><div class="dbody">';
-    h+='<table class="ev"><thead><tr><th>Vessel</th><th>Batch</th><th class="r">Ledger</th><th class="r">Dip</th><th class="r">Diff</th><th class="r">Check</th></tr></thead><tbody>';
-    ck.vessels.forEach(x=>{ const m=v.meta[x.t.n]; const ok=Math.abs(x.diff)<0.005;
-      h+='<tr><td>Tank '+x.t.n+'<small>'+x.t.k+', '+x.t.cap+' bbl</small></td><td>'+(m.batch&&x.ledger>0?esc(bname(m.batch))+'<small>batch '+m.batch+'</small>':'<small>empty</small>')+'</td><td class="m r">'+f2(x.ledger)+'</td><td class="m r">'+f2(x.gauge)+'</td><td class="m r">'+f2(x.diff)+'</td><td class="r '+(ok?"pass":"fail")+'">'+(ok?"Pass":"Off")+'</td></tr>'; });
-    h+='</tbody></table><p class="note">The ledger volume for each vessel is summed from its events: opening balance, brews, transfers in and out, packaging, samples and losses. The dip is the month-end count.</p></div>';
+    h=head("Conservation check","Every account balances and matches the gauges",ck.consOK?"Passing":"Not yet",ck.consOK?"all three accounts":"see the rows marked off");
+    ["p","s","r"].forEach(r=>{
+      const id=identity(V,r);
+      h+='<h4><span>'+REPORTS[r].short+' · '+REPORTS[r].form+'</span><span class="'+(ck.cons[r]?"pass":"fail")+'">'+(ck.cons[r]?"Pass":"Off")+'</span></h4>';
+      h+='<table class="ev"><tbody><tr><td>Opening plus in</td><td class="m r">'+f1(id.open)+' + '+f1(id.inn)+' = '+f1(id.lhs)+'</td></tr><tr><td>Out plus losses plus on hand</td><td class="m r">'+f1(id.out)+' + '+f1(id.loss)+' + '+f1(id.close)+' = '+f1(id.rhs)+'</td></tr>';
+      if(r==="p"){ h+='<tr><td>On hand against the receivers<small>whiskey '+f1(v.ves.RCVW)+', rum '+f1(v.ves.RCVR)+'</small></td><td class="m r '+(Math.abs(V.p9-ck.rcv)<0.05?"pass":"fail")+'">'+f1(V.p9)+' vs '+f1(ck.rcv)+'</td></tr>';
+        ck.xfer.forEach(x=>{ const a=x.a; h+='<tr><td>'+REPORTS[a[0]].form+' line '+a[1]+' against '+REPORTS[a[2]].form+' line '+a[3]+'</td><td class="m r '+(x.ok?"pass":"fail")+'">'+f1(V[a[0]+a[1]])+' vs '+f1(V[a[2]+a[3]])+'</td></tr>'; }); }
+      if(r==="s") h+='<tr><td>On hand against the barrel register<small>'+fullBarrels(v).length+' barrels</small></td><td class="m r '+(ck.cons.s?"pass":"fail")+'">'+f1(V.s10)+' vs '+f1(ck.bsum)+'</td></tr>';
+      if(r==="r"){ h+='<tr><td>Bulk against the tank gauges<small>PT-1 '+f1(physical(v,"PT1"))+', PT-2 '+f1(physical(v,"PT2"))+'</small></td><td class="m r '+(Math.abs(V.r7-ck.pts)<0.05?"pass":"fail")+'">'+f1(V.r7)+' vs '+f1(ck.pts)+'</td></tr>';
+        h+='<tr><td>Bottled against the case count</td><td class="m r '+(Math.abs(V.r12-ck.bottledPhys)<0.05?"pass":"fail")+'">'+f1(V.r12)+' vs '+f1(ck.bottledPhys)+'</td></tr>'; }
+      h+='</tbody></table>';
+    });
+    h+='<p class="note">Each account is summed from its entries. The gauges are what the floor measured: the receivers, every barrel in storage, the proofing tanks and the case count.</p></div>';
+  } else if(k==="s12"){
+    const full=fullBarrels(v);
+    h=head("Barrel register · 5110.11 line 12",full.length+" barrels on hand, every one in the ledger",f1(ck.bsum),"PG in barrels, line 10 is "+f1(V.s10));
+    h+='<table class="ev"><thead><tr><th>Barrel</th><th>Kind</th><th>Rack</th><th>Filled</th><th class="r">Entry</th><th class="r">Book PG</th></tr></thead><tbody>';
+    full.forEach(id=>{ const b=v.bmeta[id], due=DUE.indexOf(id)>=0; h+='<tr class="'+(!noFlash&&v.bhist[id].some(e=>S.newIds[e.id])?"new":"")+'"><td class="m">SD-'+id+(due?'<small>'+(v.gauged[id]?"regauged "+fdate(v.gauged[id].d):"regauge due")+'</small>':'')+'</td><td>'+esc(b.kind)+'<small>'+esc(b.coop)+'</small></td><td class="m">'+b.rack+'</td><td class="m">'+fiso(b.fill)+'</td><td class="m r">'+f1(b.entry)+'</td><td class="m r">'+f1(v.bpg[id])+'</td></tr>'; });
+    h+='</tbody><tfoot><tr><td colspan="5">'+full.length+' barrels</td><td class="m r">'+f1(ck.bsum)+'</td></tr></tfoot></table><p class="note">Book PG for each barrel is summed from its entries: the opening balance or fill, then regauges. Dumped barrels leave the register.</p></div>';
   } else {
-    const d=LINE[k], L=v.lines, val=lineValue(S.closed?S.closed.lines:L,k);
-    h='<div class="dh"><div class="eyebrow">Line '+k+(d.calc?" · computed":"")+'</div><h3 id="drawerTitle">'+esc(d.l)+'</h3><div class="tot"><b class="num">'+f2(val)+'</b><span>barrels'+(d.hint?", "+esc(d.hint):"")+'</span></div><button class="x" id="drawerX" type="button" aria-label="Close">'+I.x+'</button></div><div class="dbody">';
+    const rep=k[0], n=+k.slice(1), d=DEF[rep][n], R=REPORTS[rep], x=V[k];
+    h=head(R.form+' · line '+n+(d.calc?" · computed":""),esc(d.l),d.count?String(x):f1(x),(d.count?"barrels":"proof gallons")+(d.hint?", "+esc(d.hint):""));
     if(d.calc){
-      h+='<div class="formula">'+d.calc.map((n,i)=>'<button type="button" data-line="'+n+'"><span class="op">'+(i===0?"":(d.sign[i]>0?"+":"-"))+'</span><span>Line '+n+', '+esc(LINE[n].l)+'</span><span class="m">'+f2(lineValue(L,n))+'</span></button>').join("")+'</div>';
-      if(k===11){ h+='<p class="note">Line 11 should equal the beer sitting in the vessels right now: '+f2(TANKS.reduce((a,t)=>a+v.vol[t.n],0))+' bbl. Open the vessel check to see each one.</p><button class="btn sm line" type="button" data-act="cons">Open vessel check</button>'; }
+      h+='<div class="formula">'+d.calc.map((m,i)=>'<button type="button" data-line="'+rep+m+'"><span class="op">'+(i===0?"":(d.sign[i]>0?"+":"-"))+'</span><span>Line '+m+', '+esc(DEF[rep][m].l)+'</span><span class="m">'+f1(V[rep+m])+'</span></button>').join("")+'</div>';
+      if(k==="s10") h+='<div class="xref"><span>Line 10 should equal the barrels on the racks: '+f1(ck.bsum)+' PG.</span><button class="btn sm line" type="button" data-line="s12">Open barrel register</button></div>';
+      if(k==="p9") h+='<div class="xref"><span>Line 9 should equal the hearts in the receivers: '+f1(ck.rcv)+' PG.</span><button class="btn sm line" type="button" data-act="cons">Open conservation check</button></div>';
+      if(k==="r7") h+='<div class="xref"><span>Line 7 should equal the proofing tanks as gauged: '+f1(ck.pts)+' PG.</span><button class="btn sm line" type="button" data-act="cons">Open conservation check</button></div>';
     } else {
-      const rb={}; S.ledger.forEach(e=>{ if(e.reverses) rb[e.reverses]=e; });
       const evs=S.ledger.filter(e=>e.lines&&e.lines[k]!=null&&!e.dec);
       if(!evs.length) h+='<p class="note">No entries this period. The line is zero because nothing happened, not because something is missing.</p>';
-      else {
-        h+='<table class="ev"><thead><tr><th>Date</th><th>Event</th><th>Batch · tank</th><th class="r">Barrels</th><th>Recorded by</th></tr></thead><tbody>';
-        evs.forEach(e=>{
-          const cls=(e.reverses?"rv ":"")+(rb[e.id]?"struck ":"")+(!noFlash&&S.newIds[e.id]?"new":"");
-          h+='<tr class="'+cls+'"><td class="m">'+fdate(e.d)+'<small>'+e.t+' · #'+e.seq+'</small></td><td class="t">'+esc(e.type)+(e.detail?'<small>'+esc(e.detail)+'</small>':'')+'</td><td>'+(e.batch&&BATCH[e.batch]?esc(bname(e.batch))+' '+e.batch:esc(e.batch||""))+'<small>'+(e.tank!=null?"tank "+esc(e.tank):"no vessel")+'</small></td><td class="m r">'+f2(e.lines[k])+'</td><td>'+esc(e.by)+'<small>'+esc(e.via)+'</small></td></tr>';
-        });
-        h+='</tbody><tfoot><tr><td colspan="3">Line '+k+' total, '+evs.length+' '+(evs.length===1?"entry":"entries")+'</td><td class="m r">'+f2(L[k])+'</td><td></td></tr></tfoot></table>';
-      }
+      else h+=evTable(evs,k,noFlash,v)+'<tfoot><tr><td colspan="3">Line '+n+' total, '+evs.length+' '+(evs.length===1?"entry":"entries")+'</td><td class="m r">'+(d.count?x:f1(x))+'</td><td></td></tr></tfoot></table>';
+      if(d.xref){ const o=d.xref, ok=Math.abs(V[o[0]+o[1]]-x)<0.05;
+        h+='<div class="xref"><span>The same entries post to '+REPORTS[o[0]].form+' line '+o[1]+', '+esc(DEF[o[0]][o[1]].l.toLowerCase())+': <b class="num">'+f1(V[o[0]+o[1]])+'</b>. <span class="'+(ok?"pass":"fail")+'">'+(ok?"They agree.":"They differ.")+'</span></span><button class="btn sm line" type="button" data-line="'+o[0]+o[1]+'" data-switch="1">Open it</button></div>'; }
     }
     h+='</div>';
   }
   $("drawer").innerHTML=h;
 }
 
-/* ---------------- toast and voice ---------------- */
+/* ---------------- toast ---------------- */
 let toastT;
 function showToast(e){
   if(e.reverses){ $("toastMsg").innerHTML=esc(e.title)+'<small>'+(S.online?"Posting a reversal to the ledger":"Reversal queued on this phone")+'</small>'; $("toastUndo").hidden=true; }
   else { $("toastMsg").innerHTML=esc(e.title||e.type)+'<small>'+(S.online?"Sending to the ledger":"Saved on this phone, in the outbox")+'</small>'; $("toastUndo").hidden=false; $("toastUndo").dataset.undo=e.id; }
   $("toast").classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>$("toast").classList.remove("show"),3800);
 }
-let listening=false;
-function simulateVoice(){
-  if(listening) return; listening=true;
-  const mic=$("mic"), inp=$("rin"), note=$("lnote");
-  mic.classList.add("listening"); note.textContent="Listening...";
-  const last=latest(floorView(),S.tank);
-  const g=S.tank===4?1.012:(last?Math.max(1.004,last.reading.g-0.001):1.012);
-  const phrase="tank "+S.tank+", gravity "+g.toFixed(3)+", "+(last?last.reading.temp:68)+" degrees";
-  inp.value=""; let i=0;
-  setTimeout(function type(){
-    if(!$("rin")){ listening=false; return; }
-    inp.value=phrase.slice(0,++i); updateParse();
-    if(i<phrase.length) setTimeout(type,28);
-    else { mic.classList.remove("listening"); note.textContent="Heard you. Check it, then log."; S.text=inp.value; listening=false; }
-  },650);
-}
 
 /* ---------------- events ---------------- */
+function go(screen){ S.screen=screen; S.scanning=false; if(screen==="gauge") prefillVessel(floorView(),S.gv); renderFloor(); $("content").scrollTop=0; }
 document.addEventListener("click",ev=>{
-  const b=ev.target.closest("button"); if(!b) { if(ev.target.id==="scrim") closeDrawer(); return; }
+  const b=ev.target.closest("button"); if(!b){ if(ev.target.id==="scrim") closeDrawer(); return; }
   const ds=b.dataset;
   if(b.id==="net"){ S.online=!S.online; renderFloor(); if(S.online) sync(); return; }
   if(b.id==="reset"){ init(); closeDrawer(); $("toast").classList.remove("show"); renderFloor(); renderDesk(true); return; }
-  if(ds.go){ if(ds.go==="transfer"&&S.screen!=="transfer"){} S.screen=ds.go; renderFloor(); $("content").scrollTop=0; return; }
-  if(ds.tank){ S.tank=+ds.tank; S.text=""; S.screen="tank"; renderFloor(); $("content").scrollTop=0; return; }
-  if(ds.pack){ S.screen="package"; S.tank=7; renderFloor(); $("content").scrollTop=0; return; }
-  if(ds.xfer){ const v=floorView(); const n=+ds.xfer; S.tr={src:n,dst:null,vol:r2(Math.max(0,v.vol[n]-0.45)),empty:true}; S.screen="transfer"; renderFloor(); return; }
-  if(ds.src){ const v=floorView(); const n=+ds.src; S.tr.src=n; S.tr.vol=r2(Math.max(0,v.vol[n]-0.45)); if(S.tr.dst===n) S.tr.dst=null; renderFloor(); return; }
-  if(ds.dst){ S.tr.dst=+ds.dst; renderFloor(); return; }
-  if(ds.dv){ const v=floorView(); S.tr.vol=r2(Math.min(v.vol[S.tr.src],Math.max(0,S.tr.vol+parseFloat(ds.dv)))); renderFloor(); return; }
-  if(ds.empty){ S.tr.empty=!S.tr.empty; renderFloor(); return; }
-  if(b.id==="postXfer"){ postTransfer(); return; }
-  if(ds.pkk){ S.pk.kegs=Math.max(0,S.pk.kegs+(+ds.pkk)); renderFloor(); return; }
-  if(ds.pkc){ S.pk.cases=Math.max(0,S.pk.cases+(+ds.pkc)); renderFloor(); return; }
-  if(ds.pkempty){ S.pk.empty=!S.pk.empty; renderFloor(); return; }
-  if(b.id==="postPack"){ postPack(); return; }
-  if(ds.step){ doStep(ds.step); return; }
+  if(ds.barrel){ openBarrel(ds.barrel,ds.actMode||S.mode); renderFloor(); $("content").scrollTop=0; return; }
+  if(ds.gauge){ S.gv=ds.gauge; go("gauge"); return; }
+  if(ds.go){ if(ds.mode) S.mode=ds.mode; go(ds.go); return; }
+  if(ds.mode&&S.screen==="barrels"){ S.mode=ds.mode; renderFloor(); return; }
+  if(b.id==="scanBtn"){ if(S.scanning) return; const id=scanTarget(floorView(),S.mode); if(!id) return; S.scanning=true; renderFloor();
+    setTimeout(()=>{ if(!S.scanning) return; S.scanning=false; openBarrel(id,S.mode); renderFloor(); $("content").scrollTop=0; },560); return; }
+  if(ds.bact){ S.bact=ds.bact; prefill(floorView(),S.barrel,S.bact); renderFloor(); return; }
+  if(ds.adj){ const p=ds.adj.split(":"), path=p[0].split("."), d=parseFloat(p[1]);
+    let o=path[0]==="cut"?S.cut[path[1]]:S.g, f=path[path.length-1];
+    const lim={wg:[0,60],pr:[0,190],obs:[0,200],temp:[32,110],entry:[80,160]};
+    if(path[0]==="cut"&&f==="wg") lim.wg=[0,200];
+    if(path[0]==="g"&&f==="wg"&&S.screen==="gauge") lim.wg=[0,600];
+    const L=lim[f]||[0,999]; o[f]=Math.max(L[0],Math.min(L[1],r1(o[f]+d))); renderFloor(); return; }
+  if(ds.rack){ S.g.rack=ds.rack; renderFloor(); return; }
+  if(ds.dest){ S.g.dest=ds.dest; renderFloor(); return; }
+  if(ds.cut){ recordCut(ds.cut); return; }
+  if(b.id==="postFill"){ postFill(); return; }
+  if(b.id==="postRegauge"){ postRegauge(); return; }
+  if(b.id==="postDump"){ postDump(); return; }
+  if(b.id==="postGauge"){ postGauge(); return; }
   if(ds.undo){ undo(ds.undo); $("toast").classList.remove("show"); return; }
-  if(b.id==="mic"){ simulateVoice(); return; }
-  if(b.id==="logBtn"){ logReading(); return; }
-  if(ds.line){ if(S.drawer){ S.drawer=+ds.line; renderDrawer(true); $("desk").classList.add("open"); } else openDrawer(+ds.line); return; }
+  if(ds.rep){ S.rep=ds.rep; renderDesk(true); return; }
+  if(ds.line){ if(ds.switch||b.closest(".formula")){ S.rep=ds.line[0]; renderDesk(true); }
+    if(S.drawer){ S.drawer=ds.line; renderDrawer(true); $("desk").classList.add("open"); } else openDrawer(ds.line); return; }
   if(b.id==="drawerX"){ closeDrawer(); return; }
-  if(ds.act==="cons"){ openDrawer("cons"); return; }
-  if(ds.act==="ex1"){ deskPost({type:"Adjustment, loss",batch:225,tank:6,bbl:0.40,lines:{10:0.40},tanks:{6:-0.40},clears:"t6",detail:"Dip under ledger, posted as loss"}); return; }
-  if(ds.act==="ex2"){ deskPost({type:"Count accepted",batch:null,tank:null,bbl:null,clears:"citra",lotUse:{"22-118":1},detail:"Citra lot 22-118, ledger set to count, minus 1 lb"}); return; }
-  if(ds.act==="pos"){ deskPost({type:"Taproom sales",batch:"Various",tank:null,bbl:4.10,lines:{15:4.10},clears:"sq4",by:"Square POS",via:"Matched by Dana K.",detail:"Square batch, Nov 23 to 29"}); return; }
-  if(b.id==="closeBtn"){ const v=deskView(); const t=nextTime(); S.closed={t,lines:Object.assign({},v.lines)}; deskPost({type:"Period closed",batch:null,tank:null,bbl:null,detail:"November 2026 locked. Later entries post to December."}); S.closed.t=t; renderDesk(true); return; }
+  if(ds.act==="cons"){ if(S.drawer){ S.drawer="cons"; renderDrawer(true); } else openDrawer("cons"); return; }
+  if(ds.act==="ex1"){ deskPost({type:"Adjustment, loss",ref:"Proofing tank 1",pg:0.8,lines:{r6:0.8},vessels:{PT1:-0.8},clearsTruth:"PT1",rep:"r",detail:"Gauge under ledger, posted as a bulk loss"}); return; }
+  if(ds.act==="ex2"){ deskPost({type:"Removed tax-paid",ref:"Tasting room and shop",pg:SQ_WAIT,lines:{r10:SQ_WAIT},clears:"sq",rep:"r",by:"Square POS",via:"Matched by Dana K.",detail:"Square batch, Nov 22 to 28"}); return; }
+  if(b.id==="closeBtn"){ const vals=allVals(deskView()); deskPost({type:"Period closed",ref:"November 2026",pg:null,detail:"Locked. Later entries post to December."}); S.closed={t:S.ledger[S.ledger.length-1].t,vals}; renderDesk(true); return; }
 });
-document.addEventListener("input",ev=>{ if(ev.target.id==="rin"){ S.text=ev.target.value; updateParse(); } });
-document.addEventListener("keydown",ev=>{
-  if(ev.key==="Escape"&&S.drawer) closeDrawer();
-  if(ev.key==="Enter"&&ev.target.id==="rin"&&!$("logBtn").disabled) logReading();
-});
-setInterval(()=>{ const now=Date.now(); if(Object.keys(S.delta).some(k=>S.delta[k].until<now)){ Object.keys(S.delta).forEach(k=>{ if(S.delta[k].until<now) delete S.delta[k]; }); renderDesk(true); } },1500);
+document.addEventListener("keydown",ev=>{ if(ev.key==="Escape"&&S.drawer) closeDrawer(); });
+setInterval(()=>{ const now=Date.now(); let ch=false;
+  Object.keys(S.delta).forEach(k=>{ if(S.delta[k].until<now){ delete S.delta[k]; ch=true; } });
+  Object.keys(S.changed).forEach(k=>{ if(S.changed[k]<now){ delete S.changed[k]; ch=true; } });
+  if(ch) renderDesk(true); },1500);
 
 init(); renderFloor(); renderDesk(true);
-window.__state=()=>S; window.__lineValue=n=>lineValue(deskView().lines,n);
+window.__state=()=>S; window.__val=k=>lv(deskView(),k[0],+k.slice(1)); window.__check=()=>checklist(deskView());
 })();
 </script>
 </body>
