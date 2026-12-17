@@ -9,13 +9,14 @@ type AppEnv = {
   BETTER_AUTH_URL?: string;
   RESEND_API_KEY?: string;
   MAIL_FROM?: string;
-  GITHUB_CLIENT_ID?: string;
-  GITHUB_CLIENT_SECRET?: string;
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
   STRIPE_SECRET_KEY?: string;
   STRIPE_WEBHOOK_SECRET?: string;
-  STRIPE_PRICE_PRO?: string;
+  STRIPE_PRICE_FOUNDING_1?: string;
+  STRIPE_PRICE_FOUNDING_2?: string;
+  STRIPE_PRICE_FOUNDING_3?: string;
+  STRIPE_PRICE_FOUNDING_4?: string;
 };
 
 export const appEnv = env as unknown as AppEnv;
@@ -26,7 +27,7 @@ export function secret(name: Exclude<keyof AppEnv, "DB" | "FILES">): string | un
   return v ? v : undefined;
 }
 
-export const appName = () => secret("APP_NAME") ?? "Starter Kit";
+export const appName = () => secret("APP_NAME") ?? "Spiritized";
 
 /** True only under `bun run dev`. A production build can never turn on dev-only behaviour. */
 export const isDev = () => import.meta.env.DEV === true;

@@ -4,7 +4,7 @@
 # when its keys are set. Never commit .dev.vars.
 
 # The name shown in the header, emails and Stripe checkout.
-APP_NAME=Starter Kit
+APP_NAME=Spiritized
 
 # ---- Sessions (required, any long random string) ----
 # Make one with:  openssl rand -base64 32
@@ -18,13 +18,7 @@ BETTER_AUTH_URL=http://localhost:5173
 # Key: https://resend.com/api-keys   Domain: https://resend.com/domains
 RESEND_API_KEY=
 # A sender on a domain you verified in Resend.
-MAIL_FROM=Starter Kit <hello@example.com>
-
-# ---- Sign in with GitHub (optional) ----
-# https://github.com/settings/developers -> New OAuth App
-# Callback URL: http://localhost:5173/api/auth/callback/github
-GITHUB_CLIENT_ID=
-GITHUB_CLIENT_SECRET=
+MAIL_FROM=Spiritized <hello@example.com>
 
 # ---- Sign in with Google (optional) ----
 # https://console.cloud.google.com/apis/credentials -> OAuth client ID (Web)
@@ -38,5 +32,9 @@ STRIPE_SECRET_KEY=
 # From `stripe listen --forward-to localhost:5173/api/stripe/webhook`
 # or the webhook endpoint you add in the Stripe dashboard.
 STRIPE_WEBHOOK_SECRET=
-# The price id (price_...) of your Pro plan: Product catalog -> your product -> Pricing.
-STRIPE_PRICE_PRO=
+# The price ids (price_...) of the four founding tiers (src/billing/plans.ts):
+# Product catalog -> your product -> Pricing. A tier without a price id shows no button.
+STRIPE_PRICE_FOUNDING_1=
+STRIPE_PRICE_FOUNDING_2=
+STRIPE_PRICE_FOUNDING_3=
+STRIPE_PRICE_FOUNDING_4=

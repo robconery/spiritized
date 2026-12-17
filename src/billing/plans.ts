@@ -1,45 +1,105 @@
 /**
- * Your plans, in one place. The account page and checkout read from here.
+ * The plans, in one place. The landing page, the account page and checkout read from here.
  *
- * To add a paid plan:
- *   1. Make a product and a recurring price in Stripe and copy its price id (price_...).
- *   2. Add a secret for it in cloudflare.config.ts and .dev.vars (like STRIPE_PRICE_PRO).
- *   3. Add an entry below with `priceEnv` set to that secret's name.
+ * One subscription per distillery. Every plan unlocks the whole product; the plan
+ * only sets the price, by annual proof gallons produced (D-002). Founding members
+ * pay half of their tier from the first month, locked for three years.
+ * Prices are proposals until Rob sets them (D-010).
  *
- * The first plan is the one everyone has before they pay.
+ * To turn a plan on in Stripe:
+ *   1. Make a product and a recurring monthly price in Stripe and copy its price id (price_...).
+ *   2. Put it in the secret named by `priceEnv` (cloudflare.config.ts and .dev.vars).
+ *
+ * The first plan is the one everyone has before they pay (the sample distillery and a real one to set up).
  */
 export type PlanId = (typeof PLANS)[number]["id"];
+
+export type PriceEnv = "STRIPE_PRICE_FOUNDING_1" | "STRIPE_PRICE_FOUNDING_2" | "STRIPE_PRICE_FOUNDING_3" | "STRIPE_PRICE_FOUNDING_4";
 
 export type Plan = {
   id: string;
   name: string;
+  /** Who the tier is for, in proof gallons a year. */
+  size: string;
   price: string;
   period: string;
   features: readonly string[];
   /** Name of the secret that holds this plan's Stripe price id. Free plans have none. */
-  priceEnv?: "STRIPE_PRICE_PRO";
+  priceEnv?: PriceEnv;
 };
+
+/** What every founding plan includes. The tiers differ only by price. */
+export const FOUNDING_FEATURES = [
+  "Every feature, unlimited users",
+  "Your last filed reports reproduced first",
+  "Cutover done with Rob",
+  "Price locked for three years",
+  "Free bookkeeper seat",
+  "Barrel labels on day one",
+] as const;
+
+/** How long a founding price stays locked. */
+export const FOUNDING_LOCK_YEARS = 3;
 
 export const PLANS = [
   {
     id: "free",
-    name: "Free",
+    name: "Trial",
+    size: "Before you pay",
     price: "$0",
-    period: "forever",
-    features: ["Everything you need to try it", "Email sign-in", "Community support"],
+    period: "while you set up",
+    features: ["The sample distillery", "Set up your own distillery", "Invite your team"],
   },
   {
-    id: "pro",
-    name: "Pro",
-    price: "$12",
+    id: "founding-1",
+    name: "Founding",
+    size: "Under 5,000 PG a year",
+    price: "$75",
     period: "per month",
-    features: ["Everything in Free", "The features people pay for", "Priority email support"],
-    priceEnv: "STRIPE_PRICE_PRO",
+    features: FOUNDING_FEATURES,
+    priceEnv: "STRIPE_PRICE_FOUNDING_1",
+  },
+  {
+    id: "founding-2",
+    name: "Founding",
+    size: "5,000 to 25,000 PG a year",
+    price: "$150",
+    period: "per month",
+    features: FOUNDING_FEATURES,
+    priceEnv: "STRIPE_PRICE_FOUNDING_2",
+  },
+  {
+    id: "founding-3",
+    name: "Founding",
+    size: "25,000 to 100,000 PG a year",
+    price: "$250",
+    period: "per month",
+    features: FOUNDING_FEATURES,
+    priceEnv: "STRIPE_PRICE_FOUNDING_3",
+  },
+  {
+    id: "founding-4",
+    name: "Founding",
+    size: "Over 100,000 PG a year",
+    price: "$400",
+    period: "per month",
+    features: FOUNDING_FEATURES,
+    priceEnv: "STRIPE_PRICE_FOUNDING_4",
   },
 ] as const satisfies readonly Plan[];
 
 export const FREE_PLAN: Plan = PLANS[0];
 
+/** The paid tiers, for the pricing table. */
+export const PAID_PLANS: readonly Plan[] = PLANS.filter((p) => p.id !== FREE_PLAN.id);
+
 export function planById(id: string): Plan {
   return PLANS.find((p) => p.id === id) ?? FREE_PLAN;
+}
+
+/** The date a founding price lock ends, from the day the subscription started. */
+export function lockEndsAt(startedAt: Date): Date {
+  const end = new Date(startedAt);
+  end.setUTCFullYear(end.getUTCFullYear() + FOUNDING_LOCK_YEARS);
+  return end;
 }

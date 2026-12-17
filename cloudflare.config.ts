@@ -4,7 +4,7 @@ import { bindings, defineConfig, defineWorker } from "cf/config";
 // it becomes the Worker name, and the D1 database and R2 bucket names start with it.
 export default defineConfig({
   worker: defineWorker({
-    name: "starter-kit",
+    name: "spiritized",
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-07",
     compatibilityFlags: ["nodejs_compat"],
@@ -16,21 +16,22 @@ export default defineConfig({
     },
     env: {
       ASSETS: bindings.assets(),
-      DB: bindings.d1({ name: "starter-kit" }),
+      DB: bindings.d1({ name: "spiritized" }),
       // File storage: uploads and anything you serve from /files. See docs/guides/storage.md.
-      FILES: bindings.r2({ name: "starter-kit-files" }),
+      FILES: bindings.r2({ name: "spiritized-files" }),
       APP_NAME: bindings.secret(),
       BETTER_AUTH_SECRET: bindings.secret(),
       BETTER_AUTH_URL: bindings.secret(),
       RESEND_API_KEY: bindings.secret(),
       MAIL_FROM: bindings.secret(),
-      GITHUB_CLIENT_ID: bindings.secret(),
-      GITHUB_CLIENT_SECRET: bindings.secret(),
       GOOGLE_CLIENT_ID: bindings.secret(),
       GOOGLE_CLIENT_SECRET: bindings.secret(),
       STRIPE_SECRET_KEY: bindings.secret(),
       STRIPE_WEBHOOK_SECRET: bindings.secret(),
-      STRIPE_PRICE_PRO: bindings.secret(),
+      STRIPE_PRICE_FOUNDING_1: bindings.secret(),
+      STRIPE_PRICE_FOUNDING_2: bindings.secret(),
+      STRIPE_PRICE_FOUNDING_3: bindings.secret(),
+      STRIPE_PRICE_FOUNDING_4: bindings.secret(),
     },
   }),
 });

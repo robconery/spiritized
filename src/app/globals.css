@@ -1,26 +1,38 @@
 @import "tailwindcss";
 
 /*
-  One small token set. Change these to make the app yours.
-  ink: text, paper: surfaces, line: borders, accent: the one primary action.
+  The distillery office desk at month-end. Warm paper and ink from the ledger,
+  copper from the pot still for the one act that matters (approve, the main
+  action), cask amber for an exception, leaf green for cleared, slate for filed.
+  Every proof gallon is set in mono, tabular.
 */
 @theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Iowan Old Style", "Charter", "Palatino Linotype", "Book Antiqua", Georgia, "DejaVu Serif", serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
 
-  --color-paper: #fbfbfa;
-  --color-card: #ffffff;
-  --color-sunk: #f3f3f1;
-  --color-line: #e4e4e0;
-  --color-line-2: #cfcfc9;
-  --color-ink: #18181b;
-  --color-ink-2: #52525b;
-  --color-ink-3: #8a8a93;
-  --color-accent: #2554d9;
-  --color-accent-2: #1d44b3;
-  --color-good: #157f3b;
-  --color-warn: #a15c00;
-  --color-bad: #b42318;
+  --color-paper: #f4efe6;
+  --color-card: #fffcf6;
+  --color-sunk: #efe8dc;
+  --color-sunk-2: #e8dfd0;
+  --color-line: rgba(74, 52, 24, 0.12);
+  --color-line-2: rgba(74, 52, 24, 0.22);
+  --color-ink: #211c16;
+  --color-ink-2: #4b4338;
+  --color-ink-3: #6f6557;
+  --color-ink-4: #a69b8b;
+  --color-char: #2b2119;
+  --color-accent: #a8481f;
+  --color-accent-2: #8a3916;
+  --color-good: #466427;
+  --color-warn: #8f590a;
+  --color-bad: #9c2f1f;
+  --color-slate: #58616b;
+
+  --shadow-lift: 0 0 0 1px rgba(74, 52, 24, 0.08), 0 1px 2px -1px rgba(74, 52, 24, 0.1), 0 3px 8px rgba(74, 52, 24, 0.05);
+  --shadow-lift-hi: 0 0 0 1px rgba(74, 52, 24, 0.1), 0 2px 4px -1px rgba(74, 52, 24, 0.1), 0 10px 24px -6px rgba(74, 52, 24, 0.14);
+
+  --ease-out-soft: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @layer base {
@@ -29,6 +41,14 @@
     color: var(--color-ink);
     -webkit-font-smoothing: antialiased;
   }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
   ::selection {
     background: color-mix(in srgb, var(--color-accent) 20%, transparent);
   }
@@ -36,23 +56,63 @@
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
 
+@utility num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+@utility lbl {
+  @apply text-[11px] font-semibold tracking-[0.09em] text-ink-3 uppercase;
+}
 @utility btn {
-  @apply inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition-[background-color,color,transform] duration-150 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50;
 }
 @utility btn-primary {
   @apply btn bg-accent text-white hover:bg-accent-2;
 }
 @utility btn-secondary {
-  @apply btn border border-line-2 bg-card text-ink hover:bg-sunk;
+  @apply btn bg-card text-ink shadow-lift hover:bg-sunk;
+}
+@utility btn-ghost {
+  @apply btn text-ink-2 hover:bg-sunk hover:text-ink;
 }
 @utility btn-danger {
-  @apply btn border border-bad/30 bg-card text-bad hover:bg-bad/5;
+  @apply btn bg-card text-bad shadow-lift hover:bg-bad/5;
 }
 @utility field {
-  @apply h-10 w-full rounded-lg border border-line-2 bg-card px-3 text-sm text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none;
+  @apply min-h-11 w-full rounded-lg border border-line-2 bg-sunk/60 px-3 text-sm text-ink placeholder:text-ink-4 focus:border-accent focus:bg-card focus:outline-none;
 }
 @utility card {
-  @apply rounded-xl border border-line bg-card;
+  @apply rounded-[14px] bg-card shadow-lift;
+}
+@utility stamp {
+  @apply inline-block rotate-[-4deg] rounded-lg border-2 px-3 pt-1.5 pb-1 text-center text-xs font-bold tracking-[0.14em] uppercase;
+}
+
+@keyframes land {
+  0% {
+    opacity: 0;
+    transform: rotate(-12deg) scale(1.45);
+  }
+  55% {
+    opacity: 1;
+    transform: rotate(-3deg) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-4deg) scale(1);
+  }
+}
+@utility stamp-land {
+  animation: land 0.55s var(--ease-out-soft) both;
 }

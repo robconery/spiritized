@@ -6,7 +6,7 @@ import { sendSignInCode } from "./actions";
 
 type Step = { name: "email" } | { name: "code"; email: string };
 
-export function SignInForm({ providers }: { providers: { github: boolean; google: boolean } }) {
+export function SignInForm({ providers }: { providers: { google: boolean } }) {
   const [step, setStep] = useState<Step>({ name: "email" });
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -36,17 +36,17 @@ export function SignInForm({ providers }: { providers: { github: boolean; google
         setError(error.message ?? "That code didn't work. Check it, or ask for a new one.");
         return;
       }
-      window.location.assign("/dashboard");
+      window.location.assign("/app");
     });
 
-  const social = (provider: "github" | "google") =>
+  const social = (provider: "google") =>
     start(async () => {
       setError(null);
-      const { error } = await authClient.signIn.social({ provider, callbackURL: "/dashboard", errorCallbackURL: "/sign-in" });
+      const { error } = await authClient.signIn.social({ provider, callbackURL: "/app", errorCallbackURL: "/sign-in" });
       if (error) setError(error.message ?? "That sign-in didn't work.");
     });
 
-  const anySocial = providers.github || providers.google;
+  const anySocial = providers.google;
 
   return (
     <div className="mt-6 space-y-5">
@@ -131,11 +131,6 @@ export function SignInForm({ providers }: { providers: { github: boolean; google
             <span className="h-px flex-1 bg-line" />
           </div>
           <div className="space-y-2">
-            {providers.github && (
-              <button type="button" disabled={pending} onClick={() => social("github")} className="btn-secondary w-full">
-                Continue with GitHub
-              </button>
-            )}
             {providers.google && (
               <button type="button" disabled={pending} onClick={() => social("google")} className="btn-secondary w-full">
                 Continue with Google
