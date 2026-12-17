@@ -20,6 +20,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     { href: "/app/ledger", label: "Ledger", icon: "ledger" },
     ...(m.can("setup") ? [{ href: "/app/setup", label: "Setup", icon: "setup" as const }] : []),
     { href: "/app/team", label: "Team", icon: "team" },
+    { href: "/app/connect", label: "Connect", icon: "connect" },
     ...(m.companies.length > 1 ? [{ href: "/app/books", label: "All companies", icon: "books" as const }] : []),
   ];
   const mobile: NavItem[] = [

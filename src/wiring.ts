@@ -15,7 +15,9 @@ import { AddBarrels, AddFacility, AddSku, AddVessel, MoveBarrel, StartMash } fro
 import { SeedSample } from "./core/sample/commands";
 import { AddCustomer, ChangeCustomer, IssueInvoice, MarkInvoicePaid, SaveInvoice, VoidInvoice } from "./core/sales/commands";
 import { AcceptInvites, CreateCompany, InviteMember, RemoveMember, UpdateCompany } from "./core/tenancy/commands";
-import { ConsoleLogger, RandomIds, SystemClock } from "./adapters/system/system";
+import { ConsoleLogger, RandomIds, RandomSecrets, SystemClock } from "./adapters/system/system";
+import { D1KeyList, D1KeyLookup, D1KeyWriter } from "./adapters/d1/access";
+import { CreateApiKey, RevokeApiKey } from "./core/access/commands";
 import { FREE_PLAN, PLANS } from "./billing/plans";
 import { DeleteAccount, RemoveAvatar, RenameUser, SetAvatar } from "./core/account/commands";
 import { RequestSignInCode } from "./core/auth/commands";
@@ -121,6 +123,11 @@ function distillery(db: ReturnType<typeof drizzle<Record<string, never>>>, log: 
     myCompanies: companies,
     orgProfile,
     teamList: team,
+    keyLookup: new D1KeyLookup(db),
+    keyList: new D1KeyList(db),
+    keyWriter: new D1KeyWriter(db),
+    createApiKey: new CreateApiKey({ keys: new D1KeyWriter(db), ids, secrets: new RandomSecrets(), clock }),
+    revokeApiKey: new RevokeApiKey({ keys: new D1KeyWriter(db), list: new D1KeyList(db), clock }),
     plantReader: plant,
     ledgerReader: ledger,
     draftReader: drafts,

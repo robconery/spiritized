@@ -11,7 +11,7 @@ import type { Role } from "@/core/tenancy/model";
 import { wire } from "@/wiring";
 import { COMPANY_COOKIE, FACILITY_COOKIE, requireMember } from "../lib/company";
 import { requireUser } from "../lib/session";
-import { type FormState, act, numOf, optNum, optStr, str } from "./act";
+import { type FormState, type KeyState, act, numOf, optNum, optStr, str } from "./act";
 
 const YEAR = 60 * 60 * 24 * 365;
 
@@ -442,5 +442,24 @@ export async function voidInvoiceAction(_p: FormState, form: FormData): Promise<
   const m = await requireMember();
   const res = await act(() => wire().voidInvoice.execute({ who: m.who, id: str(form, "id") }), "Voided. Its taxpaid removal was reversed.");
   if (res?.ok) await afterWrite(m.org.id);
+  return res;
+}
+
+// ---------------- API keys for the MCP server ----------------
+
+export async function createKeyAction(_p: KeyState, form: FormData): Promise<KeyState> {
+  const m = await requireMember();
+  let key = "";
+  const res = await act(async () => {
+    key = await wire().createApiKey.execute({ who: m.who, name: str(form, "name") });
+  }, "Key made. Copy it now: it won't be shown again.");
+  revalidatePath("/app/connect");
+  return res?.ok ? { ...res, key } : res;
+}
+
+export async function revokeKeyAction(_p: FormState, form: FormData): Promise<FormState> {
+  const m = await requireMember();
+  const res = await act(() => wire().revokeApiKey.execute({ who: m.who, id: str(form, "id") }), "Revoked. Anything using it stops working now.");
+  revalidatePath("/app/connect");
   return res;
 }

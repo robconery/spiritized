@@ -357,3 +357,20 @@ export const invoice = sqliteTable(
   },
   (t) => [index("invoice_org_idx").on(t.orgId)],
 );
+
+/** API keys for the MCP server. Only the hash is kept (D-021). */
+export const apiKey = sqliteTable(
+  "api_key",
+  {
+    id: text("id").primaryKey(),
+    orgId: text("org_id").notNull().references(() => org.id, { onDelete: "cascade" }),
+    userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    prefix: text("prefix").notNull(),
+    hash: text("hash").notNull().unique(),
+    createdAt: ts("created_at").notNull(),
+    lastUsedAt: ts("last_used_at"),
+    revokedAt: ts("revoked_at"),
+  },
+  (t) => [index("api_key_org_idx").on(t.orgId)],
+);

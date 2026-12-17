@@ -3,10 +3,12 @@ import { CannotClose } from "@/core/close/model";
 import { InvalidEntry, NotYours, PeriodClosed } from "@/core/ledger/model";
 import { InvoiceLocked } from "@/core/sales/model";
 import { NotAllowed } from "@/core/tenancy/model";
+import { KeyNotFound } from "@/core/access/model";
 
 export type FormState = { ok: boolean; message: string; at?: number } | null;
+export type KeyState = (NonNullable<FormState> & { key?: string }) | null;
 
-const KNOWN = [InvalidEntry, PeriodClosed, NotYours, NotAllowed, CannotClose, DraftNotPending, InvoiceLocked];
+const KNOWN = [InvalidEntry, PeriodClosed, NotYours, NotAllowed, CannotClose, DraftNotPending, InvoiceLocked, KeyNotFound];
 
 /** Runs an action and turns a refusal from the core into a message for the form. Anything else is a real error. */
 export async function act(run: () => Promise<unknown>, done: string): Promise<FormState> {

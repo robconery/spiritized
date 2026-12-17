@@ -1,3 +1,4 @@
+import type { SecretGen } from "../../core/access/ports";
 import type { Clock, IdGen, Logger } from "../../core/shared/ports";
 
 export class SystemClock implements Clock {
@@ -22,5 +23,13 @@ export class ConsoleLogger implements Logger {
   }
   error(message: string, data?: Record<string, unknown>) {
     console.error(message, data ?? "");
+  }
+}
+
+/** 32 random bytes, base64url. */
+export class RandomSecrets implements SecretGen {
+  next() {
+    const b = crypto.getRandomValues(new Uint8Array(32));
+    return btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   }
 }

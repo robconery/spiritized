@@ -123,3 +123,10 @@ Append-only. Newest at the bottom.
 **Decision:** Not in 0.9: offline floor app, Ekos import, Square and QuickBooks, PDF capture, blending screen, price lists, the question box, API. Times show in Hawaiʻi time for everyone until a company time zone setting exists.
 **Why:** Time. They are next in the plan.
 **Touches:** docs/plan.md, src/components/app/fields.tsx
+
+## D-021 · 2026-12-17 · feature
+**Status:** accepted
+**Decision:** The app is a full MCP server at `/mcp` (Streamable HTTP, JSON responses) with 39 tools covering what the screens do: reads, floor entries, drafts, month close, invoices and setup. Auth is a per-person, per-company API key sent as a Bearer token, stored as a SHA-256 hash, made and revoked on the Connect page. Tools call the same core commands, so roles and closed months apply unchanged. Hand-written protocol handler instead of the SDK, so it runs on Workers without a Node transport.
+**Why:** Rob asked for "a full MCP too" on Dec 17.
+**Alternatives:** OAuth 2.1 for claude.ai connectors (later; keys work in Claude Code and Desktop now). The MCP SDK's server (needs a Node HTTP transport).
+**Touches:** src/core/access/, src/app/lib/mcp/, src/app/mcp/route.ts, src/app/app/connect/, migrations/0002_api_keys.sql, docs/guides/mcp.md

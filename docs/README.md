@@ -1,6 +1,6 @@
 # Docs
 
-**Where we are (Dec 17, 2026):** v0.9 of the Dreamy build is on main (D-011). Sign in with Google or an emailed code, then open the sample distillery or create your own. Working: the agent inbox (drafts to approve), the floor view of every tank and barrel with entries typed or spoken, barrels, month close with the four report drafts and a filing packet, printable invoices, setup with QR labels, team roles, several companies and facilities. Stripe, Resend and Google need Rob's keys. Not yet: offline floor, Ekos import, Square, QuickBooks (D-020). Next: Rob and Grant try it; then the 1.0 testing pass.
+**Where we are (Dec 17, 2026):** v0.9 of the Dreamy build is on main (D-011). Sign in with Google or an emailed code, then open the sample distillery or create your own. Working: an MCP server at /mcp for Claude (D-021), the agent inbox (drafts to approve), the floor view of every tank and barrel with entries typed or spoken, barrels, month close with the four report drafts and a filing packet, printable invoices, setup with QR labels, team roles, several companies and facilities. Stripe, Resend and Google need Rob's keys. Not yet: offline floor, Ekos import, Square, QuickBooks (D-020). Next: Rob and Grant try it; then the 1.0 testing pass.
 
 - [Pipeline report](ideas/ekos-replacement/report.md): verdict, offer, positioning, research, prototypes
 - [Offer](ideas/ekos-replacement/offer.md) and [landing page copy](ideas/ekos-replacement/landing.md)

@@ -167,7 +167,7 @@ Status: todo
 - [ ] P-130 · Full export of events and projections, also after cancelling · todo
 - [ ] P-131 · Audit log of every write and export · todo
 - [ ] P-132 · Public API with OpenAPI and scoped keys · todo
-- [ ] P-133 · MCP server over the same operations · todo
+- [x] P-133 · MCP server over the same operations · done (→ D-021; OAuth for claude.ai connectors still to do)
 - [ ] P-134 · Free DSP report checker on the website · todo
 - [ ] P-135 · Planning board: vessels on a timeline, drag to reschedule, shortage flags · todo
 
