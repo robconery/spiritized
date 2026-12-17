@@ -53,6 +53,7 @@ export function wire() {
 
   return {
     appName: appName(),
+    appUrl: secret("BETTER_AUTH_URL") ?? "http://localhost:5173",
     log,
 
     // Sign-in
