@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer, index } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, integer, index, real } from "drizzle-orm/sqlite-core";
 
 const ts = (name: string) => integer(name, { mode: "timestamp_ms" });
 
@@ -78,4 +78,282 @@ export const subscription = sqliteTable(
     updatedAt: ts("updated_at").notNull(),
   },
   (t) => [index("subscription_customer_idx").on(t.stripeCustomerId)],
+);
+
+// ---------- Distillery (one organization = one company, many facilities) ----------
+// Every row below carries org_id, and every query filters by it (tenant isolation).
+
+const json = <T>(name: string) => text(name, { mode: "json" }).$type<T>();
+
+/** A company: the tenant. Owns facilities, people, the ledger and the invoices. */
+export const org = sqliteTable("org", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  /** The sample distillery made for a new user to explore. */
+  sample: integer("sample", { mode: "boolean" }).notNull().default(false),
+  /** The owner whose subscription pays for this company. */
+  ownerId: text("owner_id").notNull(),
+  invoicePrefix: text("invoice_prefix").notNull().default("INV"),
+  address: text("address"),
+  createdAt: ts("created_at").notNull(),
+});
+
+/** Who belongs to which company, and what they may do there. */
+export const membership = sqliteTable(
+  "membership",
+  {
+    orgId: text("org_id").notNull().references(() => org.id, { onDelete: "cascade" }),
+    userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+    role: text("role", { enum: ["owner", "bookkeeper", "staff"] }).notNull(),
+    createdAt: ts("created_at").notNull(),
+  },
+  (t) => [index("membership_user_idx").on(t.userId), index("membership_org_idx").on(t.orgId)],
+);
+
+/** An invitation by email. Accepted the first time that address signs in. */
+export const invite = sqliteTable(
+  "invite",
+  {
+    id: text("id").primaryKey(),
+    orgId: text("org_id").notNull().references(() => org.id, { onDelete: "cascade" }),
+    email: text("email").notNull(),
+    role: text("role", { enum: ["owner", "bookkeeper", "staff"] }).notNull(),
+    invitedBy: text("invited_by").notNull(),
+    createdAt: ts("created_at").notNull(),
+    acceptedAt: ts("accepted_at"),
+  },
+  (t) => [index("invite_email_idx").on(t.email), index("invite_org_idx").on(t.orgId)],
+);
+
+/** A distillery (a TTB distilled spirits plant), a tasting room or a warehouse. */
+export const facility = sqliteTable(
+  "facility",
+  {
+    id: text("id").primaryKey(),
+    orgId: text("org_id").notNull().references(() => org.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    kind: text("kind", { enum: ["dsp", "tasting_room", "warehouse"] }).notNull(),
+    /** TTB registry number, for a DSP (for example DSP-HI-15012). */
+    registry: text("registry"),
+    location: text("location"),
+    createdAt: ts("created_at").notNull(),
+  },
+  (t) => [index("facility_org_idx").on(t.orgId)],
+);
+
+/** A fermenter, still, receiver, feints tank or proofing tank. */
+export const vessel = sqliteTable(
+  "vessel",
+  {
+    id: text("id").primaryKey(),
+    orgId: text("org_id").notNull().references(() => org.id, { onDelete: "cascade" }),
+    facilityId: text("facility_id").notNull().references(() => facility.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    kind: text("kind", { enum: ["fermenter", "still", "receiver", "feints", "proofing"] }).notNull(),
+    capacityGal: real("capacity_gal"),
+    createdAt: ts("created_at").notNull(),
+  },
+  (t) => [index("vessel_org_idx").on(t.orgId)],
+);
+
+/** A serialized barrel. What is in it comes from the ledger. */
+export const barrel = sqliteTable(
+  "barrel",
+  {
+    id: text("id").primaryKey(),
+    orgId: text("org_id").notNull().references(() => org.id, { onDelete: "cascade" }),
+    facilityId: text("facility_id").notNull().references(() => facility.id, { onDelete: "cascade" }),
+    number: text("number").notNull(),
+    cooperage: text("cooperage"),
+    sizeGal: real("size_gal").notNull().default(53),
+    charLevel: text("char_level"),
+    rack: text("rack"),
+    createdAt: ts("created_at").notNull(),
+  },
+  (t) => [index("barrel_org_idx").on(t.orgId)],
+);
+
+/** A mash or fermentation. Readings and distillation are ledger events with its id. */
+export const batch = sqliteTable(
+  "batch",
+  {
+    id: text("id").primaryKey(),
+    orgId: text("org_id").notNull().references(() => org.id, { onDelete: "cascade" }),
+    facilityId: text("facility_id").notNull().references(() => facility.id, { onDelete: "cascade" }),
+    code: text("code").notNull(),
+    spirit: text("spirit").notNull(),
+    recipe: text("recipe"),
+    vesselId: text("vessel_id"),
+    gallons: real("gallons").notNull(),
+    startedAt: ts("started_at").notNull(),
+    createdBy: text("created_by").notNull(),
+  },
+  (t) => [index("batch_org_idx").on(t.orgId)],
+);
+
+/** A finished product: what gets bottled, sold and invoiced. */
+export const sku = sqliteTable(
+  "sku",
+  {
+    id: text("id").primaryKey(),
+    orgId: text("org_id").notNull().references(() => org.id, { onDelete: "cascade" }),
+    code: text("code").notNull(),
+    name: text("name").notNull(),
+    sizeMl: integer("size_ml").notNull(),
+    proof: real("proof").notNull(),
+    priceCents: integer("price_cents").notNull(),
+    createdAt: ts("created_at").notNull(),
+  },
+  (t) => [index("sku_org_idx").on(t.orgId)],
+);
+
+/**
+ * The ledger: an append-only record of everything that happened. Nothing is edited
+ * in place; a mistake is fixed with a reversal. Balances, barrel and tank contents,
+ * report lines and agent drafts are all computed from it.
+ */
+export const ledgerEvent = sqliteTable(
+  "ledger_event",
+  {
+    /** Made on the device before the write: the idempotency key. */
+    id: text("id").primaryKey(),
+    orgId: text("org_id").notNull().references(() => org.id, { onDelete: "cascade" }),
+    facilityId: text("facility_id").notNull(),
+    type: text("type").notNull(),
+    happenedAt: ts("happened_at").notNull(),
+    recordedAt: ts("recorded_at").notNull(),
+    recordedBy: text("recorded_by").notNull(),
+    actor: text("actor", { enum: ["person", "agent", "import"] }).notNull(),
+    fromAccount: text("from_account"),
+    toAccount: text("to_account"),
+    /** A vessel or barrel id the spirit left. */
+    fromHolder: text("from_holder"),
+    /** A vessel or barrel id the spirit went into. */
+    toHolder: text("to_holder"),
+    wineGallons: real("wine_gallons").notNull().default(0),
+    proof: real("proof").notNull().default(0),
+    proofGallons: real("proof_gallons").notNull().default(0),
+    batchId: text("batch_id"),
+    skuId: text("sku_id"),
+    units: integer("units").notNull().default(0),
+    note: text("note"),
+    data: json<Record<string, unknown>>("data"),
+    reverses: text("reverses"),
+    draftId: text("draft_id"),
+  },
+  (t) => [index("ledger_org_idx").on(t.orgId, t.happenedAt)],
+);
+
+/** Work an agent proposes. Nothing posts until a person approves it. */
+export const draft = sqliteTable(
+  "draft",
+  {
+    id: text("id").primaryKey(),
+    orgId: text("org_id").notNull().references(() => org.id, { onDelete: "cascade" }),
+    facilityId: text("facility_id").notNull(),
+    /** One draft per key: running the agents again never doubles a draft. */
+    key: text("key").notNull(),
+    agent: text("agent", { enum: ["reconciler", "capture", "warehouse", "close"] }).notNull(),
+    month: text("month").notNull(),
+    params: json<Record<string, unknown>>("params").notNull(),
+    status: text("status", { enum: ["pending", "approved", "rejected", "superseded"] }).notNull(),
+    editedBy: text("edited_by"),
+    decidedBy: text("decided_by"),
+    decidedAt: ts("decided_at"),
+    reason: text("reason"),
+    createdAt: ts("created_at").notNull(),
+  },
+  (t) => [index("draft_org_idx").on(t.orgId), index("draft_key_idx").on(t.orgId, t.key)],
+);
+
+/** One TTB month for one facility. */
+export const period = sqliteTable(
+  "period",
+  {
+    id: text("id").primaryKey(),
+    orgId: text("org_id").notNull().references(() => org.id, { onDelete: "cascade" }),
+    facilityId: text("facility_id").notNull(),
+    month: text("month").notNull(),
+    status: text("status", { enum: ["ready", "closed", "filed"] }).notNull(),
+    readyAt: ts("ready_at"),
+    closedAt: ts("closed_at"),
+    closedBy: text("closed_by"),
+    /** The filing packet: every report line with its value and event ids, kept forever. */
+    packet: json<unknown>("packet"),
+    filedAt: ts("filed_at"),
+    confirmation: text("confirmation"),
+  },
+  (t) => [index("period_org_idx").on(t.orgId)],
+);
+
+/** A sale reported by the tasting room's point of sale (imported from a CSV). */
+export const posSale = sqliteTable(
+  "pos_sale",
+  {
+    id: text("id").primaryKey(),
+    orgId: text("org_id").notNull().references(() => org.id, { onDelete: "cascade" }),
+    facilityId: text("facility_id").notNull(),
+    soldOn: text("sold_on").notNull(),
+    skuId: text("sku_id").notNull(),
+    units: integer("units").notNull(),
+    channel: text("channel").notNull(),
+    importedAt: ts("imported_at").notNull(),
+  },
+  (t) => [index("pos_org_idx").on(t.orgId)],
+);
+
+/** A supplier invoice typed in or forwarded. Capture turns it into a receipt draft. */
+export const supplierBill = sqliteTable(
+  "supplier_bill",
+  {
+    id: text("id").primaryKey(),
+    orgId: text("org_id").notNull().references(() => org.id, { onDelete: "cascade" }),
+    facilityId: text("facility_id").notNull(),
+    supplier: text("supplier").notNull(),
+    reference: text("reference"),
+    billedOn: text("billed_on").notNull(),
+    lines: json<{ item: string; qty: number; unit: string; unitCents: number; account?: string }[]>("lines").notNull(),
+    createdBy: text("created_by").notNull(),
+    createdAt: ts("created_at").notNull(),
+  },
+  (t) => [index("bill_org_idx").on(t.orgId)],
+);
+
+/** Someone the company invoices: a distributor, a retailer, a restaurant. */
+export const customer = sqliteTable(
+  "customer",
+  {
+    id: text("id").primaryKey(),
+    orgId: text("org_id").notNull().references(() => org.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    kind: text("kind", { enum: ["distributor", "retailer", "restaurant", "consumer"] }).notNull(),
+    email: text("email"),
+    phone: text("phone"),
+    address: text("address"),
+    terms: integer("terms_days").notNull().default(30),
+    createdAt: ts("created_at").notNull(),
+  },
+  (t) => [index("customer_org_idx").on(t.orgId)],
+);
+
+/** A printable invoice. Issuing it can post the taxpaid removal of its bottles. */
+export const invoice = sqliteTable(
+  "invoice",
+  {
+    id: text("id").primaryKey(),
+    orgId: text("org_id").notNull().references(() => org.id, { onDelete: "cascade" }),
+    facilityId: text("facility_id").notNull(),
+    number: integer("number").notNull(),
+    customerId: text("customer_id").notNull(),
+    issuedOn: text("issued_on").notNull(),
+    dueOn: text("due_on").notNull(),
+    status: text("status", { enum: ["draft", "issued", "paid", "void"] }).notNull(),
+    lines: json<{ skuId: string | null; description: string; qty: number; unitCents: number }[]>("lines").notNull(),
+    notes: text("notes"),
+    removeTaxpaid: integer("remove_taxpaid", { mode: "boolean" }).notNull().default(true),
+    createdBy: text("created_by").notNull(),
+    createdAt: ts("created_at").notNull(),
+    paidOn: text("paid_on"),
+  },
+  (t) => [index("invoice_org_idx").on(t.orgId)],
 );

@@ -7,7 +7,15 @@ import { appEnv, appName, secret } from "./adapters/env";
 import { verifyStripeSignature } from "./adapters/stripe/signature";
 import { R2FileWriter, R2PublicFiles } from "./adapters/r2/files";
 import { StripeGateway } from "./adapters/stripe/stripe-gateway";
-import { ConsoleLogger, SystemClock } from "./adapters/system/system";
+import * as d1 from "./adapters/d1/distillery";
+import { AddSupplierBill, ApproveDraft, EditDraft, ImportPosSales, RejectDraft, RunAgents } from "./core/agents/commands";
+import { CloseMonth, MarkFiled } from "./core/close/commands";
+import { RecordEntry, ReverseEntry } from "./core/floor/commands";
+import { AddBarrels, AddFacility, AddSku, AddVessel, MoveBarrel, StartMash } from "./core/plant/commands";
+import { SeedSample } from "./core/sample/commands";
+import { AddCustomer, ChangeCustomer, IssueInvoice, MarkInvoicePaid, SaveInvoice, VoidInvoice } from "./core/sales/commands";
+import { AcceptInvites, CreateCompany, InviteMember, RemoveMember, UpdateCompany } from "./core/tenancy/commands";
+import { ConsoleLogger, RandomIds, SystemClock } from "./adapters/system/system";
 import { FREE_PLAN, PLANS } from "./billing/plans";
 import { DeleteAccount, RemoveAvatar, RenameUser, SetAvatar } from "./core/account/commands";
 import { RequestSignInCode } from "./core/auth/commands";
@@ -29,7 +37,7 @@ function priceIds(): Record<string, string> {
  * under src/app imports an adapter itself (`bun run arch` checks it).
  */
 export function wire() {
-  const db = drizzle(appEnv.DB);
+  const db = drizzle<Record<string, never>>(appEnv.DB);
   const stripeKey = secret("STRIPE_SECRET_KEY");
   const gateway = stripeKey ? new StripeGateway(stripeKey) : null;
   const lookup = new D1SubscriptionLookup(db);
@@ -78,5 +86,96 @@ export function wire() {
 
     // Files (R2). Everything under public/ is served at /files/<path>.
     publicFiles: new R2PublicFiles(appEnv.FILES),
+
+    ...distillery(db, log),
+  };
+}
+
+/** The distillery: companies, the plant, the ledger, agents, close and invoices. */
+function distillery(db: ReturnType<typeof drizzle<Record<string, never>>>, log: ConsoleLogger) {
+  const clock = new SystemClock();
+  const ids = new RandomIds();
+  const ledger = new d1.D1LedgerReader(db);
+  const plant = new d1.D1PlantReader(db);
+  const periods = new d1.D1PeriodReader(db);
+  const drafts = new d1.D1DraftReader(db);
+  const inputs = new d1.D1InputsReader(db);
+  const team = new d1.D1TeamList(db);
+  const sales = new d1.D1SalesReader(db);
+  const companies = new d1.D1MyCompanies(db);
+  const orgProfile = new d1.D1OrgProfile(db);
+  const eventLog = new d1.D1EventLog(db);
+  const plantWriter = new d1.D1PlantWriter(db);
+  const catalog = new d1.D1CatalogWriter(db);
+  const draftWriter = new d1.D1DraftWriter(db);
+  const inputsWriter = new d1.D1InputsWriter(db);
+  const periodWriter = new d1.D1PeriodWriter(db);
+  const teamWriter = new d1.D1TeamWriter(db);
+  const companyWriter = new d1.D1CompanyWriter(db);
+  const invoices = new d1.D1InvoiceWriter(db);
+  const record = new RecordEntry({ log: eventLog, periods, plant, clock });
+  const reads = { ledger, plant, inputs, drafts, periods, clock };
+  return {
+    // Queries
+    myCompanies: companies,
+    orgProfile,
+    teamList: team,
+    plantReader: plant,
+    ledgerReader: ledger,
+    draftReader: drafts,
+    inputsReader: inputs,
+    periodReader: periods,
+    salesReader: sales,
+    now: () => clock.now(),
+
+    // Companies and people
+    createCompany: new CreateCompany({ companies: companyWriter, ids, clock }),
+    updateCompany: new UpdateCompany({ companies: companyWriter }),
+    seedSample: new SeedSample({ writer: new d1.D1SampleWriter(db), ids, clock }),
+    inviteMember: new InviteMember({ team: teamWriter, list: team, ids, clock }),
+    acceptInvites: new AcceptInvites({ team: teamWriter, list: team, clock }),
+    removeMember: new RemoveMember({ team: teamWriter, list: team }),
+
+    // Plant
+    addFacility: new AddFacility({ plant: plantWriter, ids, clock }),
+    addVessel: new AddVessel({ plant: plantWriter, reader: plant, ids }),
+    addBarrels: new AddBarrels({ plant: plantWriter, reader: plant, ids }),
+    startMash: new StartMash({ catalog, log: eventLog, reader: plant, ids, clock }),
+    addSku: new AddSku({ catalog, reader: plant, ids }),
+    moveBarrel: new MoveBarrel({ catalog }),
+
+    // Ledger
+    ids: () => ids.next(),
+    recordEntry: record,
+    reverseEntry: new ReverseEntry({ log: eventLog, ledger, periods, ids, clock }),
+
+    // Agents
+    runAgents: new RunAgents({
+      ...reads,
+      writer: draftWriter,
+      ids,
+      mailer: mailer(),
+      team,
+      log,
+      appUrl: secret("BETTER_AUTH_URL") ?? "http://localhost:5173",
+      company: async (orgId) => (await orgProfile.forOrg(orgId))?.name ?? "Your distillery",
+    }),
+    approveDraft: new ApproveDraft({ ...reads, writer: draftWriter, record, periodWriter, ids }),
+    rejectDraft: new RejectDraft({ drafts, writer: draftWriter, clock }),
+    editDraft: new EditDraft({ ...reads, writer: draftWriter }),
+    importPosSales: new ImportPosSales({ inputs: inputsWriter, plant, ids, clock }),
+    addSupplierBill: new AddSupplierBill({ inputs: inputsWriter, plant, ids, clock }),
+
+    // Close
+    closeMonth: new CloseMonth({ ledger, plant, drafts, periods, writer: periodWriter, clock }),
+    markFiled: new MarkFiled({ periods, writer: periodWriter, clock }),
+
+    // Sales
+    addCustomer: new AddCustomer({ customers: new d1.D1CustomerWriter(db), ids, clock }),
+    changeCustomer: new ChangeCustomer({ customers: new d1.D1CustomerWriter(db), sales }),
+    saveInvoice: new SaveInvoice({ invoices, sales, plant, ids, clock }),
+    issueInvoice: new IssueInvoice({ invoices, sales, plant, record, ids }),
+    markInvoicePaid: new MarkInvoicePaid({ invoices, sales }),
+    voidInvoice: new VoidInvoice({ invoices, sales, ledger, log: eventLog, ids, clock }),
   };
 }
