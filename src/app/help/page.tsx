@@ -1,0 +1,275 @@
+import type { Metadata } from "next";
+import { DocPage, Note, PROSE } from "@/components/site/doc-page";
+import { CONTACT_EMAIL } from "@/components/site/site-footer";
+import { wire } from "@/wiring";
+
+export const metadata: Metadata = {
+  title: "Help",
+  description: "How to set up your distillery, work the agent inbox, log work on the floor, close the month and file in Pay.gov.",
+};
+
+const SECTIONS = [
+  { id: "getting-started", title: "Getting started" },
+  { id: "agent-inbox", title: "The agent inbox" },
+  { id: "floor", title: "Logging work on the floor" },
+  { id: "barrels", title: "Barrels and the warehouse" },
+  { id: "closing", title: "Closing the month" },
+  { id: "importing", title: "Importing data" },
+  { id: "bookkeepers", title: "Bookkeepers" },
+  { id: "billing", title: "Billing" },
+  { id: "your-data", title: "Your data" },
+  { id: "faq", title: "FAQ" },
+] as const;
+
+export default function HelpPage() {
+  const { appName } = wire();
+  return (
+    <DocPage
+      eyebrow="Help centre"
+      title={`How to run your month in ${appName}`}
+      intro={
+        <>
+          Everything on one page. Can&apos;t find it? Write to <a className="text-accent-2 underline decoration-accent/30 underline-offset-4 hover:decoration-accent" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+        </>
+      }
+    >
+      <div className="grid gap-10 lg:grid-cols-[220px_1fr] lg:gap-16">
+        <nav aria-labelledby="toc-h" className="lg:sticky lg:top-24 lg:self-start">
+          <h2 id="toc-h" className="lbl">
+            On this page
+          </h2>
+          <ol className="mt-3 grid grid-cols-1 gap-0.5 sm:grid-cols-2 lg:grid-cols-1">
+            {SECTIONS.map((s) => (
+              <li key={s.id}>
+                <a
+                  href={`#${s.id}`}
+                  className="-mx-3 flex min-h-11 items-center rounded-lg px-3 text-[15px] text-ink-2 transition-colors hover:bg-sunk hover:text-ink lg:min-h-10"
+                >
+                  {s.title}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+
+        <article className={`max-w-[70ch] ${PROSE}`}>
+          <Note>
+            <strong>{appName} does not file with TTB.</strong> Agents write drafts, including the drafts of your TTB reports and excise return. You
+            review every draft, you file in Pay.gov yourself, and you are responsible for what you file.
+          </Note>
+
+          <h2 id="getting-started">Getting started</h2>
+          <h3>Sign in</h3>
+          <p>
+            Sign in with a one-time code sent to your email, or with Google. There is no password to remember. Each code works once; ask for a new one if it
+            has expired.
+          </p>
+          <h3>The sample distillery</h3>
+          <p>
+            Your first sign-in opens Sample Distilling Co., a made-up distillery with a month of work in it: barrels, still runs, sales and four agent
+            drafts waiting. Approve, edit and reject freely. Nothing you do there touches a real distillery.
+          </p>
+          <h3>Set up your distillery</h3>
+          <p>When you are ready, set up your own distillery. You need three things:</p>
+          <ul>
+            <li>the distillery&apos;s name, as it appears on your permit;</li>
+            <li>your DSP registry number, as it appears on your permit and reports;</li>
+            <li>the state you operate in.</li>
+          </ul>
+          <h3>Invite your team</h3>
+          <p>Invite people by email and give each one a role:</p>
+          <ul>
+            <li>
+              <strong>Owner</strong>: approves drafts, closes the month, manages billing and invites people.
+            </li>
+            <li>
+              <strong>Bookkeeper</strong>: works the drafts and the books with you, and reads the reports.
+            </li>
+            <li>
+              <strong>Staff</strong>: logs work on the floor and sees barrels and stock.
+            </li>
+          </ul>
+
+          <h2 id="agent-inbox">The agent inbox</h2>
+          <p>Agents read what was logged and imported, find what needs doing, and write it up as a draft. Four agents work on your month:</p>
+          <ul>
+            <li>
+              <strong>Reconciler</strong> matches tasting-room and shop sales against case goods removals, and drafts the entry for any gap.
+            </li>
+            <li>
+              <strong>Capture</strong> turns supplier invoices into receipts, and marks lines that differ from what you usually book.
+            </li>
+            <li>
+              <strong>Warehouse</strong> checks barrel regauges against barrels of the same age and flags unusual losses.
+            </li>
+            <li>
+              <strong>Close</strong> drafts the month&apos;s reports and flags lines that stand out against your prior months.
+            </li>
+          </ul>
+          <p>
+            Each draft shows what the agent found, the source files and the rows it used, and the change it proposes. You have three choices:
+          </p>
+          <ul>
+            <li>
+              <strong>Approve</strong> posts the change as proposed.
+            </li>
+            <li>
+              <strong>Edit</strong> lets you change the values first. Your edit is kept with the draft.
+            </li>
+            <li>
+              <strong>Reject</strong> sends it back. Nothing is recorded.
+            </li>
+          </ul>
+          <p>
+            <strong>Nothing posts until you approve it.</strong> Agents never file, pay or send.
+          </p>
+
+          <h2 id="floor">Logging work on the floor</h2>
+          <p>Log work from a phone as it happens. Each kind of entry asks only for what TTB needs:</p>
+          <ul>
+            <li>
+              <strong>Still runs</strong>: wine gallons and proof of what came off the still.
+            </li>
+            <li>
+              <strong>Barrel fill</strong>: the barrel, wine gallons and entry proof.
+            </li>
+            <li>
+              <strong>Regauge</strong>: the barrel&apos;s current wine gallons and proof.
+            </li>
+            <li>
+              <strong>Dump</strong>: the barrel emptied for processing, with its final gauge.
+            </li>
+            <li>
+              <strong>Bottling</strong>: the product, bottles filled and their size and proof.
+            </li>
+            <li>
+              <strong>Taxpaid removals</strong>: what left bond with tax paid, for the excise return.
+            </li>
+          </ul>
+          <h3>Proof gallons</h3>
+          <p>Every entry works out its proof gallons the same way, and keeps the inputs on the entry:</p>
+          <p>
+            <code>proof gallons = wine gallons × proof / 100</code>
+          </p>
+          <p>
+            For example, a barrel filled with 53.0 wine gallons at 120 proof holds <code>53.0 × 120 / 100 = 63.60</code> proof gallons.
+          </p>
+          <h3>Undo</h3>
+          <p>
+            You undo an entry by reversing it. The reversal is a new entry that cancels the original; the original stays in the history, so every
+            report can still be traced.
+          </p>
+
+          <h2 id="barrels">Barrels and the warehouse</h2>
+          <p>The warehouse lists every barrel in storage with its age, its rack location and its proof gallons at the last gauge.</p>
+          <p>
+            The <strong>turning 2 this month</strong> list shows barrels that reach two years old this month, so you can plan regauges, dumps and
+            labels before the date.
+          </p>
+          <p>Open a barrel to see its whole history: the fill, every regauge, transfers and the dump.</p>
+
+          <h2 id="closing">Closing the month</h2>
+          <p>As the month&apos;s entries and approvals come in, Close keeps four report drafts up to date:</p>
+          <ul>
+            <li>
+              <strong>TTB F 5110.40</strong>, the monthly report of production operations;
+            </li>
+            <li>
+              <strong>TTB F 5110.11</strong>, the monthly report of storage operations;
+            </li>
+            <li>
+              <strong>TTB F 5110.28</strong>, the monthly report of processing operations;
+            </li>
+            <li>
+              <strong>TTB F 5000.24</strong>, the excise tax return.
+            </li>
+          </ul>
+          <p>
+            Every line of a draft opens the entries behind it. If a number looks wrong, open it, find the entry, and reverse or correct it at the
+            source.
+          </p>
+          <h3>The checklist and closing</h3>
+          <p>
+            The checklist shows what is left before you can close: drafts waiting in the inbox, barrels without a gauge, sales not yet imported. When
+            it is clear, close the month.
+          </p>
+          <h3>The filing packet</h3>
+          <p>
+            Closing produces a filing packet: each report laid out field by field, with a copy button on every field so you can paste it into Pay.gov
+            without retyping. File each report in Pay.gov yourself.
+          </p>
+          <h3>Mark filed</h3>
+          <p>
+            After you file, mark the month filed and enter the Pay.gov confirmation number. It is kept with the month, next to the reports you filed.
+          </p>
+          <Note>
+            TTB operations reports are due by the 15th of the month after the month they cover. Report drafts must be reviewed before you file. The
+            product does not file with TTB.
+          </Note>
+
+          <h2 id="importing">Importing data</h2>
+          <h3>POS sales</h3>
+          <p>Import tasting-room and shop sales as a CSV file with this header row:</p>
+          <p>
+            <code>date,sku,units,channel</code>
+          </p>
+          <ul>
+            <li>
+              <code>date</code>: the day of the sale, as <code>2026-11-21</code>;
+            </li>
+            <li>
+              <code>sku</code>: your product code, matching the product in {appName};
+            </li>
+            <li>
+              <code>units</code>: bottles sold, a whole number;
+            </li>
+            <li>
+              <code>channel</code>: where it sold, for example <code>tasting-room</code> or <code>shop</code>.
+            </li>
+          </ul>
+          <p>Reconciler compares the imported sales with your case goods removals and drafts any difference.</p>
+          <h3>Supplier invoices</h3>
+          <p>
+            Enter a supplier invoice by typing its lines: item, quantity, unit price. Capture turns it into a receipt draft for you to approve.
+          </p>
+
+          <h2 id="bookkeepers">Bookkeepers</h2>
+          <p>
+            A bookkeeper signs in once and sees every distillery they serve, each with its month&apos;s state and the drafts waiting. Open one to work
+            in it. Every founding membership includes a free seat for your outside bookkeeper.
+          </p>
+
+          <h2 id="billing">Billing</h2>
+          <p>
+            {appName} has four founding tiers, set by the proof gallons you produce in a year. Every tier includes every feature; the price is
+            locked for three years. See the tiers on the <a href="/#pricing">pricing section</a>.
+          </p>
+          <p>
+            Payments run through Stripe. {appName} never sees or stores your card number. Change your card, see invoices or cancel from your account
+            page, which opens Stripe&apos;s billing portal.
+          </p>
+
+          <h2 id="your-data">Your data</h2>
+          <ul>
+            <li>Your records belong to you. Export everything any time.</li>
+            <li>If you cancel, you keep read access for 12 months, and can export again during that time.</li>
+            <li>Your data is never used to train AI models.</li>
+          </ul>
+          <p>
+            The details are in the <a href="/privacy">privacy policy</a> and the <a href="/terms">terms</a>.
+          </p>
+
+          <h2 id="faq">FAQ</h2>
+          <h3>Does {appName} file my reports with TTB?</h3>
+          <p>No. It drafts them. You review each one and file in Pay.gov yourself.</p>
+          <h3>Can an agent change my records on its own?</h3>
+          <p>No. An agent only writes drafts. A person on your team approves each one before anything posts.</p>
+          <h3>I approved something by mistake. What now?</h3>
+          <p>Reverse the entry. The reversal is recorded, and the original stays in the history.</p>
+          <h3>Can I try it without my own data?</h3>
+          <p>Yes. The sample distillery is there from your first sign-in.</p>
+        </article>
+      </div>
+    </DocPage>
+  );
+}

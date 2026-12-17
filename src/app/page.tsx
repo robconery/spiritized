@@ -1,62 +1,405 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { PLANS } from "@/billing/plans";
-import { Header } from "@/components/header";
+import { FOUNDING_FEATURES, PAID_PLANS } from "@/billing/plans";
+import { Check, Chevron, Phone, Reconcile, Doc, Barrel, Calendar } from "@/components/site/icons";
+import { ProductPreview } from "@/components/site/product-preview";
+import { SiteFooter } from "@/components/site/site-footer";
+import { SiteHeader } from "@/components/site/site-header";
 import { wire } from "@/wiring";
-import { getUser } from "./lib/session";
 
-// The public front page. Replace the words with your own pitch.
-export default async function Home() {
-  const user = await getUser();
+export function generateMetadata(): Metadata {
+  const name = wire().appName;
+  return {
+    title: { absolute: `${name}: month-end for craft distilleries` },
+    description: "Close your distillery's month in an afternoon, with TTB reports you can trace line by line. Agents draft the month; you approve each draft and file in Pay.gov.",
+  };
+}
+
+const WRAP = "mx-auto max-w-6xl px-5 sm:px-8";
+
+const FORMS = [
+  { form: "5110.40", name: "Production" },
+  { form: "5110.11", name: "Storage" },
+  { form: "5110.28", name: "Processing" },
+  { form: "5000.24", name: "Excise return" },
+] as const;
+
+const STEPS = [
+  {
+    title: "Work is logged on the floor",
+    body: "Your team logs still runs, barrel fills, regauges, dumps and bottling from a phone. Proof gallons are worked out on the entry.",
+  },
+  {
+    title: "Agents draft the work",
+    body: "Reconciler matches tasting-room sales to case goods. Capture turns invoices into receipts. Warehouse checks regauges. Close drafts the reports.",
+  },
+  {
+    title: "You approve each draft",
+    body: "Approve, edit or reject. Each draft shows the rows it used. Nothing posts until you approve it.",
+  },
+  {
+    title: "The month is ready to close",
+    body: "When the last draft clears, the checklist is done and the four report drafts are attached, every line opening its entries.",
+  },
+  {
+    title: "You file in Pay.gov",
+    body: "Copy each field from the filing packet into Pay.gov, then mark the month filed with your confirmation number.",
+  },
+] as const;
+
+const FEATURES = [
+  {
+    title: "Log work on the floor from your phone, with no signal.",
+    body: "Scan a barrel to fill, regauge or dump it. Log a still run and its cuts. It saves as you type.",
+  },
+  {
+    title: "Get proof gallons right every time.",
+    body: "Enter wine gallons, proof and temperature; it applies the TTB gauging tables and keeps the inputs on every entry.",
+  },
+  {
+    title: "See your TTB reports build themselves as you work.",
+    body: "Production, storage, processing and excise drafts update with every entry. Every line opens its entries. A checklist tells you what's left before you can close.",
+  },
+  {
+    title: "Know where every barrel is and how old it is.",
+    body: "Fill date, entry proof, cooperage and rack location, scanned from a QR label.",
+  },
+  {
+    title: "Stop retyping into QuickBooks.",
+    body: "Invoices, receipts, cost of goods and excise accruals sync, and you see the state of each one.",
+  },
+  {
+    title: "Sell from one place.",
+    body: "Distributor orders, invoices, and tasting-room sales from Square depleting your case goods.",
+  },
+  {
+    title: "Switch without risk.",
+    body: "I rebuild your last filed reports from your data first, and we cut over at a month boundary.",
+  },
+  {
+    title: "Fix mistakes yourself.",
+    body: "Any entry can be undone by the person who made it. No support ticket.",
+  },
+  {
+    title: "Keep your data no matter what.",
+    body: "Export everything any time. Twelve months of read access if you leave.",
+  },
+] as const;
+
+const FAQ = [
+  {
+    q: "Spirits are harder than beer. Will the gauging be right?",
+    a: "It uses the TTB Gauging Manual tables, keeps every input on the entry, and a compliance consultant who knows distilled spirits plants reviews the report mapping before anyone files from it. You still review and file in Pay.gov.",
+  },
+  {
+    q: "I have years of barrels in a spreadsheet. Do I retype them?",
+    a: "No. The import reads your spreadsheet or your current system's export and lands each barrel with its history. You review only the rows it can't match.",
+  },
+  {
+    q: "Do I have to switch everything at once?",
+    a: "You cut over at a month boundary, after your last filed reports are reproduced. Your old system stays readable until its term ends.",
+  },
+  {
+    q: "You're new. What happens to my records if you stop?",
+    a: "Full export any time, 12 months of read access after cancelling, a written wind-down commitment.",
+  },
+  {
+    q: "Does it work in my state?",
+    a: "Federal reports are covered. State reports differ; the first templates are built for the states founding distilleries file in.",
+  },
+] as const;
+
+/** The small product fragment above each step of the month. */
+function StepVisual({ index }: { index: number }) {
+  if (index === 0)
+    return (
+      <div className="flex items-center gap-3 rounded-lg bg-card px-3 py-2.5 shadow-lift">
+        <Phone size={16} className="shrink-0 text-ink-3" />
+        <div className="min-w-0 text-xs">
+          <div className="font-medium text-ink">Barrel 218, fill</div>
+          <div className="num text-ink-3">53.0 WG at 120 = 63.60 PG</div>
+        </div>
+      </div>
+    );
+  if (index === 1)
+    return (
+      <div className="flex flex-wrap gap-1.5">
+        {[
+          { icon: Reconcile, name: "Reconciler" },
+          { icon: Doc, name: "Capture" },
+          { icon: Barrel, name: "Warehouse" },
+          { icon: Calendar, name: "Close" },
+        ].map(({ icon: Icon, name }) => (
+          <span key={name} className="inline-flex items-center gap-1.5 rounded-md bg-card px-2 py-1.5 text-xs font-medium text-ink-2 shadow-lift">
+            <Icon size={12} />
+            {name}
+          </span>
+        ))}
+      </div>
+    );
+  if (index === 2)
+    return (
+      <div className="flex items-center gap-1.5">
+        <span className="inline-flex h-8 items-center gap-1 rounded-lg bg-accent px-3 text-xs font-medium text-white">
+          <Check size={11} /> Approve
+        </span>
+        <span className="inline-flex h-8 items-center rounded-lg bg-card px-3 text-xs font-medium text-ink shadow-lift">Edit</span>
+      </div>
+    );
+  if (index === 3)
+    return (
+      <div className="flex h-10 items-center">
+        <span className="stamp border-good text-good">Ready to close</span>
+      </div>
+    );
+  return (
+    <div className="flex items-center gap-2 rounded-lg bg-card px-3 py-2 shadow-lift">
+      <span className="num text-xs text-ink-3">5000.24</span>
+      <span className="num ml-auto text-xs text-ink">$2,194.45</span>
+      <span className="rounded bg-sunk px-1.5 py-0.5 text-[11px] font-medium text-ink-2">Copy</span>
+    </div>
+  );
+}
+
+export default function Home() {
+  const { appName } = wire();
+  const from = PAID_PLANS[0]?.price;
+
   return (
     <>
-      <Header signedIn={Boolean(user)} email={user?.email} />
-      <main className="mx-auto max-w-5xl px-5">
-        <section className="py-20 sm:py-28">
-          <p className="text-sm font-medium text-accent">{wire().appName}</p>
-          <h1 className="mt-3 max-w-2xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-            One sentence that says what your app does and who it is for.
-          </h1>
-          <p className="mt-5 max-w-xl text-lg text-ink-2 text-pretty">
-            A second line with the result people get. Keep it short. The sign-in, billing and account pages already work, so this is
-            the part you write.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href={user ? "/dashboard" : "/sign-in"} className="btn-primary h-11 px-5">
-              {user ? "Open the app" : "Get started"}
-            </Link>
-            <a href="#pricing" className="btn-secondary h-11 px-5">
-              See pricing
-            </a>
+      <SiteHeader />
+      <main id="main">
+        {/* Hero */}
+        <section className="overflow-hidden pt-12 pb-20 sm:pt-16 sm:pb-28">
+          <div className={WRAP}>
+            <div className="max-w-[920px]">
+              <p className="lbl text-accent-2">For US craft distilleries</p>
+              <h1 className="mt-4 font-serif text-[32px] leading-[1.15] font-medium tracking-[-0.02em] text-ink sm:text-[42px] lg:text-[48px] lg:leading-[1.1]">
+                Close your distillery&apos;s month in an afternoon, with TTB reports you can trace line by line and no more spreadsheet compiling.
+              </h1>
+              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-2">
+                One system from grain to barrel to bottle to invoice. Every number on your 5110 reports opens the entries behind it, and before you
+                switch, I rebuild your last filed reports from your own data.
+              </p>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <Link href="/sign-in" className="btn-primary px-5 text-[15px]">
+                  Become a founding distillery
+                </Link>
+                <a href="#how" className="btn-secondary px-5 text-[15px]">
+                  See how it works
+                </a>
+                {from ? (
+                  <span className="text-sm text-ink-3 sm:ml-3">
+                    Founding tiers from <span className="num text-ink">{from}</span> a month, locked for three years.
+                  </span>
+                ) : null}
+              </div>
+            </div>
+            <div className="mt-12 sm:mt-14">
+              <ProductPreview />
+            </div>
           </div>
         </section>
 
-        <section id="pricing" className="border-t border-line py-16">
-          <h2 className="text-2xl font-semibold tracking-tight">Pricing</h2>
-          <p className="mt-2 text-ink-2">
-            Plans live in <code className="font-mono text-sm">src/billing/plans.ts</code>.
-          </p>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2">
-            {PLANS.map((plan) => (
-              <div key={plan.id} className="card p-6">
-                <h3 className="font-semibold">{plan.name}</h3>
-                <p className="mt-2">
-                  <span className="text-3xl font-semibold tracking-tight">{plan.price}</span>{" "}
-                  <span className="text-sm text-ink-3">{plan.period}</span>
+        {/* Person, problem, pain */}
+        <section aria-labelledby="month-h" className="border-t border-line bg-card py-20 sm:py-28">
+          <div className={WRAP}>
+            <p className="lbl">Who it&apos;s for</p>
+            <h2 id="month-h" className="mt-4 max-w-4xl font-serif text-2xl leading-snug font-medium text-ink sm:text-[32px] sm:leading-[1.3]">
+              You run a craft distillery. You mash, ferment and run the stills, fill barrels and wait years for some of them, bottle, pour in your
+              tasting room and sell through a distributor. And on the 15th of every month, somebody has to turn all of that into TTB reports.
+            </h2>
+            <div className="mt-14 grid gap-10 md:grid-cols-2 md:gap-16">
+              <div>
+                <h3 className="font-serif text-xl font-semibold text-ink">That somebody is usually you</h3>
+                <p className="mt-3 leading-relaxed text-ink-2">
+                  Production, storage and processing each get their own report, and the numbers have to agree across all three plus the excise
+                  return. The data lives in a spreadsheet of barrels, a production log, the POS and QuickBooks. The software that ties it together
+                  either skips the financials or costs $20,000 to $50,000 a year and months to set up. The cheap tools don&apos;t handle sales at all.
                 </p>
-                <ul className="mt-5 space-y-2 text-sm text-ink-2">
-                  {plan.features.map((f) => (
-                    <li key={f} className="flex gap-2">
-                      <span aria-hidden className="text-good">✓</span>
-                      {f}
+                <ul className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {FORMS.map((f) => (
+                    <li key={f.form} className="rounded-lg bg-paper px-3 py-2.5 shadow-[inset_0_0_0_1px_var(--color-line)]">
+                      <span className="num block text-sm text-ink">{f.form}</span>
+                      <span className="text-xs text-ink-3">{f.name}</span>
                     </li>
                   ))}
                 </ul>
               </div>
-            ))}
+              <div>
+                <h3 className="font-serif text-xl font-semibold text-ink">So month-end eats days</h3>
+                <p className="mt-3 leading-relaxed text-ink-2">
+                  You chase a regauge that never got written down, reconcile proof gallons by hand, and sign a federal report you can&apos;t fully
+                  trace. Every month it&apos;s the same work, and the liability is on your signature.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* How it works */}
+        <section id="how" aria-labelledby="how-h" className="scroll-mt-16 border-t border-line py-20 sm:py-28">
+          <div className={WRAP}>
+            <p className="lbl">How it works</p>
+            <h2 id="how-h" className="mt-4 max-w-3xl font-serif text-3xl font-medium tracking-tight text-ink sm:text-[40px] sm:leading-tight">
+              The month, from the still house to Pay.gov
+            </h2>
+            <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+              {STEPS.map((step, i) => (
+                <li key={step.title} className="flex flex-col rounded-[14px] bg-sunk/70 p-5">
+                  <span className="num text-xs text-ink-3">{String(i + 1).padStart(2, "0")}</span>
+                  <div className="mt-4 flex items-start lg:min-h-[72px]" aria-hidden="true">
+                    <StepVisual index={i} />
+                  </div>
+                  <h3 className="mt-4 font-semibold text-ink">{step.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-ink-2">{step.body}</p>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-8 flex items-start gap-2.5 text-sm text-ink-2">
+              <span className="mt-0.5 size-2 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+              <span>
+                <b className="font-semibold text-ink">Agents never file, pay or send.</b> They write drafts. You approve each one, and you file in
+                Pay.gov.
+              </span>
+            </p>
+          </div>
+        </section>
+
+        {/* Solution */}
+        <section aria-labelledby="solution-h" className="border-t border-line bg-card py-20 sm:py-28">
+          <div className={WRAP}>
+            <p className="lbl">What you get</p>
+            <h2 id="solution-h" className="mt-4 max-w-3xl font-serif text-3xl font-medium tracking-tight text-ink sm:text-[40px] sm:leading-tight">
+              {appName} runs a distillery from one record of everything that happened
+            </h2>
+            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ink-2">
+              Stock, barrels, proof gallons, costs and tax all come from it, and you can open any number to see where it came from.
+            </p>
+            <ul className="mt-14 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+              {FEATURES.map((f) => (
+                <li key={f.title} className="border-t border-line-2 pt-5">
+                  <h3 className="font-semibold text-ink">{f.title}</h3>
+                  <p className="mt-2 text-[15px] leading-relaxed text-ink-2">{f.body}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* Pricing */}
+        <section id="pricing" aria-labelledby="pricing-h" className="scroll-mt-16 border-t border-line py-20 sm:py-28">
+          <div className={WRAP}>
+            <p className="lbl">Pricing</p>
+            <h2 id="pricing-h" className="mt-4 font-serif text-3xl font-medium tracking-tight text-ink sm:text-[40px] sm:leading-tight">
+              Founding membership
+            </h2>
+            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ink-2">
+              Founding membership is for the first distilleries. You pay half of your size tier from the first month, locked for three years. Every
+              tier gets every feature; the price follows the proof gallons you produce in a year.
+            </p>
+            <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {PAID_PLANS.map((plan) => (
+                <li key={plan.id} className="card flex flex-col p-6">
+                  <h3 className="lbl">{plan.name}</h3>
+                  <p className="mt-2 font-semibold text-ink">{plan.size}</p>
+                  <p className="mt-auto flex items-baseline gap-1.5 pt-6">
+                    <span className="num text-4xl text-ink">{plan.price}</span>
+                    <span className="text-sm text-ink-3">{plan.period}</span>
+                  </p>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-4 grid gap-8 rounded-[14px] bg-sunk/70 p-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center">
+              <div>
+                <h3 className="font-semibold text-ink">Every founding tier includes</h3>
+                <ul className="mt-4 grid gap-x-8 gap-y-2.5 sm:grid-cols-2">
+                  {FOUNDING_FEATURES.map((f) => (
+                    <li key={f} className="flex items-start gap-2.5 text-[15px] text-ink-2">
+                      <Check size={14} className="mt-1 shrink-0 text-good" />
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-5 text-sm text-ink-3">
+                  Your outside bookkeeper gets a free seat that covers every distillery they keep books for.
+                </p>
+              </div>
+              <Link href="/sign-in" className="btn-primary w-full px-6 text-[15px] lg:w-auto">
+                Become a founding distillery
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* Guarantee */}
+        <section aria-labelledby="guarantee-h" className="border-t border-line bg-card py-20 sm:py-28">
+          <div className={`${WRAP} grid gap-10 md:grid-cols-[auto_1fr] md:items-center md:gap-16`}>
+            <div className="flex justify-center md:justify-start">
+              <span className="stamp border-accent px-6 py-4 text-sm text-accent" aria-hidden="true">
+                Proof
+                <br />
+                Guarantee
+                <span className="mt-1 block text-[10px] tracking-[0.1em]">14 days</span>
+              </span>
+            </div>
+            <div className="max-w-2xl">
+              <h2 id="guarantee-h" className="font-serif text-3xl font-medium tracking-tight text-ink sm:text-[40px] sm:leading-tight">
+                The Proof Guarantee
+              </h2>
+              <p className="mt-5 text-lg leading-relaxed text-ink-2">
+                Send your data and your last filed TTB reports. If I can&apos;t reproduce those reports with every difference explained within 14
+                days of getting complete data, you get every dollar back. After that, cancel any month.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* FAQ */}
+        <section aria-labelledby="faq-h" className="border-t border-line py-20 sm:py-28">
+          <div className={`${WRAP} grid gap-10 lg:grid-cols-[1fr_2fr] lg:gap-16`}>
+            <div>
+              <h2 id="faq-h" className="font-serif text-3xl font-medium tracking-tight text-ink sm:text-[40px] sm:leading-tight">
+                Questions distillers ask
+              </h2>
+              <p className="mt-4 text-ink-2">
+                More in the{" "}
+                <Link href="/help" className="text-accent-2 underline decoration-accent/30 underline-offset-4 transition-colors hover:decoration-accent">
+                  help centre
+                </Link>
+                .
+              </p>
+            </div>
+            <div className="divide-y divide-line border-y border-line">
+              {FAQ.map((item) => (
+                <details key={item.q} className="group">
+                  <summary className="flex min-h-14 cursor-pointer list-none items-center gap-4 py-4 font-semibold text-ink transition-colors hover:text-accent-2 [&::-webkit-details-marker]:hidden">
+                    <span className="flex-1">{item.q}</span>
+                    <Chevron size={14} className="shrink-0 text-ink-3 transition-transform duration-200 group-open:rotate-90" />
+                  </summary>
+                  <p className="pr-8 pb-5 leading-relaxed text-ink-2">{item.a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Close */}
+        <section aria-labelledby="close-h" className="border-t border-line bg-sunk py-16 sm:py-20">
+          <div className={`${WRAP} flex flex-col gap-6 md:flex-row md:items-center md:justify-between`}>
+            <div>
+              <h2 id="close-h" className="font-serif text-2xl font-medium tracking-tight text-ink sm:text-3xl">
+                See November at the sample distillery
+              </h2>
+              <p className="mt-2 text-ink-2">Sign in with an email code. The sample distillery is there before you set up your own.</p>
+            </div>
+            <Link href="/sign-in" className="btn-primary w-full shrink-0 px-6 text-[15px] md:w-auto">
+              Become a founding distillery
+            </Link>
           </div>
         </section>
       </main>
-      <footer className="border-t border-line py-8 text-center text-sm text-ink-3">© {new Date().getFullYear()} {wire().appName}</footer>
+      <SiteFooter />
     </>
   );
 }
