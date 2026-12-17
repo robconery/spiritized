@@ -63,3 +63,63 @@ Append-only. Newest at the bottom.
 **Decision:** Pricing stays open. The proposed four tiers ($149 to $799) are a starting point only; Rob finds the top too high for getting started.
 **Why:** Rob's Dec 16 answer. Revisit before sprint 1's plans go live to paying founders.
 **Touches:** src/billing/plans.ts
+
+## D-011 · 2026-12-17 · scope
+**Status:** accepted
+**Decision:** Build prototype 3 (Dreamy: agents draft the month, a person approves) as v0.9 in one pass, with prototype 2's floor view (what is in every tank and barrel) and simple printable invoicing added. 1.0 follows full testing.
+**Why:** Rob's messages of Dec 17. Grant (distiller) walks the floor; Vindi (back office) closes the month and invoices.
+**Touches:** src/app/app/, src/core/
+
+## D-012 · 2026-12-17 · data
+**Status:** accepted
+**Decision:** Quantities are stored as REAL in US units (wine gallons, proof, proof gallons = wg × proof / 100), rounded to two places for display and reports. Money stays in integer cents.
+**Why:** TTB reports are in proof gallons to a tenth; floats at two places are enough and keep the code simple. Revisit with dated gauging tables (P-031 is only the formula today).
+**Touches:** src/db/schema.ts, src/core/ledger/model.ts
+
+## D-013 · 2026-12-17 · spec
+**Status:** accepted
+**Decision:** Report drafts use simplified line numbers and wording for 5110.40, 5110.11, 5110.28 and 5000.24. Every line keeps the ids of the events behind it. A compliance consultant maps them to the current forms before anyone files from them.
+**Why:** Getting the month flow in front of Grant and Vindi matters more now than exact form lines; the mapping is a table change later.
+**Touches:** src/core/reports/model.ts
+
+## D-014 · 2026-12-17 · architecture
+**Status:** accepted
+**Decision:** Agents are deterministic rules in core (Reconciler, Capture, Warehouse, Close), not an LLM. They write drafts with the rows they used; nothing posts until a person approves. They run after every write.
+**Why:** Repeatable, testable and free to run. An LLM can explain drafts later without deciding them.
+**Touches:** src/core/agents/
+
+## D-015 · 2026-12-17 · data
+**Status:** accepted
+**Decision:** Multi-tenant by company (org) with unlimited facilities per company and three roles: Owner, Back office (log, approve, close, invoice), Floor (log). One person can belong to several companies (a bookkeeper) and switches between them. The active company and facility live in httpOnly cookies, checked against memberships on every request.
+**Why:** Rob: single-distillery operations with several sites (Kauaʻi now, maybe Oʻahu), and a back office that is not the distiller.
+**Touches:** src/core/tenancy/, src/app/lib/company.ts
+
+## D-016 · 2026-12-17 · feature
+**Status:** accepted
+**Decision:** Invoicing is simple: customers, draft, issue, mark paid, void, and a print view that saves as a PDF from the browser. Issuing can record the bottles as removed taxpaid; voiding reverses that. No email sending, payments or QuickBooks yet.
+**Why:** Rob: "just make it a simple invoicing system for now that she can just print out."
+**Touches:** src/core/sales/, src/app/app/invoices/
+
+## D-017 · 2026-12-17 · feature
+**Status:** accepted
+**Decision:** Sign-in is Google or an emailed code. GitHub sign-in is removed. Stripe and Resend stay stubbed until Rob adds keys (codes print to the dev console; billing shows a setup note).
+**Why:** Rob: this is for regular folks, not developers.
+**Touches:** src/adapters/auth/auth.ts, src/app/sign-in/, cloudflare.config.ts
+
+## D-018 · 2026-12-17 · spec
+**Status:** accepted
+**Decision:** Founding plans are four sizes at $75, $150, $250 and $400 a month (half of the proposed regular tiers), locked for three years. Still proposals under D-010.
+**Why:** Gives the account page and checkout something real to show; Rob sets final prices.
+**Touches:** src/billing/plans.ts
+
+## D-019 · 2026-12-17 · feature
+**Status:** accepted
+**Decision:** Every new person can open a sample distillery (Sample Distilling Co., Kauaʻi) with seven months of history, six filed months and a November with open drafts, so the month flow can be tried before setup.
+**Why:** The app is empty until a distillery is set up; the sample shows the whole loop in a minute.
+**Touches:** src/core/sample/
+
+## D-020 · 2026-12-17 · scope
+**Status:** accepted
+**Decision:** Not in 0.9: offline floor app, Ekos import, Square and QuickBooks, PDF capture, blending screen, price lists, the question box, API. Times show in Hawaiʻi time for everyone until a company time zone setting exists.
+**Why:** Time. They are next in the plan.
+**Touches:** docs/plan.md, src/components/app/fields.tsx

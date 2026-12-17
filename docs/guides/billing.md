@@ -17,7 +17,10 @@ Until Stripe keys are set, the account page says billing isn't set up yet and ev
    ```
    STRIPE_SECRET_KEY=sk_test_...
    STRIPE_WEBHOOK_SECRET=whsec_...
-   STRIPE_PRICE_PRO=price_...
+   STRIPE_PRICE_FOUNDING_1=price_...   # under 5,000 PG a year
+   STRIPE_PRICE_FOUNDING_2=price_...
+   STRIPE_PRICE_FOUNDING_3=price_...
+   STRIPE_PRICE_FOUNDING_4=price_...
    ```
 5. In Stripe, turn on the [customer portal](https://dashboard.stripe.com/test/settings/billing/portal) so people can change their card or cancel.
 6. Restart `bun run dev`, open the account page and click **Upgrade to Pro**. Pay with the test card `4242 4242 4242 4242`, any future date and any CVC.
@@ -58,7 +61,7 @@ sequenceDiagram
 2. Set the live values:
    ```bash
    bunx wrangler secret put STRIPE_SECRET_KEY --name <your-app-name>
-   bunx wrangler secret put STRIPE_PRICE_PRO --name <your-app-name>
+   for n in 1 2 3 4; do bunx wrangler secret put STRIPE_PRICE_FOUNDING_$n --name <your-app-name>; done
    ```
 3. In Stripe, go to **Developers**, then **Webhooks**, and add an endpoint at `https://your-domain.com/api/stripe/webhook` with the events `customer.subscription.created`, `customer.subscription.updated` and `customer.subscription.deleted`.
 4. Put that endpoint's signing secret in production: `bunx wrangler secret put STRIPE_WEBHOOK_SECRET --name <your-app-name>`.

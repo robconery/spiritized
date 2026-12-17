@@ -17,7 +17,7 @@ export default async function Team() {
   return (
     <div>
       <PageHead title="Team" sub={`Everyone who signs in to ${m.org.name}, and what each role can do.`} />
-      <div className="mt-6 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-6">
           <section aria-labelledby="people" className="overflow-hidden rounded-[14px] bg-card shadow-lift">
             <h2 id="people" className="border-b border-line px-5 py-3.5 font-serif text-lg font-semibold">

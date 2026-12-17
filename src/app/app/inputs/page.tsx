@@ -23,7 +23,7 @@ export default async function Inputs() {
       <Link href="/app" className="text-sm text-ink-3 hover:text-accent">Inbox</Link>
       <PageHead title="What the agents read" sub="Point-of-sale exports and supplier invoices. The agents compare them with the ledger and draft what is missing." />
 
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-2">
         <section aria-labelledby="pos" className="rounded-[14px] bg-card p-5 shadow-lift">
           <h2 id="pos" className="font-serif text-lg font-semibold">Tasting room sales</h2>
           <p className="mt-1 text-sm text-ink-2">Export a CSV from your point of sale with the columns date, sku, units and channel. The Reconciler matches it against bottles recorded as removed taxpaid.</p>

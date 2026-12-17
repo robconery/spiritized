@@ -1,19 +1,6 @@
-# GitHub and Google sign-in
+# Google sign-in
 
-Each button appears on the sign-in page only when both of its keys are set. Email codes keep working either way.
-
-## GitHub
-
-1. Go to [GitHub Developer settings](https://github.com/settings/developers), then **OAuth Apps** and **New OAuth App**.
-2. Homepage URL: `http://localhost:5173`. Authorization callback URL: `http://localhost:5173/api/auth/callback/github`.
-3. Copy the client ID, generate a client secret, and put both in `.dev.vars`:
-   ```
-   GITHUB_CLIENT_ID=...
-   GITHUB_CLIENT_SECRET=...
-   ```
-4. Restart `bun run dev`.
-
-A GitHub OAuth app takes only one callback URL, so make a second app for production with your real domain.
+The Google button appears on the sign-in page only when both keys are set. GitHub sign-in was removed (D-017). Email codes keep working either way.
 
 ## Google
 
@@ -32,8 +19,6 @@ Before real people sign in, publish the consent screen. While it is in **Testing
 ## In production
 
 ```bash
-bunx wrangler secret put GITHUB_CLIENT_ID --name <your-app-name>
-bunx wrangler secret put GITHUB_CLIENT_SECRET --name <your-app-name>
 bunx wrangler secret put GOOGLE_CLIENT_ID --name <your-app-name>
 bunx wrangler secret put GOOGLE_CLIENT_SECRET --name <your-app-name>
 ```

@@ -29,7 +29,7 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
         </Link>
       </PageHead>
 
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-2">
         <Card title="Company" id="company">
           <ActionForm action={updateCompanyAction} keep className="space-y-3">
             <Field label="Company name">

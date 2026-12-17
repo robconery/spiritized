@@ -116,3 +116,9 @@
 @utility stamp-land {
   animation: land 0.55s var(--ease-out-soft) both;
 }
+
+@media print {
+  body {
+    background: white;
+  }
+}

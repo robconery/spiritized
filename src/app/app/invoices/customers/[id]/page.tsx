@@ -27,7 +27,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
           New invoice for {c.name.split(" ")[0]}
         </Link>
       </PageHead>
-      <div className="mt-6 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
         <section aria-labelledby="inv" className="rounded-[14px] bg-card p-5 shadow-lift">
           <h2 id="inv" className="font-serif text-lg font-semibold">Invoices</h2>
           {theirs.length ? (

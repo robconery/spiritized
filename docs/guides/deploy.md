@@ -26,13 +26,14 @@ In the commands below, `<your-app-name>` is the `name` you set in `cloudflare.co
    BETTER_AUTH_URL=https://your-domain.com
    RESEND_API_KEY=re_...
    MAIL_FROM=Your App <hello@your-domain.com>
-   GITHUB_CLIENT_ID=
-   GITHUB_CLIENT_SECRET=
    GOOGLE_CLIENT_ID=
    GOOGLE_CLIENT_SECRET=
    STRIPE_SECRET_KEY=
    STRIPE_WEBHOOK_SECRET=
-   STRIPE_PRICE_PRO=
+   STRIPE_PRICE_FOUNDING_1=
+   STRIPE_PRICE_FOUNDING_2=
+   STRIPE_PRICE_FOUNDING_3=
+   STRIPE_PRICE_FOUNDING_4=
    ```
    Leave out the ones you don't use yet. Use a new `BETTER_AUTH_SECRET`, not the one from `.dev.vars`. `BETTER_AUTH_URL` has no trailing slash. If you don't have a domain yet, deploy once, then set it to your `*.workers.dev` URL (see step 6).
 
@@ -72,7 +73,7 @@ Secrets stay put between deploys.
 ## Add or change a secret
 
 ```bash
-bunx wrangler secret put STRIPE_PRICE_PRO --name <your-app-name>
+for n in 1 2 3 4; do bunx wrangler secret put STRIPE_PRICE_FOUNDING_$n --name <your-app-name>; done
 ```
 
 It asks for the value. Every secret the app reads must also be declared with `bindings.secret()` in `cloudflare.config.ts` and listed, with no value, in `.dev.vars.example`.

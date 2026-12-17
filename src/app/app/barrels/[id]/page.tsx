@@ -27,7 +27,7 @@ export default async function BarrelPage({ params }: { params: Promise<{ id: str
       <Link href="/app/barrels" className="text-sm text-accent hover:text-accent-2">
         ← Barrels
       </Link>
-      <div className="mt-4 grid items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+      <div className="mt-4 grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
         <div className="relative mx-auto aspect-square w-full max-w-[280px] rounded-full bg-[radial-gradient(circle_at_50%_45%,#8a5a34_0%,#6e4426_55%,#4a2c17_100%)] p-6 text-paper shadow-lift-hi">
           <div className="absolute inset-3 rounded-full ring-4 ring-black/25" />
           <div className="relative grid h-full place-items-center text-center">

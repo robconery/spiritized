@@ -50,7 +50,7 @@ export default async function MonthPage({ params }: { params: Promise<{ month: s
         <PrintButton>Print reports</PrintButton>
       </PageHead>
 
-      <div className="mt-6 grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-8 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-6">
           {reports.reports.map((r) => (
             <section key={r.id} aria-labelledby={`r-${r.id}`} className="overflow-hidden rounded-[14px] bg-card shadow-lift print:break-inside-avoid print:shadow-none">

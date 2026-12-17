@@ -70,7 +70,7 @@ export default async function Inbox({ searchParams }: { searchParams: Promise<{ 
         </span>
       </p>
 
-      <div className="mt-8 grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] items-start gap-8 xl:grid-cols-[minmax(0,1fr)_320px]">
         <section aria-labelledby="drafts">
           <div className="mb-3 flex items-baseline justify-between gap-3">
             <h2 id="drafts" className="font-serif text-xl font-semibold">

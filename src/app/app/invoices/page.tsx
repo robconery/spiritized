@@ -49,7 +49,7 @@ export default async function Invoices({ searchParams }: { searchParams: Promise
         <Stat label="Drafts" value={String(invoices.filter((i) => i.status === "draft").length)} note="not sent yet" />
       </div>
 
-      <div className="mt-8 grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] items-start gap-8 xl:grid-cols-[minmax(0,1fr)_340px]">
         <section aria-labelledby="list">
           <h2 id="list" className="sr-only">Invoice list</h2>
           <nav aria-label="Filter invoices" className="mb-3 flex flex-wrap gap-1.5">
