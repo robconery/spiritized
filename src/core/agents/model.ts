@@ -155,9 +155,10 @@ const lossShare = (book: number, gauged: number) => (book > 0 ? (book - gauged) 
 
 /** Other regauges of barrels holding the same spirit, for comparison. */
 function peers(i: AgentInputs, gauge: LedgerEvent, barrels: BarrelState[]) {
+  const settled = new Set(i.events.filter((e) => e.data?.gaugeId).map((e) => e.data?.gaugeId as string));
   const spirit = barrels.find((b) => b.id === gauge.data?.barrelId)?.spirit;
   return live(i.events)
-    .filter((e) => e.type === "gauged" && e.id !== gauge.id && e.data?.barrelId !== gauge.data?.barrelId)
+    .filter((e) => e.type === "gauged" && settled.has(e.id) && e.data?.barrelId !== gauge.data?.barrelId)
     .filter((e) => !spirit || barrels.find((b) => b.id === e.data?.barrelId)?.spirit === spirit)
     .map((e) => ({ event: e, share: lossShare(Number(e.data?.bookProofGallons ?? 0), e.proofGallons) }))
     .slice(-8);

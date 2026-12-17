@@ -77,11 +77,11 @@ export class D1PlantReader implements PlantReader {
       this.db.select().from(t.sku).where(eq(t.sku.orgId, orgId)).orderBy(asc(t.sku.code)),
     ]);
     return {
-      facilities: facilities.map(({ createdAt: _c, ...f }) => f as Facility),
-      vessels: vessels.map(({ createdAt: _c, ...v }) => v as Vessel),
-      barrels: barrels.map(({ createdAt: _c, ...b }) => b as Barrel),
+      facilities: facilities.map((f) => withoutCreated(f) as Facility),
+      vessels: vessels.map((v) => withoutCreated(v) as Vessel),
+      barrels: barrels.map((b) => withoutCreated(b) as Barrel),
       batches: batches as Batch[],
-      skus: skus.map(({ createdAt: _c, ...s }) => s as Sku),
+      skus: skus.map((s) => withoutCreated(s) as Sku),
     };
   }
 }
@@ -301,4 +301,10 @@ export class D1SampleWriter implements SampleWriter {
     ];
     await this.db.batch(stmts as [never, ...never[]]);
   }
+}
+
+function withoutCreated<T extends { createdAt: unknown }>(row: T): Omit<T, "createdAt"> {
+  const copy: Partial<T> = { ...row };
+  delete copy.createdAt;
+  return copy as Omit<T, "createdAt">;
 }

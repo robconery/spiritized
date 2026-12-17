@@ -39,10 +39,12 @@ export class RunAgents {
     await this.d.writer.add(rows);
     for (const c of rows.filter((r) => r.agent === "close")) {
       const view = describe({ ...c, status: "pending", editedBy: null, decidedBy: null, decidedAt: null, reason: null }, i);
+      const reports = view.reports;
+      if (!reports) continue;
       const facility = i.plant.facilities.find((f) => f.id === c.facilityId)?.name ?? "your distillery";
       const team = await this.d.team.forOrg(input.orgId);
       const company = await this.d.company(input.orgId);
-      const mail = monthReadyMail({ company, facility, month: c.month, reports: view.reports!, flagged: view.reports!.reports.flatMap((r) => r.lines).filter((l) => l.flag).length, link: `${this.d.appUrl}/app` });
+      const mail = monthReadyMail({ company, facility, month: c.month, reports, flagged: reports.reports.flatMap((r) => r.lines).filter((l) => l.flag).length, link: `${this.d.appUrl}/app` });
       for (const m of team.members.filter((x) => x.role !== "staff")) {
         const sent = await this.d.mailer.send({ to: m.email, subject: mail.subject, html: mail.html, text: mail.text });
         if (!sent) this.d.log.warn("month-ready email not sent", { orgId: input.orgId });

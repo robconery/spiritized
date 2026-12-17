@@ -1,0 +1,34 @@
+import { DraftNotPending } from "@/core/agents/model";
+import { CannotClose } from "@/core/close/model";
+import { InvalidEntry, NotYours, PeriodClosed } from "@/core/ledger/model";
+import { InvoiceLocked } from "@/core/sales/model";
+import { NotAllowed } from "@/core/tenancy/model";
+
+export type FormState = { ok: boolean; message: string; at?: number } | null;
+
+const KNOWN = [InvalidEntry, PeriodClosed, NotYours, NotAllowed, CannotClose, DraftNotPending, InvoiceLocked];
+
+/** Runs an action and turns a refusal from the core into a message for the form. Anything else is a real error. */
+export async function act(run: () => Promise<unknown>, done: string): Promise<FormState> {
+  try {
+    const note = await run();
+    return { ok: true, message: typeof note === "string" && note.includes(" ") ? note : done, at: Date.now() };
+  } catch (err) {
+    if (KNOWN.some((K) => err instanceof K)) {
+      const msg = err instanceof CannotClose ? err.reasons.join(" ") : (err as Error).message;
+      return { ok: false, message: msg, at: Date.now() };
+    }
+    throw err;
+  }
+}
+
+export const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
+export const optStr = (f: FormData, k: string) => str(f, k) || null;
+export const numOf = (f: FormData, k: string) => {
+  const v = str(f, k).replace(/,/g, "");
+  return v === "" ? NaN : Number(v);
+};
+export const optNum = (f: FormData, k: string) => {
+  const v = str(f, k).replace(/,/g, "");
+  return v === "" ? null : Number(v);
+};

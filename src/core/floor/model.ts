@@ -302,3 +302,53 @@ export function happenedAt(input: string | null | undefined, now: Date): Date {
   if (d.getTime() > now.getTime() + 60_000 * 5) throw new InvalidEntry("That date is in the future.");
   return d;
 }
+
+// ---------- what is in each vessel ----------
+import type { Batch, Vessel } from "../plant/model";
+import { type LedgerEvent, contentsProof, holderContents, reversedIds } from "../ledger/model";
+
+export type Reading = { at: Date; gravity: number | null; tempF: number | null; abv: number | null; ph: number | null; note: string | null; by: string };
+export type VesselStatus = Vessel & {
+  wineGallons: number;
+  proofGallons: number;
+  proof: number;
+  /** The batch fermenting in it, for a fermenter. */
+  batch: (Batch & { days: number; readings: Reading[] }) | null;
+  lastAt: Date | null;
+};
+
+/** Every vessel with what is in it now: spirit in gallons and proof, or the batch fermenting. */
+export function vesselStatuses(vessels: Vessel[], batches: Batch[], events: LedgerEvent[], now: Date): VesselStatus[] {
+  const contents = holderContents(events);
+  const undone = reversedIds(events);
+  const live = events.filter((e) => !undone.has(e.id) && e.type !== "reversal");
+  const distilled = new Set(live.filter((e) => e.type === "distilled" && e.batchId).map((e) => e.batchId as string));
+  const mashed = new Set(live.filter((e) => e.type === "mashed" && e.batchId).map((e) => e.batchId as string));
+  return vessels.map((v) => {
+    const c = contents.get(v.id);
+    const active = batches
+      .filter((b) => b.vesselId === v.id && mashed.has(b.id) && !distilled.has(b.id))
+      .sort((a, b) => b.startedAt.getTime() - a.startedAt.getTime())[0];
+    const readings = active
+      ? live
+          .filter((e) => e.type === "reading" && (e.batchId === active.id || e.data?.vesselId === v.id) && e.happenedAt >= active.startedAt)
+          .sort((a, b) => b.happenedAt.getTime() - a.happenedAt.getTime())
+          .map((e) => ({ at: e.happenedAt, gravity: (e.data?.gravity as number) ?? null, tempF: (e.data?.tempF as number) ?? null, abv: (e.data?.abv as number) ?? null, ph: (e.data?.ph as number) ?? null, note: e.note, by: e.recordedBy }))
+      : [];
+    return {
+      ...v,
+      wineGallons: Math.max(0, c?.wineGallons ?? 0),
+      proofGallons: c?.proofGallons ?? 0,
+      proof: contentsProof(c),
+      batch: active && v.kind === "fermenter" ? { ...active, days: Math.max(0, Math.floor((now.getTime() - active.startedAt.getTime()) / 86_400_000)), readings } : null,
+      lastAt: c?.lastAt ?? null,
+    };
+  });
+}
+
+/** Ledger entries that touched a vessel or barrel, newest first. */
+export function historyOf(holderId: string, events: LedgerEvent[]): LedgerEvent[] {
+  return events
+    .filter((e) => e.toHolder === holderId || e.fromHolder === holderId || e.data?.barrelId === holderId || e.data?.vesselId === holderId)
+    .sort((a, b) => b.happenedAt.getTime() - a.happenedAt.getTime());
+}

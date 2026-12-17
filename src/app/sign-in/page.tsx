@@ -7,7 +7,7 @@ import { SignInForm } from "./sign-in-form";
 export const metadata = { title: "Sign in" };
 
 export default async function SignInPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  if (await getUser()) redirect("/dashboard");
+  if (await getUser()) redirect("/app");
   const { error } = await searchParams;
   return (
     <main className="grid min-h-dvh place-items-center px-5 py-12">

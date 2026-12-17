@@ -79,9 +79,9 @@ export class IssueInvoice {
     if (inv.removeTaxpaid) {
       const at = new Date(`${inv.issuedOn}T18:00:00.000Z`);
       const events = inv.lines
-        .filter((l) => l.skuId)
-        .map((l) => {
-          const sku = plant.skus.find((s) => s.id === l.skuId)!;
+        .flatMap((l) => {
+          const sku = plant.skus.find((s) => s.id === l.skuId);
+          if (!sku) return [];
           return removalEvent({ id: this.d.ids.next(), facilityId: inv.facilityId, at, sku, units: l.qty, channel: "invoice", note: `Invoice ${inv.number}`, data: { invoiceId: inv.id } });
         });
       await this.d.record.execute({ who: input.who, events });

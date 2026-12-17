@@ -1,0 +1,521 @@
+import Link from "next/link";
+import { ActionForm, Submit } from "@/components/app/action-form";
+import { day, pg, time } from "@/components/app/fields";
+import { DarkField, Task, darkBtn, darkField } from "@/components/app/floor-ui";
+import { vesselStatuses, type VesselStatus } from "@/core/floor/model";
+import { ageLabel, barrelStates, caseGoods, casesHolder, label, reversedIds } from "@/core/ledger/model";
+import { VESSEL_KINDS } from "@/core/plant/model";
+import { requireMember } from "../../lib/company";
+import { loadCompany } from "../../lib/load";
+import {
+  bottleAction,
+  dumpAction,
+  fillAction,
+  lossAction,
+  readingAction,
+  regaugeAction,
+  removeTaxpaidAction,
+  reverseAction,
+  startMashAction,
+  stillRunAction,
+  toProcessingAction,
+} from "../actions";
+import { SpokenReading } from "./spoken-reading";
+
+export const metadata = { title: "Floor" };
+
+export default async function Floor() {
+  const m = await requireMember();
+  const i = await loadCompany(m);
+  const f = m.facility;
+  if (!f) return <p>Add a facility under Setup first.</p>;
+  const vessels = vesselStatuses(m.plant.vessels.filter((v) => v.facilityId === f.id), m.plant.batches, i.events, i.now);
+  const barrels = barrelStates(m.plant.barrels.filter((b) => b.facilityId === f.id), i.events, i.now);
+  const aging = barrels.filter((b) => b.status === "aging").sort((a, b) => a.number.localeCompare(b.number));
+  const empty = barrels.filter((b) => b.status === "empty");
+  const fermenters = vessels.filter((v) => v.kind === "fermenter");
+  const spirits = vessels.filter((v) => v.kind === "receiver" || v.kind === "feints" || v.kind === "still");
+  const tanks = vessels.filter((v) => v.kind === "proofing");
+  const receivers = vessels.filter((v) => v.kind === "receiver" || v.kind === "feints");
+  const activeBatches = fermenters.flatMap((v) => (v.batch ? [v.batch] : []));
+  const cases = caseGoods(i.events);
+  const undone = reversedIds(i.events);
+  const mine = i.events
+    .filter((e) => e.facilityId === f.id && e.recordedBy === m.who.name && e.type !== "reversal")
+    .sort((a, b) => b.recordedAt.getTime() - a.recordedAt.getTime())
+    .slice(0, 6);
+  const today = i.now.toISOString().slice(0, 10);
+  const totalAgingPg = aging.reduce((s, b) => s + b.proofGallons, 0);
+  const dueGauge = aging.filter((b) => !b.lastGaugedAt || i.now.getTime() - b.lastGaugedAt.getTime() > 180 * 86_400_000).length;
+  const hidden = <input type="hidden" name="facilityId" value={f.id} />;
+  const when = (
+    <DarkField label="When">
+      <input type="date" name="at" defaultValue={today} max={today} className={darkField} />
+    </DarkField>
+  );
+
+  return (
+    <div className="-mx-4 -my-6 min-h-[calc(100dvh-3.5rem)] bg-char px-4 py-6 text-paper sm:-mx-6 sm:px-6 lg:mx-0 lg:my-0 lg:rounded-[18px] lg:p-8">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="lbl text-paper/50">Floor · {f.name}</p>
+          <h1 className="mt-1 font-serif text-[30px] leading-tight font-semibold tracking-[-0.018em]">What&apos;s where</h1>
+        </div>
+        <form action="/app/barrels" className="flex gap-2">
+          <label htmlFor="find" className="sr-only">
+            Find a barrel
+          </label>
+          <input id="find" name="q" placeholder="Barrel number" className={`${darkField} w-40`} />
+          <button className="btn min-h-12 bg-white/10 px-4 text-paper hover:bg-white/15">Find</button>
+        </form>
+      </div>
+
+      <section aria-labelledby="ferm" className="mt-6">
+        <h2 id="ferm" className="lbl text-paper/50">
+          Fermenters
+        </h2>
+        <div className="mt-2 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {fermenters.map((v) => (
+            <VesselTile key={v.id} v={v} />
+          ))}
+        </div>
+      </section>
+
+      <section aria-labelledby="spirit" className="mt-6">
+        <h2 id="spirit" className="lbl text-paper/50">
+          Stills, receivers and tanks
+        </h2>
+        <div className="mt-2 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {[...spirits, ...tanks].map((v) => (
+            <VesselTile key={v.id} v={v} />
+          ))}
+          <Link href="/app/barrels" className="rounded-[14px] bg-[#3a2a1c] p-4 ring-1 ring-white/10 transition-transform hover:-translate-y-0.5">
+            <p className="text-sm font-semibold">Rickhouse</p>
+            <p className="num mt-2 text-2xl font-semibold tracking-[-0.03em]">{pg(totalAgingPg, 1)}</p>
+            <p className="text-sm text-paper/60">
+              PG in {aging.length} barrels · {empty.length} empty
+            </p>
+            {dueGauge > 0 && <p className="mt-2 text-xs text-[#e9b45c]">{dueGauge} not gauged in six months</p>}
+          </Link>
+        </div>
+      </section>
+
+      <section aria-labelledby="log" className="mt-8">
+        <h2 id="log" className="font-serif text-xl font-semibold">
+          Log work
+        </h2>
+        <p className="mt-1 text-sm text-paper/60">Saves to the ledger as soon as you post it. You can undo your own entries below.</p>
+        <div className="mt-4 grid gap-3 xl:grid-cols-2">
+          <Task id="reading" title="Log a reading" sub="Gravity, temperature, pH. Type it or say it.">
+            <ActionForm action={readingAction} tone="dark" className="grid gap-3 sm:grid-cols-2">
+              {hidden}
+              <SpokenReading fermenters={fermenters.map((v) => ({ id: v.id, name: v.name }))} fieldClass={darkField} />
+              <div className="sm:col-span-2">
+                <Submit className={darkBtn}>Save reading</Submit>
+              </div>
+            </ActionForm>
+          </Task>
+
+          <Task id="mash" title="Start a mash" sub="A new batch in a fermenter">
+            <ActionForm action={startMashAction} tone="dark" className="grid gap-3 sm:grid-cols-2">
+              {hidden}
+              <DarkField label="Fermenter">
+                <select name="vesselId" required className={darkField}>
+                  {fermenters.map((v) => (
+                    <option key={v.id} value={v.id} disabled={Boolean(v.batch)}>
+                      {v.name}
+                      {v.batch ? ` (busy: ${v.batch.code})` : ""}
+                    </option>
+                  ))}
+                </select>
+              </DarkField>
+              <DarkField label="Making">
+                <input name="spirit" required list="spirits" placeholder="Bourbon whiskey" className={darkField} />
+              </DarkField>
+              <DarkField label="Gallons">
+                <input name="gallons" type="number" step="1" min="1" required inputMode="numeric" className={`${darkField} num`} />
+              </DarkField>
+              <DarkField label="Starting gravity">
+                <input name="gravity" type="number" step="0.001" min="0.95" max="1.2" inputMode="decimal" placeholder="1.072" className={`${darkField} num`} />
+              </DarkField>
+              <DarkField label="Mash bill or recipe">
+                <input name="recipe" placeholder="70% corn, 20% rye, 10% malted barley" className={darkField} />
+              </DarkField>
+              {when}
+              <div className="sm:col-span-2">
+                <Submit className={darkBtn}>Start the mash</Submit>
+              </div>
+            </ActionForm>
+          </Task>
+
+          <Task id="still" title="Record a still run" sub="Heads, hearts and tails with proof gallons">
+            <ActionForm action={stillRunAction} tone="dark" className="grid gap-3">
+              {hidden}
+              <div className="grid gap-3 sm:grid-cols-2">
+                <DarkField label="Batch charged">
+                  <select name="batchId" className={darkField}>
+                    {activeBatches.map((b) => (
+                      <option key={b.id} value={b.id}>
+                        {b.code} · {b.spirit} ({b.days} days)
+                      </option>
+                    ))}
+                    <option value="">No batch (spirit run)</option>
+                  </select>
+                </DarkField>
+                <DarkField label="Still">
+                  <select name="stillId" className={darkField}>
+                    {vessels
+                      .filter((v) => v.kind === "still")
+                      .map((v) => (
+                        <option key={v.id} value={v.id}>
+                          {v.name}
+                        </option>
+                      ))}
+                  </select>
+                </DarkField>
+              </div>
+              {(["heads", "hearts", "tails"] as const).map((cut) => (
+                <fieldset key={cut} className="grid grid-cols-3 gap-2 rounded-lg bg-black/20 p-3">
+                  <legend className="sr-only">{cut}</legend>
+                  <p className="col-span-3 text-sm font-semibold capitalize">{cut}</p>
+                  <DarkField label="Wine gal">
+                    <input name={`${cut}_wg`} type="number" step="0.1" min="0" inputMode="decimal" className={`${darkField} num`} />
+                  </DarkField>
+                  <DarkField label="Proof">
+                    <input name={`${cut}_proof`} type="number" step="0.1" min="0" max="200" inputMode="decimal" className={`${darkField} num`} />
+                  </DarkField>
+                  <DarkField label="Into">
+                    <select name={`${cut}_to`} defaultValue={receivers.find((r) => (cut === "hearts" ? r.kind === "receiver" : r.kind === "feints"))?.id} className={darkField}>
+                      {receivers.map((r) => (
+                        <option key={r.id} value={r.id}>
+                          {r.name}
+                        </option>
+                      ))}
+                    </select>
+                  </DarkField>
+                </fieldset>
+              ))}
+              <p className="text-xs text-paper/50">Proof gallons = wine gallons × proof ÷ 100. Enter true proof (corrected to 60°F).</p>
+              {when}
+              <div>
+                <Submit className={darkBtn}>Post the run</Submit>
+              </div>
+            </ActionForm>
+          </Task>
+
+          <Task id="fill" title="Fill barrels" sub="Production to storage">
+            <ActionForm action={fillAction} tone="dark" className="grid gap-3 sm:grid-cols-2">
+              {hidden}
+              <DarkField label="From">
+                <select name="fromVesselId" className={darkField}>
+                  {receivers
+                    .filter((r) => r.proofGallons > 0)
+                    .map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.name} · {pg(r.proofGallons, 1)} PG
+                      </option>
+                    ))}
+                </select>
+              </DarkField>
+              <DarkField label="Spirit">
+                <input name="spirit" required list="spirits" defaultValue="Bourbon whiskey" className={darkField} />
+              </DarkField>
+              <DarkField label="Wine gallons in each">
+                <input name="wg" type="number" step="0.1" min="1" required inputMode="decimal" defaultValue="52" className={`${darkField} num`} />
+              </DarkField>
+              <DarkField label="Entry proof">
+                <input name="proof" type="number" step="0.1" min="1" max="200" required inputMode="decimal" defaultValue="125" className={`${darkField} num`} />
+              </DarkField>
+              <fieldset className="sm:col-span-2">
+                <legend className="mb-1.5 text-sm font-medium text-paper/75">Empty barrels</legend>
+                <div className="grid max-h-52 grid-cols-2 gap-1.5 overflow-y-auto rounded-lg bg-black/20 p-2 sm:grid-cols-4">
+                  {empty.map((b) => (
+                    <label key={b.id} className="flex min-h-11 items-center gap-2 rounded-md px-2 hover:bg-white/5">
+                      <input type="checkbox" name="barrelId" value={b.id} className="size-5 accent-[#a8481f]" />
+                      <span className="num text-sm">{b.number}</span>
+                      <span className="text-xs text-paper/45">{b.sizeGal}g</span>
+                    </label>
+                  ))}
+                  {!empty.length && <p className="col-span-full p-2 text-sm text-paper/60">No empty barrels. Add some under Barrels.</p>}
+                </div>
+              </fieldset>
+              {when}
+              <div className="sm:col-span-2">
+                <Submit className={darkBtn}>Fill</Submit>
+              </div>
+            </ActionForm>
+          </Task>
+
+          <Task id="regauge" title="Regauge a barrel" sub="The Warehouse agent checks it against book">
+            <ActionForm action={regaugeAction} tone="dark" className="grid gap-3 sm:grid-cols-2">
+              <BarrelSelect barrels={aging} />
+              <DarkField label="Wine gallons">
+                <input name="wg" type="number" step="0.01" min="0.1" required inputMode="decimal" className={`${darkField} num`} />
+              </DarkField>
+              <DarkField label="True proof">
+                <input name="proof" type="number" step="0.1" min="1" max="200" required inputMode="decimal" className={`${darkField} num`} />
+              </DarkField>
+              {when}
+              <div className="sm:col-span-2">
+                <Submit className={darkBtn}>Save the gauge</Submit>
+              </div>
+            </ActionForm>
+          </Task>
+
+          <Task id="dump" title="Dump a barrel" sub="Storage to processing">
+            <ActionForm action={dumpAction} tone="dark" className="grid gap-3 sm:grid-cols-2">
+              <BarrelSelect barrels={aging} />
+              <DarkField label="Into">
+                <select name="intoVesselId" className={darkField}>
+                  {tanks.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.name}
+                    </option>
+                  ))}
+                </select>
+              </DarkField>
+              <DarkField label="Dump gauge: wine gallons" hint="Leave blank to dump the book amount.">
+                <input name="wg" type="number" step="0.01" min="0" inputMode="decimal" className={`${darkField} num`} />
+              </DarkField>
+              <DarkField label="Dump gauge: proof">
+                <input name="proof" type="number" step="0.1" min="0" max="200" inputMode="decimal" className={`${darkField} num`} />
+              </DarkField>
+              {when}
+              <div className="sm:col-span-2">
+                <Submit className={darkBtn}>Dump</Submit>
+              </div>
+            </ActionForm>
+          </Task>
+
+          <Task id="toproc" title="Move spirit to processing" sub="Unaged spirit, straight from a receiver">
+            <ActionForm action={toProcessingAction} tone="dark" className="grid gap-3 sm:grid-cols-2">
+              {hidden}
+              <DarkField label="From">
+                <select name="fromVesselId" className={darkField}>
+                  {receivers.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.name} · {pg(r.proofGallons, 1)} PG
+                    </option>
+                  ))}
+                </select>
+              </DarkField>
+              <DarkField label="Into">
+                <select name="intoVesselId" className={darkField}>
+                  {tanks.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.name}
+                    </option>
+                  ))}
+                </select>
+              </DarkField>
+              <DarkField label="Wine gallons">
+                <input name="wg" type="number" step="0.01" min="0.1" required inputMode="decimal" className={`${darkField} num`} />
+              </DarkField>
+              <DarkField label="True proof">
+                <input name="proof" type="number" step="0.1" min="1" max="200" required inputMode="decimal" className={`${darkField} num`} />
+              </DarkField>
+              {when}
+              <div className="sm:col-span-2">
+                <Submit className={darkBtn}>Move</Submit>
+              </div>
+            </ActionForm>
+          </Task>
+
+          <Task id="bottle" title="Record a bottling run" sub="Tank to case goods, still in bond">
+            <ActionForm action={bottleAction} tone="dark" className="grid gap-3 sm:grid-cols-2">
+              {hidden}
+              <DarkField label="From tank">
+                <select name="fromVesselId" className={darkField}>
+                  {tanks.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.name} · {pg(t.proofGallons, 1)} PG
+                    </option>
+                  ))}
+                </select>
+              </DarkField>
+              <DarkField label="Product">
+                <select name="skuId" className={darkField}>
+                  {m.plant.skus.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name} {s.sizeMl} mL
+                    </option>
+                  ))}
+                </select>
+              </DarkField>
+              <DarkField label="Bottles filled">
+                <input name="units" type="number" step="1" min="1" required inputMode="numeric" className={`${darkField} num`} />
+              </DarkField>
+              <DarkField label="Bottling loss (PG)" hint="Spirit lost on the line, if you measured it.">
+                <input name="loss" type="number" step="0.01" min="0" inputMode="decimal" className={`${darkField} num`} />
+              </DarkField>
+              {when}
+              <div className="sm:col-span-2">
+                <Submit className={darkBtn}>Post the run</Submit>
+              </div>
+            </ActionForm>
+          </Task>
+
+          <Task id="remove" title="Move bottles out of bond" sub="To the tasting room, a pickup, a sale">
+            <ActionForm action={removeTaxpaidAction} tone="dark" className="grid gap-3 sm:grid-cols-2">
+              {hidden}
+              <DarkField label="Product">
+                <select name="skuId" className={darkField}>
+                  {m.plant.skus.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name} · {cases.get(casesHolder(f.id, s.id)) ?? 0} on hand
+                    </option>
+                  ))}
+                </select>
+              </DarkField>
+              <DarkField label="Bottles">
+                <input name="units" type="number" step="1" min="1" required inputMode="numeric" className={`${darkField} num`} />
+              </DarkField>
+              <DarkField label="Where to">
+                <select name="channel" className={darkField}>
+                  <option value="tasting room">Tasting room</option>
+                  <option value="own shop">Own shop</option>
+                  <option value="pickup">Distributor pickup</option>
+                  <option value="samples">Samples</option>
+                </select>
+              </DarkField>
+              {when}
+              <DarkField label="Note">
+                <input name="note" className={darkField} />
+              </DarkField>
+              <div className="sm:col-span-2">
+                <Submit className={darkBtn}>Record removal</Submit>
+              </div>
+            </ActionForm>
+          </Task>
+
+          <Task id="loss" title="Record a loss" sub="A spill, a leak, breakage">
+            <ActionForm action={lossAction} tone="dark" className="grid gap-3 sm:grid-cols-2">
+              {hidden}
+              <DarkField label="From">
+                <select name="holderId" className={darkField}>
+                  {vessels
+                    .filter((v) => v.proofGallons > 0)
+                    .map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.name}
+                      </option>
+                    ))}
+                </select>
+              </DarkField>
+              <DarkField label="Account">
+                <select name="account" className={darkField}>
+                  <option value="production">Production</option>
+                  <option value="processing">Processing</option>
+                  <option value="storage">Storage</option>
+                </select>
+              </DarkField>
+              <DarkField label="Proof gallons lost">
+                <input name="pg" type="number" step="0.01" min="0.01" required inputMode="decimal" className={`${darkField} num`} />
+              </DarkField>
+              <DarkField label="What happened">
+                <input name="note" required className={darkField} />
+              </DarkField>
+              {when}
+              <div className="sm:col-span-2">
+                <Submit className={darkBtn}>Record loss</Submit>
+              </div>
+            </ActionForm>
+          </Task>
+        </div>
+        <datalist id="spirits">
+          {["Bourbon whiskey", "Rye whiskey", "Single malt whiskey", "Silver rum", "Gold rum", "Vodka", "Gin", "Agricole rum"].map((s) => (
+            <option key={s} value={s} />
+          ))}
+        </datalist>
+      </section>
+
+      <section aria-labelledby="mine" className="mt-8">
+        <h2 id="mine" className="font-serif text-xl font-semibold">
+          Your recent entries
+        </h2>
+        {mine.length ? (
+          <ul className="mt-3 divide-y divide-white/10 rounded-[14px] bg-white/[0.05] ring-1 ring-white/10">
+            {mine.map((e) => (
+              <li key={e.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+                <span className={`min-w-0 flex-1 ${undone.has(e.id) ? "text-paper/40 line-through" : ""}`}>
+                  <span className="text-sm font-medium">{label(e.type)}</span>{" "}
+                  {e.proofGallons ? <span className="num text-sm text-paper/70">{pg(e.proofGallons)} PG</span> : null}
+                  <span className="block text-xs text-paper/50">{time(e.happenedAt)}</span>
+                </span>
+                {undone.has(e.id) ? (
+                  <span className="text-xs text-paper/50">Undone</span>
+                ) : (
+                  <ActionForm action={reverseAction} tone="dark">
+                    <input type="hidden" name="eventId" value={e.id} />
+                    <Submit className="btn min-h-11 bg-white/10 px-4 text-paper hover:bg-white/15" pendingText="…">
+                      Undo
+                    </Submit>
+                  </ActionForm>
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-2 text-sm text-paper/60">Nothing yet today.</p>
+        )}
+        <p className="mt-6 text-xs text-paper/45">
+          Labels: print a QR label for every tank and barrel under{" "}
+          <Link href="/app/setup/labels" className="underline underline-offset-2">
+            Setup
+          </Link>
+          . Scanning one opens its page here.
+        </p>
+      </section>
+    </div>
+  );
+}
+
+function BarrelSelect({ barrels }: { barrels: { id: string; number: string; spirit: string | null; proofGallons: number; ageDays: number }[] }) {
+  return (
+    <DarkField label="Barrel">
+      <select name="barrelId" required className={darkField}>
+        {barrels.map((b) => (
+          <option key={b.id} value={b.id}>
+            {b.number} · {b.spirit ?? "Spirit"} · {pg(b.proofGallons, 1)} PG · {ageLabel(b.ageDays)}
+          </option>
+        ))}
+      </select>
+    </DarkField>
+  );
+}
+
+function VesselTile({ v }: { v: VesselStatus }) {
+  const fill = v.capacityGal ? Math.min(100, ((v.batch ? v.batch.gallons : v.wineGallons) / v.capacityGal) * 100) : 0;
+  const last = v.batch?.readings[0];
+  return (
+    <Link href={`/app/floor/${v.id}`} className="group relative overflow-hidden rounded-[14px] bg-white/[0.06] p-4 ring-1 ring-white/10 transition-transform hover:-translate-y-0.5">
+      <div aria-hidden className="absolute inset-x-0 bottom-0 bg-accent/20 transition-[height]" style={{ height: `${fill}%` }} />
+      <div className="relative">
+        <div className="flex items-baseline justify-between gap-2">
+          <p className="text-sm font-semibold">{v.name}</p>
+          <p className="text-xs text-paper/50">{VESSEL_KINDS[v.kind]}</p>
+        </div>
+        {v.batch ? (
+          <>
+            <p className="mt-2 text-base font-semibold">
+              {v.batch.code} · {v.batch.spirit}
+            </p>
+            <p className="text-sm text-paper/65">
+              Day {v.batch.days} · {pg(v.batch.gallons, 0)} gal
+            </p>
+            <p className="num mt-2 text-sm text-paper/80">{last ? `${last.gravity?.toFixed(3) ?? "–"} SG · ${last.tempF ?? "–"}°F · ${day(last.at)}` : "No reading yet"}</p>
+          </>
+        ) : v.wineGallons > 0.05 ? (
+          <>
+            <p className="num mt-2 text-2xl font-semibold tracking-[-0.03em]">{pg(v.proofGallons, 1)}</p>
+            <p className="num text-sm text-paper/65">
+              PG · {pg(v.wineGallons, 1)} wg at {v.proof.toFixed(1)}
+            </p>
+          </>
+        ) : (
+          <p className="mt-2 text-sm text-paper/45">Empty</p>
+        )}
+      </div>
+    </Link>
+  );
+}
