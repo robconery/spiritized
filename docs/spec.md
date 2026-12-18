@@ -161,6 +161,12 @@ Reconciler (POS to stock, counts to stock, product to accounting), Close (runs t
 - ✨ Delight: The conversation stays on the device until "New question", so a half-finished thread survives a pocketed phone.
   - Given a conversation, when the page is reloaded, then it is still there, with posted cards still showing Posted.
 
+**Ask on the company's own AI account (D-028).** An owner connects the company's own Claude or ChatGPT account on Connect AI by pasting an API key once; Ask questions bill to that account. Neither provider lets a hosted app sign in and receive a key, so there is no sign-in button. Any other assistant (Grok, Muse, one the team built) connects over MCP on its own plan.
+- Given an owner pastes a key, when Proofline checks it with the provider and it is refused, then nothing is stored and the box says the key was refused.
+- Given a company with a connected key, when anyone asks, then Ask answers with that provider and the badge names it.
+- Given a Claude key pasted into the ChatGPT box, when connected, then it is refused before any call.
+- Given a stored key, when the database is read, then only a sealed value and the last four characters are there.
+
 ### F15. Admin, export and API
 - Roles, unlimited users, audit log of every write and export.
 - Given any plan, when the owner requests an export, then the full event log and every projection download as CSV or JSON, also for 12 months after cancelling.

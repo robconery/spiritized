@@ -28,7 +28,8 @@ In the commands below, `<your-app-name>` is the `name` you set in `cloudflare.co
    MAIL_FROM=Your App <hello@your-domain.com>
    GOOGLE_CLIENT_ID=
    GOOGLE_CLIENT_SECRET=
-   ANTHROPIC_API_KEY=          # optional: Ask uses Claude (docs/guides/ask.md)
+   AI_KEY_SECRET=              # seals each company's AI key: openssl rand -base64 32 (docs/guides/ask.md)
+   ANTHROPIC_API_KEY=          # optional: app-wide Claude fallback for companies with no key
    STRIPE_SECRET_KEY=
    STRIPE_WEBHOOK_SECRET=
    STRIPE_PRICE_FOUNDING_1=

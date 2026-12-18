@@ -168,7 +168,13 @@ Status: todo
 - [x] P-146 · ✨ Ask: starter questions written from this distillery's tanks and drafts · done (→ D-027)
 - [x] P-147 · ✨ Ask: speak and it asks when you stop talking · done (→ D-027)
 - [x] P-148 · ✨ Ask: the conversation stays on the device until New question · done (→ D-027)
-- [ ] P-149 · Ask: add `ANTHROPIC_API_KEY` in production and try it with Grant · blocked (Rob's key)
+- [ ] P-149 · Ask: try it with Grant on the sample company's own key · todo (an owner connects a key on Connect AI)
+- [x] P-150 · Connect AI: each company pastes its own Claude or ChatGPT key; checked, sealed, used by Ask · done (→ D-028)
+  - Given a refused key, when connected, then nothing is stored.
+- [x] P-151 · Ask: answers with ChatGPT (Responses API, gpt-6.2-sol) when that is the company's choice · done (→ D-028)
+- [x] P-152 · Connect AI: built-in Ask and bring-your-own MCP shown as two clear options · done (→ D-028)
+- [ ] P-153 · Connect AI: one-click OpenRouter sign-in (OAuth PKCE returns a key) · todo (waiting on Rob's pick)
+  - Given an owner taps Sign in with OpenRouter, when they approve, then the company is connected without pasting a key.
 
 ## Sprint 14: Admin, export, API and self-serve
 Goal: the product stands on its own for founding distilleries two to ten. → F15
