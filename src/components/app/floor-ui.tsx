@@ -1,3 +1,5 @@
+import { StageArt, type Art } from "./stage-art";
+
 /** Dark, high-contrast pieces for the floor: big targets, readable with wet hands in a dim still house. */
 export const darkField =
   "min-h-12 w-full rounded-xl border border-white/12 bg-black/30 px-3.5 text-base text-paper placeholder:text-paper/35 transition-[border-color,box-shadow] focus:border-copper-hi focus:shadow-[0_0_0_4px_rgba(224,122,69,0.18)] focus:outline-none";
@@ -14,10 +16,11 @@ export function DarkField({ label, children, hint }: { label: string; children: 
 }
 
 /** One floor task: a big row that opens its form. */
-export function Task({ title, sub, children, open = false, id }: { title: string; sub: string; children: React.ReactNode; open?: boolean; id: string }) {
+export function Task({ title, sub, children, open = false, id, art }: { title: string; sub: string; children: React.ReactNode; open?: boolean; id: string; art?: Art }) {
   return (
     <details id={id} open={open} className="group rounded-[18px] bg-white/[0.05] ring-1 ring-white/10 transition-colors hover:bg-white/[0.07] open:bg-white/[0.08] open:ring-spirit/25">
       <summary className="flex min-h-16 cursor-pointer list-none items-center gap-4 px-5 py-3 [&::-webkit-details-marker]:hidden">
+        {art && <StageArt art={art} size={44} ground="char" className="-my-1 shrink-0" />}
         <span className="min-w-0 flex-1">
           <span className="block text-base font-semibold text-paper">{title}</span>
           <span className="block text-sm text-paper/55">{sub}</span>

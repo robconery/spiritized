@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ActionForm, Submit } from "@/components/app/action-form";
 import { day, pg, time } from "@/components/app/fields";
 import { DarkField, Task, darkBtn, darkField } from "@/components/app/floor-ui";
+import { StageArt, VESSEL_ART } from "@/components/app/stage-art";
 import { vesselStatuses, type VesselStatus } from "@/core/floor/model";
 import { ageLabel, barrelStates, caseGoods, casesHolder, label, reversedIds } from "@/core/ledger/model";
 import { VESSEL_KINDS } from "@/core/plant/model";
@@ -91,14 +92,15 @@ export default async function Floor() {
           ))}
           <Link
             href="/app/barrels"
-            className="relative min-h-24 overflow-hidden rounded-[18px] bg-[#3b2a1c] sm:min-h-36 p-4 ring-1 ring-spirit/25 transition-[transform,box-shadow] duration-300 ease-[var(--ease-out-soft)] hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-16px_rgba(0,0,0,0.7)]"
+            className="@container relative min-h-32 overflow-hidden rounded-[18px] bg-[#3b2a1c] sm:min-h-36 p-4 ring-1 ring-spirit/25 transition-[transform,box-shadow] duration-300 ease-[var(--ease-out-soft)] hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-16px_rgba(0,0,0,0.7)]"
           >
-            <p className="text-sm font-semibold">Rickhouse</p>
-            <p className="num mt-2 text-[28px] leading-tight font-semibold tracking-[-0.035em] text-spirit">{pg(totalAgingPg, 1)}</p>
-            <p className="text-sm text-paper/60">
+            <StageArt art="barrel" size={84} ground="char" className="absolute right-2.5 bottom-2 @max-[300px]:hidden" />
+            <p className="relative text-sm font-semibold">Rickhouse</p>
+            <p className="num relative mt-2 text-[28px] leading-tight font-semibold tracking-[-0.035em] text-spirit">{pg(totalAgingPg, 1)}</p>
+            <p className="relative pr-[88px] text-sm text-paper/60 @max-[300px]:pr-0">
               PG in {aging.length} barrels · {empty.length} empty
             </p>
-            {dueGauge > 0 && <p className="mt-2 text-xs text-[#e9b45c]">{dueGauge} not gauged in six months</p>}
+            {dueGauge > 0 && <p className="relative mt-2 pr-[88px] text-xs text-[#e9b45c] @max-[300px]:pr-0">{dueGauge} not gauged in six months</p>}
           </Link>
         </div>
       </section>
@@ -109,7 +111,7 @@ export default async function Floor() {
         </h2>
         <p className="mt-1 text-sm text-paper/60">Saves to the ledger as soon as you post it. You can undo your own entries below.</p>
         <div className="mt-4 grid gap-3 xl:grid-cols-2">
-          <Task id="reading" title="Log a reading" sub="Gravity, temperature, pH. Type it or say it.">
+          <Task id="reading" art="fermenter" title="Log a reading" sub="Gravity, temperature, pH. Type it or say it.">
             <ActionForm action={readingAction} tone="dark" className="grid gap-3 sm:grid-cols-2">
               {hidden}
               <SpokenReading fermenters={fermenters.map((v) => ({ id: v.id, name: v.name }))} fieldClass={darkField} />
@@ -119,7 +121,7 @@ export default async function Floor() {
             </ActionForm>
           </Task>
 
-          <Task id="mash" title="Start a mash" sub="A new batch in a fermenter">
+          <Task id="mash" art="mash-tun" title="Start a mash" sub="A new batch in a fermenter">
             <ActionForm action={startMashAction} tone="dark" className="grid gap-3 sm:grid-cols-2">
               {hidden}
               <DarkField label="Fermenter">
@@ -151,7 +153,7 @@ export default async function Floor() {
             </ActionForm>
           </Task>
 
-          <Task id="still" title="Record a still run" sub="Heads, hearts and tails with proof gallons">
+          <Task id="still" art="still" title="Record a still run" sub="Heads, hearts and tails with proof gallons">
             <ActionForm action={stillRunAction} tone="dark" className="grid gap-3">
               {hidden}
               <div className="grid gap-3 sm:grid-cols-2">
@@ -206,7 +208,7 @@ export default async function Floor() {
             </ActionForm>
           </Task>
 
-          <Task id="fill" title="Fill barrels" sub="Production to storage">
+          <Task id="fill" art="barrel" title="Fill barrels" sub="Production to storage">
             <ActionForm action={fillAction} tone="dark" className="grid gap-3 sm:grid-cols-2">
               {hidden}
               <DarkField label="From">
@@ -249,7 +251,7 @@ export default async function Floor() {
             </ActionForm>
           </Task>
 
-          <Task id="regauge" title="Regauge a barrel" sub="The Warehouse agent checks it against book">
+          <Task id="regauge" art="barrel" title="Regauge a barrel" sub="The Warehouse agent checks it against book">
             <ActionForm action={regaugeAction} tone="dark" className="grid gap-3 sm:grid-cols-2">
               <BarrelSelect barrels={aging} />
               <DarkField label="Wine gallons">
@@ -265,7 +267,7 @@ export default async function Floor() {
             </ActionForm>
           </Task>
 
-          <Task id="dump" title="Dump a barrel" sub="Storage to processing">
+          <Task id="dump" art="barrel" title="Dump a barrel" sub="Storage to processing">
             <ActionForm action={dumpAction} tone="dark" className="grid gap-3 sm:grid-cols-2">
               <BarrelSelect barrels={aging} />
               <DarkField label="Into">
@@ -290,7 +292,7 @@ export default async function Floor() {
             </ActionForm>
           </Task>
 
-          <Task id="toproc" title="Move spirit to processing" sub="Unaged spirit, straight from a receiver">
+          <Task id="toproc" art="spirit-safe" title="Move spirit to processing" sub="Unaged spirit, straight from a receiver">
             <ActionForm action={toProcessingAction} tone="dark" className="grid gap-3 sm:grid-cols-2">
               {hidden}
               <DarkField label="From">
@@ -324,7 +326,7 @@ export default async function Floor() {
             </ActionForm>
           </Task>
 
-          <Task id="bottle" title="Record a bottling run" sub="Tank to case goods, still in bond">
+          <Task id="bottle" art="bottle" title="Record a bottling run" sub="Tank to case goods, still in bond">
             <ActionForm action={bottleAction} tone="dark" className="grid gap-3 sm:grid-cols-2">
               {hidden}
               <DarkField label="From tank">
@@ -358,7 +360,7 @@ export default async function Floor() {
             </ActionForm>
           </Task>
 
-          <Task id="remove" title="Move bottles out of bond" sub="To the tasting room, a pickup, a sale">
+          <Task id="remove" art="bottle" title="Move bottles out of bond" sub="To the tasting room, a pickup, a sale">
             <ActionForm action={removeTaxpaidAction} tone="dark" className="grid gap-3 sm:grid-cols-2">
               {hidden}
               <DarkField label="Product">
@@ -493,11 +495,12 @@ function VesselTile({ v }: { v: VesselStatus }) {
   return (
     <Link
       href={`/app/floor/${v.id}`}
-      className="group relative min-h-24 overflow-hidden sm:min-h-36 rounded-[18px] bg-white/[0.05] p-4 pb-9 ring-1 ring-white/10 transition-[transform,box-shadow,background-color] duration-300 ease-[var(--ease-out-soft)] hover:-translate-y-0.5 hover:bg-white/[0.08] hover:shadow-[0_18px_40px_-16px_rgba(0,0,0,0.7)]"
+      className="group @container relative min-h-32 overflow-hidden sm:min-h-36 rounded-[18px] bg-white/[0.05] p-4 pb-9 ring-1 ring-white/10 transition-[transform,box-shadow,background-color] duration-300 ease-[var(--ease-out-soft)] hover:-translate-y-0.5 hover:bg-white/[0.08] hover:shadow-[0_18px_40px_-16px_rgba(0,0,0,0.7)]"
     >
       {fill > 0 && <div aria-hidden className={`liquid ${v.batch ? "opacity-25" : "opacity-35"} transition-opacity group-hover:opacity-45`} style={{ ["--fill" as string]: `${Math.max(fill, 6)}%` }} />}
-      {fill > 0 && <span aria-hidden className="num absolute right-4 bottom-3 text-xs font-medium text-paper/60">{Math.round(fill)}% full</span>}
-      <div className="relative">
+      {fill > 0 && <span aria-hidden className="num absolute bottom-3 left-4 text-xs font-medium text-paper/60">{Math.round(fill)}% full</span>}
+      <StageArt art={VESSEL_ART[v.kind]} size={84} ground="char" className={`absolute right-2.5 bottom-2 @max-[300px]:hidden ${fill > 0 ? "" : "opacity-45"}`} />
+      <div className="relative pr-[88px] @max-[300px]:pr-0">
         <div className="flex items-baseline justify-between gap-2">
           <p className="text-sm font-semibold">{v.name}</p>
           <p className="text-xs text-paper/50">{VESSEL_KINDS[v.kind]}</p>

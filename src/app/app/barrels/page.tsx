@@ -146,7 +146,13 @@ export default async function Barrels({ searchParams }: { searchParams: Promise<
           </table>
         ) : (
           <div className="p-6">
-            <Empty title="No barrels match">Change the filters, or add barrels below.</Empty>
+            {all.length ? (
+              <Empty title="No barrels match">Change the filters, or add barrels below.</Empty>
+            ) : (
+              <Empty title="No barrels yet" art="barrel">
+                Add your empty barrels below. Each one gets a number and a QR label.
+              </Empty>
+            )}
           </div>
         )}
       </div>

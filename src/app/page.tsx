@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { FOUNDING_FEATURES, PAID_PLANS } from "@/billing/plans";
 import { Check, Chevron, Phone, Reconcile, Doc, Barrel, Calendar } from "@/components/site/icons";
+import { StageArt, type Art } from "@/components/app/stage-art";
 import { Vessel } from "@/components/app/vessel";
 import { ProductPreview } from "@/components/site/product-preview";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -17,6 +18,15 @@ export function generateMetadata(): Metadata {
 }
 
 const WRAP = "mx-auto max-w-6xl px-5 sm:px-8";
+
+const PROCESS: { label: string; art: Art }[] = [
+  { label: "Mash", art: "mash-tun" },
+  { label: "Ferment", art: "fermenter" },
+  { label: "Distill", art: "still" },
+  { label: "Proof", art: "spirit-safe" },
+  { label: "Age", art: "barrel" },
+  { label: "Bottle", art: "bottle" },
+];
 
 const FORMS = [
   { form: "5110.40", name: "Production" },
@@ -207,6 +217,30 @@ export default function Home() {
                 <ProductPreview />
               </div>
             </div>
+          </div>
+        </section>
+
+        {/* Process band: every stage of the still house, joined by one amber line (spirit) at the base */}
+        <section aria-labelledby="process-h" className="pt-16 sm:pt-20">
+          <div className={WRAP}>
+            <h2 id="process-h" className="font-serif text-2xl font-medium tracking-[-0.015em] text-ink sm:text-[28px]">
+              Mash to bottle, on one ledger
+            </h2>
+            <ol className="mt-10 grid grid-cols-3 gap-y-10 lg:grid-cols-6">
+              {PROCESS.map((p, i) => (
+                <li
+                  key={p.label}
+                  className={`relative flex flex-col items-center ${
+                    i < PROCESS.length - 1
+                      ? "after:absolute after:top-[102px] after:left-1/2 after:h-0.5 after:w-full after:rounded-full after:bg-spirit lg:after:top-[158px]"
+                      : ""
+                  } ${i === 2 ? "max-lg:after:hidden" : ""}`}
+                >
+                  <StageArt art={p.art} size={160} fluid className="relative z-10 size-[104px] lg:size-[160px]" />
+                  <span className="mt-3 text-sm font-medium text-ink-2">{p.label}</span>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 

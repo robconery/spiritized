@@ -1,3 +1,5 @@
+import { StageArt, type Art } from "./stage-art";
+
 /** Labelled inputs used across the app. Server components; no state. */
 export function Field({ label, hint, children, className = "" }: { label: string; hint?: string; children: React.ReactNode; className?: string }) {
   return (
@@ -9,9 +11,11 @@ export function Field({ label, hint, children, className = "" }: { label: string
   );
 }
 
-export function Empty({ title, children }: { title: string; children?: React.ReactNode }) {
+/** An empty list. Pass `art` only for a true first-run empty, never for a filter that matched nothing. */
+export function Empty({ title, children, art }: { title: string; children?: React.ReactNode; art?: Art }) {
   return (
     <div className="rounded-[14px] border border-dashed border-line-2 px-6 py-10 text-center">
+      {art && <StageArt art={art} size={112} className="mx-auto mb-4 opacity-55 grayscale-[0.3]" />}
       <p className="font-serif text-lg font-semibold">{title}</p>
       {children && <div className="mx-auto mt-2 max-w-md text-sm text-ink-2">{children}</div>}
     </div>
