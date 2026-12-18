@@ -50,23 +50,36 @@ export async function handle(msg: Rpc, c: McpContext, appName: string): Promise<
       });
     case "tools/call": {
       const name = String(msg.params?.name ?? "");
-      const t = TOOLS.find((x) => x.name === name);
-      if (!t) return fail(-32602, `Unknown tool: ${name}`);
-      const parsed = t.input.safeParse(msg.params?.arguments ?? {});
-      if (!parsed.success) return ok(errorResult(parsed.error.issues.map((i) => `${i.path.join(".") || "input"}: ${i.message}`).join("; ")));
-      try {
-        const out = await t.run(c, parsed.data as never);
-        const structured = out && typeof out === "object" && !Array.isArray(out) ? out : { items: out };
-        return ok({ content: [{ type: "text", text: JSON.stringify(out, null, 1) }], structuredContent: structured });
-      } catch (err) {
-        if (KNOWN.some((K) => err instanceof K)) return ok(errorResult(err instanceof CannotClose ? err.reasons.join(" ") : (err as Error).message));
-        throw err;
-      }
+      if (!TOOLS.some((x) => x.name === name)) return fail(-32602, `Unknown tool: ${name}`);
+      const r = await callTool(c, name, msg.params?.arguments ?? {});
+      if ("error" in r) return ok(errorResult(r.error));
+      const structured = r.out && typeof r.out === "object" && !Array.isArray(r.out) ? r.out : { items: r.out };
+      return ok({ content: [{ type: "text", text: JSON.stringify(r.out, null, 1) }], structuredContent: structured });
     }
     default:
       return fail(-32601, `Method not found: ${msg.method}`);
   }
 }
+
+/**
+ * Runs one tool as the person in the context: validates the arguments, then turns a refusal
+ * from the core into a message. Used by the MCP endpoint and by Ask. Anything else is a real error.
+ */
+export async function callTool(c: McpContext, name: string, args: unknown): Promise<{ out: unknown } | { error: string }> {
+  const t = TOOLS.find((x) => x.name === name);
+  if (!t) return { error: `Unknown tool: ${name}` };
+  const parsed = t.input.safeParse(args ?? {});
+  if (!parsed.success) return { error: parsed.error.issues.map((i) => `${i.path.join(".") || "input"}: ${i.message}`).join("; ") };
+  try {
+    return { out: await t.run(c, parsed.data as never) };
+  } catch (err) {
+    if (KNOWN.some((K) => err instanceof K)) return { error: err instanceof CannotClose ? err.reasons.join(" ") : (err as Error).message };
+    throw err;
+  }
+}
+
+/** The JSON Schema of a tool's input, as MCP and the Messages API both take it. */
+export const schemaOf = (name: string) => schemas.get(name) as Record<string, unknown>;
 
 function errorResult(message: string) {
   return { content: [{ type: "text", text: message }], isError: true };

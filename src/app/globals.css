@@ -304,3 +304,32 @@
 .dark-bar summary {
   color: var(--color-paper);
 }
+
+/* Ask's empty screen: the still fills once, then a slow drip at the condenser. */
+.ask-pour {
+  transform-box: fill-box;
+  animation: ask-pour 1.4s var(--ease-out-soft) 0.15s both;
+}
+.ask-drip {
+  transform-box: fill-box;
+  animation: ask-drip 2.6s cubic-bezier(0.55, 0, 0.8, 0.4) 1.2s infinite;
+}
+@keyframes ask-pour {
+  from {
+    transform: translateY(40px);
+  }
+}
+@keyframes ask-drip {
+  0% {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  70%,
+  100% {
+    transform: translateY(18px);
+    opacity: 0;
+  }
+}

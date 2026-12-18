@@ -33,6 +33,12 @@ export async function authenticate(req: Request): Promise<McpContext | null> {
   return { app, org, plant, now, keyName: who.label, who: { orgId: org.id, userId: member.userId, name: member.name || member.email, role: member.role } };
 }
 
+/** The same context for someone signed in to the app, so Ask runs the tools as them (D-026). */
+export async function contextForMember(m: { org: Org; plant: Plant; who: Actor }): Promise<McpContext> {
+  const app = wire();
+  return { app, org: m.org, plant: m.plant, who: m.who, now: app.now(), keyName: "Ask" };
+}
+
 /** The facility a tool works on: the one named, else the distillery, else the first. */
 export function facilityFor(c: McpContext, idOrName?: string | null) {
   const fs = c.plant.facilities;

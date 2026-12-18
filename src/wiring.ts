@@ -23,6 +23,9 @@ import { ApproveClient, Disconnect, ExchangeCode, RefreshTokens, RegisterClient 
 import { FREE_PLAN, PLANS } from "./billing/plans";
 import { DeleteAccount, RemoveAvatar, RenameUser, SetAvatar } from "./core/account/commands";
 import { RequestSignInCode } from "./core/auth/commands";
+import { ClaudeChat } from "./adapters/ai/claude-chat";
+import { PracticeChat } from "./adapters/ai/practice-chat";
+import type { ChatModel } from "./core/chat/ports";
 import { ApplyStripeEvent, OpenBillingPortal, StartCheckout } from "./core/billing/commands";
 
 /** Plan id -> Stripe price id, for every plan whose price secret is set. */
@@ -33,6 +36,12 @@ function priceIds(): Record<string, string> {
     if (id) ids[plan.id] = id;
   }
   return ids;
+}
+
+/** Strategy: Claude when its key is set, the practice stand-in otherwise. */
+function chatModel(): ChatModel {
+  const key = secret("ANTHROPIC_API_KEY");
+  return key ? new ClaudeChat(key) : new PracticeChat();
 }
 
 /**
@@ -88,6 +97,10 @@ export function wire() {
     setAvatar: new SetAvatar({ files, users, clock: new SystemClock() }),
     removeAvatar: new RemoveAvatar({ files, users }),
     deleteAccount: new DeleteAccount({ users, subscriptions: lookup, gateway, files }),
+
+    // Ask: chat with your distillery (D-026). Claude when the key is set, practice mode otherwise.
+    chatLive: Boolean(secret("ANTHROPIC_API_KEY")),
+    chatModel: chatModel(),
 
     // Files (R2). Everything under public/ is served at /files/<path>.
     publicFiles: new R2PublicFiles(appEnv.FILES),

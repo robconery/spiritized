@@ -15,6 +15,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const items: NavItem[] = [
     { href: "/app", label: "Inbox", badge: drafts, icon: "inbox" },
     { href: "/app/floor", label: "Floor", icon: "floor" },
+    { href: "/app/ask", label: "Ask", icon: "ask" },
     { href: "/app/barrels", label: "Barrels", icon: "barrel" },
     ...(m.can("close") ? [{ href: "/app/close", label: "Month close", icon: "close" as const }] : []),
     ...(m.can("invoice") ? [{ href: "/app/invoices", label: "Invoices", icon: "invoice" as const }] : []),
@@ -24,12 +25,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     { href: "/app/connect", label: "Connect", icon: "connect" },
     ...(m.companies.length > 1 ? [{ href: "/app/books", label: "All companies", icon: "books" as const }] : []),
   ];
+  // Phone bar: Ask sits in the middle, under the thumb (D-026).
   const mobile: NavItem[] = [
     items[0],
     items[1],
     items[2],
-    m.can("invoice") ? { href: "/app/invoices", label: "Invoices", icon: "invoice" } : { href: "/app/ledger", label: "Ledger", icon: "ledger" },
-    m.can("close") ? { href: "/app/close", label: "Close", icon: "close" } : { href: "/app/team", label: "Team", icon: "team" },
+    items[3],
+    m.can("close") ? { href: "/app/close", label: "Close", icon: "close" } : m.can("invoice") ? { href: "/app/invoices", label: "Invoices", icon: "invoice" } : { href: "/app/ledger", label: "Ledger", icon: "ledger" },
   ];
   return (
     <div className="min-h-dvh pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">

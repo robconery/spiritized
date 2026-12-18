@@ -26,6 +26,8 @@ export default defineConfig({
       MAIL_FROM: bindings.secret(),
       GOOGLE_CLIENT_ID: bindings.secret(),
       GOOGLE_CLIENT_SECRET: bindings.secret(),
+      // Ask (chat with your distillery). Blank: practice mode. See docs/guides/ask.md.
+      ANTHROPIC_API_KEY: bindings.secret(),
       STRIPE_SECRET_KEY: bindings.secret(),
       STRIPE_WEBHOOK_SECRET: bindings.secret(),
       STRIPE_PRICE_FOUNDING_1: bindings.secret(),

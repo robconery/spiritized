@@ -26,6 +26,11 @@ MAIL_FROM=Proofline <hello@example.com>
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 
+# ---- Ask: chat with your distillery (Claude, optional) ----
+# Leave blank and Ask runs in practice mode: it answers simple questions about
+# tanks, barrels, drafts and the month by keyword. Key: https://platform.claude.com/settings/keys
+ANTHROPIC_API_KEY=
+
 # ---- Billing (Stripe, optional) ----
 # Use test-mode keys while you build: https://dashboard.stripe.com/test/apikeys
 STRIPE_SECRET_KEY=

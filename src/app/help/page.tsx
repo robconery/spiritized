@@ -16,6 +16,7 @@ const SECTIONS = [
   { id: "closing", title: "Closing the month" },
   { id: "importing", title: "Importing data" },
   { id: "bookkeepers", title: "Bookkeepers" },
+  { id: "ask", title: "Ask your distillery" },
   { id: "connect", title: "Connect Claude or ChatGPT" },
   { id: "billing", title: "Billing" },
   { id: "your-data", title: "Your data" },
@@ -238,6 +239,17 @@ export default function HelpPage() {
           <p>
             A bookkeeper signs in once and sees every distillery they serve, each with its month&apos;s state and the drafts waiting. Open one to work
             in it. Every founding membership includes a free seat for your outside bookkeeper.
+          </p>
+
+          <h2 id="ask">Ask your distillery</h2>
+          <p>
+            Open <b>Ask</b> (the middle button on a phone) and ask in plain words: what&apos;s in FV-3, which barrels are oldest, what still blocks the
+            month. Tap the microphone and say it; it asks as soon as you stop talking. Every lookup shows above the answer, and every number comes from
+            your ledger.
+          </p>
+          <p>
+            Say a reading or a change, like &ldquo;FV-2, gravity 1.010, 82 degrees&rdquo;, and it comes back as a card. Nothing posts until you tap{" "}
+            <b>Post</b>, it posts under your name, and <b>Undo</b> takes it back.
           </p>
 
           <h2 id="connect">Connect Claude or ChatGPT</h2>
