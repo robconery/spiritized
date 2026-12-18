@@ -236,3 +236,9 @@ Append-only. Newest at the bottom.
 **Decision:** The contact and help email across the site (footer, Help page, About, the Help panel) is rob@bigwave.style, replacing the hello@proofline.example placeholder. Closes D-035's open item.
 **Why:** Rob on Dec 18 picked it; it is the address Proofline already sends email from.
 **Touches:** src/components/site/site-footer.tsx
+
+## D-037 · 2026-12-18 · deploy
+**Status:** accepted
+**Decision:** Deployed D-035 and D-036 to https://proofline.tools on Rob's go. Migration 0005 (the `tour` table) was applied to the live D1 database before the code went up.
+**Why:** Rob on Dec 18: "Let's deploy!"
+**Touches:** Cloudflare (Worker proofline, D1 proofline)
