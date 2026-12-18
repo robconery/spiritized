@@ -20,7 +20,7 @@ export function Task({ title, sub, children, open = false, id, art }: { title: s
   return (
     <details id={id} open={open} className="group rounded-[18px] bg-white/[0.05] ring-1 ring-white/10 transition-colors hover:bg-white/[0.07] open:bg-white/[0.08] open:ring-spirit/25">
       <summary className="flex min-h-16 cursor-pointer list-none items-center gap-4 px-5 py-3 [&::-webkit-details-marker]:hidden">
-        {art && <StageArt art={art} size={44} ground="char" className="-my-1 shrink-0" />}
+        <span aria-hidden className="grid size-10 shrink-0 place-items-end">{art && <StageArt art={art} size={40} ground="char" />}</span>
         <span className="min-w-0 flex-1">
           <span className="block text-base font-semibold text-paper">{title}</span>
           <span className="block text-sm text-paper/55">{sub}</span>

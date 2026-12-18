@@ -3,9 +3,8 @@ import type { VesselKind } from "@/core/plant/model";
 /** The illustration set in public/illustrations (192px and 640px WebP, transparent). */
 export type Art = "mash-tun" | "fermenter" | "still" | "spirit-safe" | "barrel" | "bottle" | "steam-boiler";
 
-/** The stages a spirit goes through, in order, with the picture for each. */
+/** The places a spirit passes through in the plant, in order, with the picture for each. */
 export const STAGES = [
-  { id: "mash", label: "Mash", art: "mash-tun" },
   { id: "ferment", label: "Ferment", art: "fermenter" },
   { id: "still", label: "Still", art: "still" },
   { id: "safe", label: "Safe", art: "spirit-safe" },
@@ -67,22 +66,17 @@ export function StageArt({
   );
 }
 
-/** Where a vessel sits in the run from mash to bottle. Past stages in colour, the current one marked, later ones grey. */
+/** Where this vessel or barrel sits in the plant: its own place full size with an ink bar, the others small and grey. */
 export function StageStrip({ current }: { current: Stage }) {
-  const at = STAGES.findIndex((s) => s.id === current);
   return (
-    <ol aria-label="Stages" className="flex items-end justify-between gap-1 sm:justify-start sm:gap-4">
-      {STAGES.map((s, i) => {
-        const state = i < at ? "past" : i === at ? "current" : "future";
+    <ol aria-label="Where it sits in the plant" className="flex items-end justify-between gap-1 sm:justify-start sm:gap-5">
+      {STAGES.map((s) => {
+        const here = s.id === current;
         return (
-          <li key={s.id} aria-current={state === "current" ? "step" : undefined} className="flex w-12 flex-col items-center sm:w-16">
-            <StageArt
-              art={s.art}
-              size={state === "current" ? 60 : 48}
-              className={state === "past" ? "opacity-60" : state === "future" ? "opacity-20 grayscale" : ""}
-            />
-            <span className={`mt-1.5 text-xs ${state === "current" ? "font-semibold text-ink" : state === "past" ? "text-ink-2" : "text-ink-4"}`}>{s.label}</span>
-            <span aria-hidden className={`mt-1 h-0.5 w-5 rounded-full ${state === "current" ? "bg-ink" : "bg-transparent"}`} />
+          <li key={s.id} aria-current={here ? "location" : undefined} className="flex w-14 flex-col items-center sm:w-16">
+            <StageArt art={s.art} size={here ? 60 : 48} className={here ? "" : "opacity-25 grayscale"} />
+            <span className={`mt-1.5 text-xs ${here ? "font-semibold text-ink" : "text-ink-4"}`}>{s.label}</span>
+            <span aria-hidden className={`mt-1 h-0.5 w-5 rounded-full ${here ? "bg-ink" : "bg-transparent"}`} />
           </li>
         );
       })}

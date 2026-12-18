@@ -12,12 +12,13 @@ export function Field({ label, hint, children, className = "" }: { label: string
 }
 
 /** An empty list. Pass `art` only for a true first-run empty, never for a filter that matched nothing. */
-export function Empty({ title, children, art }: { title: string; children?: React.ReactNode; art?: Art }) {
+export function Empty({ title, children, art, action }: { title: string; children?: React.ReactNode; art?: Art; action?: React.ReactNode }) {
   return (
     <div className="rounded-[14px] border border-dashed border-line-2 px-6 py-10 text-center">
-      {art && <StageArt art={art} size={112} className="mx-auto mb-4 opacity-55 grayscale-[0.3]" />}
+      {art && <StageArt art={art} size={112} className="mx-auto mb-4" />}
       <p className="font-serif text-lg font-semibold">{title}</p>
       {children && <div className="mx-auto mt-2 max-w-md text-sm text-ink-2">{children}</div>}
+      {action && <div className="mt-5 flex justify-center">{action}</div>}
     </div>
   );
 }

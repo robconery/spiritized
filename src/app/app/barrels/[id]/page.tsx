@@ -9,6 +9,7 @@ import { ageLabel, barrelStates, reversedIds } from "@/core/ledger/model";
 import { requireMember } from "../../../lib/company";
 import { loadCompany } from "../../../lib/load";
 import { moveBarrelAction } from "../../actions";
+import { StageStrip } from "@/components/app/stage-art";
 
 export const metadata = { title: "Barrel" };
 
@@ -95,6 +96,9 @@ export default async function BarrelPage({ params }: { params: Promise<{ id: str
               </Field>
               <Submit className="btn-ghost">Move</Submit>
             </ActionForm>
+          </div>
+          <div className="mt-6 border-t border-line pt-5">
+            <StageStrip current="barrel" />
           </div>
         </div>
       </div>

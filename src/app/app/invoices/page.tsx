@@ -99,7 +99,15 @@ export default async function Invoices({ searchParams }: { searchParams: Promise
               </table>
             </div>
           ) : (
-            <Empty title={show === "all" ? "No invoices yet" : `No ${show} invoices`} art={show === "all" ? "bottle" : undefined}>
+            <Empty title={show === "all" ? "No invoices yet" : `No ${show} invoices`} art={show === "all" ? "bottle" : undefined}
+              action={
+                show === "all" ? (
+                  <Link href="/app/invoices/new" className="btn-secondary">
+                    Write an invoice
+                  </Link>
+                ) : undefined
+              }
+            >
               {show === "all" ? "Write your first invoice. It stays a draft until you issue it." : "Try another filter."}
             </Empty>
           )}

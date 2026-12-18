@@ -499,7 +499,12 @@ function VesselTile({ v }: { v: VesselStatus }) {
     >
       {fill > 0 && <div aria-hidden className={`liquid ${v.batch ? "opacity-25" : "opacity-35"} transition-opacity group-hover:opacity-45`} style={{ ["--fill" as string]: `${Math.max(fill, 6)}%` }} />}
       {fill > 0 && <span aria-hidden className="num absolute bottom-3 left-4 text-xs font-medium text-paper/60">{Math.round(fill)}% full</span>}
-      <StageArt art={VESSEL_ART[v.kind]} size={84} ground="char" className={`absolute right-2.5 bottom-2 @max-[300px]:hidden ${fill > 0 ? "" : "opacity-45"}`} />
+      <StageArt
+        art={VESSEL_ART[v.kind]}
+        size={v.kind === "fermenter" ? 72 : 84}
+        ground="char"
+        className={`absolute right-2.5 bottom-2 @max-[300px]:hidden ${fill > 0 ? (v.kind === "fermenter" ? "opacity-80" : "") : "opacity-45"}`}
+      />
       <div className="relative pr-[88px] @max-[300px]:pr-0">
         <div className="flex items-baseline justify-between gap-2">
           <p className="text-sm font-semibold">{v.name}</p>
