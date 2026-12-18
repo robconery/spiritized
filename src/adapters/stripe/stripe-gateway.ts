@@ -45,6 +45,9 @@ export class StripeGateway implements PaymentGateway {
       "subscription_data[metadata][paid_by]": input.userId,
       ...(input.trialDays > 0 ? { "subscription_data[trial_period_days]": String(input.trialDays) } : {}),
       payment_method_collection: "always",
+      // Cards, and Link for saved cards. No buy-now-pay-later or bank debits for a monthly tool (Rob, Dec 18).
+      "allowed_payment_method_types[0]": "card",
+      "allowed_payment_method_types[1]": "link",
       allow_promotion_codes: "true",
       return_url: input.returnUrl,
     });
