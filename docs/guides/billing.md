@@ -1,6 +1,6 @@
 # Billing with Stripe
 
-The kit ships with two plans, Free and Pro. People upgrade from the account page through Stripe Checkout, manage their card or cancel in the Stripe customer portal, and a signed webhook keeps their plan current in your database. Work in Stripe's test mode until you are ready to take real money.
+Proofline bills each distillery, not each person (D-038). A new distillery picks its size on `/subscribe` and enters a card in Stripe's embedded checkout; a 7-day trial starts and the first charge comes on day 8. The owner manages the card or cancels in the Stripe customer portal (Billing on the account page), and a signed webhook keeps the company's plan current. Without an active trial or plan the company is read-only. Secrets: `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_FOUNDING_1` to `_4`, and `ADMIN_EMAILS` (companies these people set up are free). The webhook needs `customer.subscription.created`, `.updated`, `.deleted` and `.trial_will_end`.
 
 Until Stripe keys are set, the account page says billing isn't set up yet and everyone is on Free.
 

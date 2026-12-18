@@ -9,7 +9,7 @@ import type { KeyList } from "./queries";
 export class CreateApiKey {
   constructor(private readonly d: { keys: KeyWriter; ids: IdGen; secrets: SecretGen; clock: Clock }) {}
   async execute(input: { who: Actor; name: string }): Promise<string> {
-    must(input.who.role, "log");
+    must(input.who, "log");
     const name = cleanKeyName(input.name);
     const key = `${KEY_PREFIX}${this.d.secrets.next()}`;
     await this.d.keys.add({ id: this.d.ids.next(), orgId: input.who.orgId, userId: input.who.userId, name, prefix: key.slice(0, KEY_PREFIX.length + 6), hash: await hashKey(key), createdAt: this.d.clock.now(), lastUsedAt: null, revokedAt: null });
@@ -23,7 +23,7 @@ export class RevokeApiKey {
   async execute(input: { who: Actor; id: string }): Promise<void> {
     const key = (await this.d.list.forOrg(input.who.orgId)).find((k) => k.id === input.id);
     if (!key) throw new KeyNotFound("That key wasn't found.");
-    if (key.userId !== input.who.userId) must(input.who.role, "team");
+    if (key.userId !== input.who.userId) must(input.who, "team");
     await this.d.keys.revoke(input.who.orgId, key.id, this.d.clock.now());
   }
 }

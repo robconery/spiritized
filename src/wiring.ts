@@ -1,6 +1,6 @@
 import { drizzle } from "drizzle-orm/d1";
 import { createAuth, oauthProviders } from "./adapters/auth/auth";
-import { D1BillingSummary, D1SubscriptionLookup, D1SubscriptionWriter } from "./adapters/d1/billing";
+import { D1BillingContacts, D1BillingSummary, D1SubscriptionLookup, D1SubscriptionWriter } from "./adapters/d1/billing";
 import { D1CodeThrottle, D1TourLog, D1TourSeen, D1Users } from "./adapters/d1/users";
 import { mailer } from "./adapters/email/mailer";
 import { appEnv, appName, secret } from "./adapters/env";
@@ -31,7 +31,10 @@ import { AesSecretBox } from "./adapters/system/secret-box";
 import { type AiProvider, type AskSource, activeOf } from "./core/ai/model";
 import { ChooseAi, ConnectAi, DisconnectAi } from "./core/ai/commands";
 import type { ChatModel } from "./core/chat/ports";
-import { ApplyStripeEvent, OpenBillingPortal, StartCheckout } from "./core/billing/commands";
+import { ApplyStripeEvent, ConfirmCheckout, OpenBillingPortal, StartCheckout } from "./core/billing/commands";
+
+/** The admin emails, lower case. */
+const adminEmails = () => (secret("ADMIN_EMAILS") ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
 
 /** Plan id -> Stripe price id, for every plan whose price secret is set. */
 function priceIds(): Record<string, string> {
@@ -82,6 +85,18 @@ export function wire() {
   const users = new D1Users(db);
   const prices = priceIds();
   const log = new ConsoleLogger();
+  const stripeEvents = new ApplyStripeEvent({
+    lookup,
+    subscriptions,
+    priceIds: prices,
+    freePlan: FREE_PLAN.id,
+    log,
+    contacts: new D1BillingContacts(db),
+    mailer: mailer(),
+    appName: appName(),
+    appUrl: secret("BETTER_AUTH_URL") ?? "http://localhost:5173",
+    priceLabel: (planId) => PLANS.find((p) => p.id === planId)?.price ?? null,
+  });
   const files = new R2FileWriter(appEnv.FILES);
   // Better Auth is built the first time something asks for it, so pages that only
   // need the app's name don't pay for it.
@@ -111,10 +126,17 @@ export function wire() {
     billingReady: gateway !== null && Object.keys(prices).length > 0,
     /** True when the Stripe-Signature header matches the raw body. */
     verifyStripeSignature: (body: string, header: string | null) => verifyStripeSignature(body, header, secret("STRIPE_WEBHOOK_SECRET") ?? ""),
+    /** Stripe.js needs it in the browser to mount the embedded checkout. Not a secret. */
+    stripePublishableKey: secret("STRIPE_PUBLISHABLE_KEY") ?? null,
     billingSummary: new D1BillingSummary(db, FREE_PLAN.id),
+    /** Query: a company's subscription row, for what it may do (D-038). */
+    subscriptionFor: (orgId: string) => lookup.forOrg(orgId),
+    /** True for an email in ADMIN_EMAILS: Rob's own companies never pay (D-038). */
+    isAdminEmail: (email: string) => adminEmails().includes(email.trim().toLowerCase()),
     startCheckout: new StartCheckout({ lookup, subscriptions, gateway, priceIds: prices }),
     openBillingPortal: new OpenBillingPortal({ lookup, gateway }),
-    applyStripeEvent: new ApplyStripeEvent({ lookup, subscriptions, priceIds: prices, freePlan: FREE_PLAN.id, log }),
+    applyStripeEvent: stripeEvents,
+    confirmCheckout: new ConfirmCheckout({ gateway, apply: stripeEvents }),
 
     // Account
     renameUser: new RenameUser(users),

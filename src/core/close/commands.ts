@@ -15,7 +15,7 @@ export class CloseMonth {
   constructor(private readonly d: { ledger: LedgerReader; plant: PlantReader; drafts: DraftReader; periods: PeriodReader; writer: PeriodWriter; clock: Clock }) {}
 
   async execute(input: { who: Actor; facilityId: string; month: string }): Promise<void> {
-    must(input.who.role, "close");
+    must(input.who, "close");
     const [events, plant, drafts, periods] = await Promise.all([
       this.d.ledger.forOrg(input.who.orgId),
       this.d.plant.forOrg(input.who.orgId),
@@ -34,7 +34,7 @@ export class MarkFiled {
   constructor(private readonly d: { periods: PeriodReader; writer: PeriodWriter; clock: Clock }) {}
 
   async execute(input: { who: Actor; facilityId: string; month: string; confirmation: string }): Promise<void> {
-    must(input.who.role, "close");
+    must(input.who, "close");
     const periods = await this.d.periods.forOrg(input.who.orgId);
     if (statusOf(periods, input.facilityId, input.month) !== "closed") throw new CannotClose(["Close the month before marking it filed."]);
     const c = cleanConfirmation(input.confirmation);

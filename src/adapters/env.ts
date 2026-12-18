@@ -15,6 +15,8 @@ type AppEnv = {
   AI_KEY_SECRET?: string;
   STRIPE_SECRET_KEY?: string;
   STRIPE_WEBHOOK_SECRET?: string;
+  STRIPE_PUBLISHABLE_KEY?: string;
+  ADMIN_EMAILS?: string;
   STRIPE_PRICE_FOUNDING_1?: string;
   STRIPE_PRICE_FOUNDING_2?: string;
   STRIPE_PRICE_FOUNDING_3?: string;

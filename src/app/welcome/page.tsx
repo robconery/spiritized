@@ -25,7 +25,7 @@ export default async function Welcome() {
       </p>
       <ol aria-label="Getting set up" className="mt-8 grid max-w-3xl gap-3 sm:grid-cols-3">
         {[
-          { title: "Set up your distillery", body: "A name and your permit number. Two minutes." },
+          { title: "Set up your distillery", body: "A name, your permit number and your size. 7 days free." },
           { title: "Hook up your AI", body: `Connect Claude, ChatGPT or another assistant with the ${app.appName} connector.` },
           { title: "Take the quick tour", body: "A one-minute walk around. Help is always in the corner after that." },
         ].map((s, i) => (

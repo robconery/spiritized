@@ -1,6 +1,7 @@
 import type { PaymentGateway } from "../../core/billing/ports";
 
 const API = "https://api.stripe.com/v1";
+const STRIPE_VERSION = "2026-12-16.endive";
 
 /**
  * Stripe's REST API over plain fetch. No SDK, so nothing Node-only ends up in the Worker.
@@ -9,10 +10,11 @@ const API = "https://api.stripe.com/v1";
 export class StripeGateway implements PaymentGateway {
   constructor(private readonly secretKey: string) {}
 
-  private async call<T>(method: "POST" | "DELETE", path: string, form?: Record<string, string>): Promise<T> {
+  private async call<T>(method: "GET" | "POST" | "DELETE", path: string, form?: Record<string, string>): Promise<T> {
     const res = await fetch(`${API}${path}`, {
       method,
-      headers: { Authorization: `Bearer ${this.secretKey}`, "Content-Type": "application/x-www-form-urlencoded" },
+      // Pinned so a change to the account's default version can't change what we read.
+      headers: { Authorization: `Bearer ${this.secretKey}`, "Content-Type": "application/x-www-form-urlencoded", "Stripe-Version": STRIPE_VERSION },
       body: form ? new URLSearchParams(form) : undefined,
     });
     const json = (await res.json()) as T & { error?: { message?: string } };
@@ -20,28 +22,41 @@ export class StripeGateway implements PaymentGateway {
     return json;
   }
 
-  async createCustomer(input: { userId: string; email: string; name: string }) {
+  /** One Stripe customer per company: the distillery is who pays (D-038). */
+  async createCustomer(input: { orgId: string; company: string; email: string; name: string }) {
     const c = await this.call<{ id: string }>("POST", "/customers", {
       email: input.email,
-      ...(input.name ? { name: input.name } : {}),
-      "metadata[user_id]": input.userId,
+      name: input.company,
+      ...(input.name ? { "metadata[contact]": input.name } : {}),
+      "metadata[org_id]": input.orgId,
     });
     return c.id;
   }
 
-  async checkoutUrl(input: { customerId: string; userId: string; priceId: string; successUrl: string; cancelUrl: string }) {
-    const s = await this.call<{ url: string }>("POST", "/checkout/sessions", {
+  async embeddedCheckout(input: { customerId: string; orgId: string; userId: string; priceId: string; trialDays: number; returnUrl: string }) {
+    const s = await this.call<{ client_secret: string }>("POST", "/checkout/sessions", {
       mode: "subscription",
+      ui_mode: "embedded_page",
       customer: input.customerId,
-      client_reference_id: input.userId,
+      client_reference_id: input.orgId,
       "line_items[0][price]": input.priceId,
       "line_items[0][quantity]": "1",
-      "subscription_data[metadata][user_id]": input.userId,
+      "subscription_data[metadata][org_id]": input.orgId,
+      "subscription_data[metadata][paid_by]": input.userId,
+      ...(input.trialDays > 0 ? { "subscription_data[trial_period_days]": String(input.trialDays) } : {}),
+      payment_method_collection: "always",
       allow_promotion_codes: "true",
-      success_url: input.successUrl,
-      cancel_url: input.cancelUrl,
+      return_url: input.returnUrl,
     });
-    return s.url;
+    return s.client_secret;
+  }
+
+  async checkoutSubscription(sessionId: string) {
+    const s = await this.call<{ status: string; subscription: Record<string, unknown> | string | null }>(
+      "GET",
+      `/checkout/sessions/${encodeURIComponent(sessionId)}?expand[]=subscription`,
+    );
+    return s.status === "complete" && s.subscription && typeof s.subscription === "object" ? s.subscription : null;
   }
 
   async portalUrl(input: { customerId: string; returnUrl: string }) {

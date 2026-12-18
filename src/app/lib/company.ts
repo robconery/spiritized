@@ -2,7 +2,8 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import type { Actor } from "@/core/floor/commands";
-import { type Permission, can } from "@/core/tenancy/model";
+import { accessFor } from "@/core/billing/model";
+import { type Permission, allowed } from "@/core/tenancy/model";
 import { wire } from "@/wiring";
 import { requireUser } from "./session";
 
@@ -26,11 +27,13 @@ export const requireMember = cache(async () => {
   const jar = await cookies();
   const wanted = jar.get(COMPANY_COOKIE)?.value;
   const current = companies.find((c) => c.org.id === wanted) ?? companies.find((c) => !c.org.sample) ?? companies[0];
-  const plant = await app.plantReader.forOrg(current.org.id);
+  const [plant, sub] = await Promise.all([app.plantReader.forOrg(current.org.id), app.subscriptionFor(current.org.id)]);
+  // What this company may do: read-only without an active trial or plan (D-038).
+  const access = accessFor(current.org, sub, new Date());
   const wantedFacility = jar.get(FACILITY_COOKIE)?.value;
   const facility = plant.facilities.find((f) => f.id === wantedFacility && f.kind === "dsp") ?? plant.facilities.find((f) => f.kind === "dsp") ?? plant.facilities[0];
-  const who: Actor = { orgId: current.org.id, userId: user.id, name: user.name?.trim() || user.email.split("@")[0], role: current.role };
-  return { user, org: current.org, role: current.role, companies, plant, facility, who, can: (p: Permission) => can(current.role, p) };
+  const who: Actor = { orgId: current.org.id, userId: user.id, name: user.name?.trim() || user.email.split("@")[0], role: current.role, readOnly: !access.writable };
+  return { user, org: current.org, role: current.role, companies, plant, facility, who, access, can: (p: Permission) => allowed(who, p) };
 });
 
 export type MemberContext = Awaited<ReturnType<typeof requireMember>>;

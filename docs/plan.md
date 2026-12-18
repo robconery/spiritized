@@ -15,6 +15,9 @@ Needs: Rob's choices on price and name (placeholders until then; the friend is f
   - Given the pricing section, when it renders, then four founding tiers show their name, price, period and features.
 - [x] P-003 · Account page states the founding price lock and its end date · done
   - Given a founding member, when they open the account page, then it shows "Price locked until <date>".
+- [x] P-005 · 7-day trial with the card at the start, embedded checkout, billing per company, read-only when lapsed · done (→ D-038)
+  - Given a new distillery, when the owner picks a size and adds a card, then the trial starts and nothing is charged for 7 days.
+  - Given a cancelled trial, when anyone logs work, then it is refused and everything stays readable.
 - [x] P-004 · App name and placeholder product name in one place · done
   - Given the name changes, when one config value is edited, then every page shows the new name.
 

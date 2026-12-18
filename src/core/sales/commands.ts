@@ -22,7 +22,7 @@ function clean(c: CustomerInput) {
 export class AddCustomer {
   constructor(private readonly d: { customers: CustomerWriter; ids: IdGen; clock: Clock }) {}
   async execute(input: { who: Actor } & CustomerInput): Promise<string> {
-    must(input.who.role, "invoice");
+    must(input.who, "invoice");
     const id = `c_${this.d.ids.next()}`;
     await this.d.customers.add({ id, orgId: input.who.orgId, ...clean(input), createdAt: this.d.clock.now() });
     return id;
@@ -33,7 +33,7 @@ export class AddCustomer {
 export class ChangeCustomer {
   constructor(private readonly d: { customers: CustomerWriter; sales: SalesReader }) {}
   async execute(input: { who: Actor; id: string } & CustomerInput): Promise<void> {
-    must(input.who.role, "invoice");
+    must(input.who, "invoice");
     const c = (await this.d.sales.customers(input.who.orgId)).find((x) => x.id === input.id);
     if (!c) throw new InvalidEntry("That customer wasn't found.");
     await this.d.customers.change({ ...c, ...clean(input) });
@@ -44,7 +44,7 @@ export class ChangeCustomer {
 export class SaveInvoice {
   constructor(private readonly d: { invoices: InvoiceWriter; sales: SalesReader; plant: PlantReader; ids: IdGen; clock: Clock }) {}
   async execute(input: { who: Actor; id: string | null; facilityId: string; customerId: string; issuedOn: string; lines: InvoiceLine[]; notes: string | null; removeTaxpaid: boolean }): Promise<string> {
-    must(input.who.role, "invoice");
+    must(input.who, "invoice");
     const [customers, invoices, plant] = await Promise.all([this.d.sales.customers(input.who.orgId), this.d.sales.invoices(input.who.orgId), this.d.plant.forOrg(input.who.orgId)]);
     const customer = customers.find((c) => c.id === input.customerId);
     if (!customer) throw new InvalidEntry("Pick a customer.");
@@ -71,7 +71,7 @@ export class SaveInvoice {
 export class IssueInvoice {
   constructor(private readonly d: { invoices: InvoiceWriter; sales: SalesReader; plant: PlantReader; record: RecordEntry; ids: IdGen }) {}
   async execute(input: { who: Actor; id: string }): Promise<void> {
-    must(input.who.role, "invoice");
+    must(input.who, "invoice");
     const [invoices, plant] = await Promise.all([this.d.sales.invoices(input.who.orgId), this.d.plant.forOrg(input.who.orgId)]);
     const inv = invoices.find((i) => i.id === input.id);
     if (!inv) throw new InvalidEntry("That invoice wasn't found.");
@@ -94,7 +94,7 @@ export class IssueInvoice {
 export class MarkInvoicePaid {
   constructor(private readonly d: { invoices: InvoiceWriter; sales: SalesReader }) {}
   async execute(input: { who: Actor; id: string; paidOn: string }): Promise<void> {
-    must(input.who.role, "invoice");
+    must(input.who, "invoice");
     const inv = (await this.d.sales.invoices(input.who.orgId)).find((i) => i.id === input.id);
     if (!inv) throw new InvalidEntry("That invoice wasn't found.");
     if (inv.status !== "issued") throw new InvoiceLocked("Only an issued invoice can be marked paid.");
@@ -107,7 +107,7 @@ export class MarkInvoicePaid {
 export class VoidInvoice {
   constructor(private readonly d: { invoices: InvoiceWriter; sales: SalesReader; ledger: LedgerReader; log: EventLog; ids: IdGen; clock: Clock }) {}
   async execute(input: { who: Actor; id: string }): Promise<void> {
-    must(input.who.role, "invoice");
+    must(input.who, "invoice");
     const inv = (await this.d.sales.invoices(input.who.orgId)).find((i) => i.id === input.id);
     if (!inv) throw new InvalidEntry("That invoice wasn't found.");
     if (inv.status === "void") return;

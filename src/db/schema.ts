@@ -64,20 +64,23 @@ export const verification = sqliteTable(
 
 // ---------- Billing ----------
 
-/** One row per user who has ever reached Stripe. No row means the free plan. */
+/** One row per company that has reached Stripe (D-038). No row means it hasn't started a trial. */
 export const subscription = sqliteTable(
   "subscription",
   {
-    userId: text("user_id").primaryKey().references(() => user.id, { onDelete: "cascade" }),
+    orgId: text("org_id").primaryKey(),
+    /** The person who entered the card. */
+    paidBy: text("paid_by").notNull(),
     stripeCustomerId: text("stripe_customer_id").notNull().unique(),
     stripeSubscriptionId: text("stripe_subscription_id"),
     plan: text("plan").notNull().default("free"),
     status: text("status").notNull().default("none"),
     currentPeriodEnd: ts("current_period_end"),
+    trialEnd: ts("trial_end"),
     cancelAtPeriodEnd: integer("cancel_at_period_end", { mode: "boolean" }).notNull().default(false),
     updatedAt: ts("updated_at").notNull(),
   },
-  (t) => [index("subscription_customer_idx").on(t.stripeCustomerId)],
+  (t) => [index("subscription_customer_idx").on(t.stripeCustomerId), index("subscription_paid_by_idx").on(t.paidBy)],
 );
 
 // ---------- Distillery (one organization = one company, many facilities) ----------
@@ -91,6 +94,8 @@ export const org = sqliteTable("org", {
   name: text("name").notNull(),
   /** The sample distillery made for a new user to explore. */
   sample: integer("sample", { mode: "boolean" }).notNull().default(false),
+  /** Free by arrangement: the design partner and Rob's own companies (D-038). */
+  comped: integer("comped", { mode: "boolean" }).notNull().default(false),
   /** The owner whose subscription pays for this company. */
   ownerId: text("owner_id").notNull(),
   invoicePrefix: text("invoice_prefix").notNull().default("INV"),

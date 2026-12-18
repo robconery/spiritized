@@ -9,7 +9,7 @@ import type { AiConnections } from "./queries";
 export class ConnectAi {
   constructor(private readonly d: { keys: AiKeyWriter; list: AiConnections; box: SecretBox; check: KeyCheck; clock: Clock }) {}
   async execute(input: { who: Actor; provider: AiProvider; key: string }): Promise<void> {
-    must(input.who.role, "setup");
+    must(input.who, "setup");
     const key = cleanAiKey(input.provider, input.key);
     const p = AI_PROVIDERS[input.provider];
     const verdict = await this.d.check.works(input.provider, key);
@@ -24,7 +24,7 @@ export class ConnectAi {
 export class DisconnectAi {
   constructor(private readonly d: { keys: AiKeyWriter; list: AiConnections }) {}
   async execute(input: { who: Actor; provider: AiProvider }): Promise<void> {
-    must(input.who.role, "setup");
+    must(input.who, "setup");
     const conns = await this.d.list.forOrg(input.who.orgId);
     const gone = conns.find((c) => c.provider === input.provider);
     await this.d.keys.remove(input.who.orgId, input.provider);
@@ -37,7 +37,7 @@ export class DisconnectAi {
 export class ChooseAi {
   constructor(private readonly d: { keys: AiKeyWriter; list: AiConnections }) {}
   async execute(input: { who: Actor; provider: AiProvider }): Promise<void> {
-    must(input.who.role, "setup");
+    must(input.who, "setup");
     if (!(await this.d.list.forOrg(input.who.orgId)).some((c) => c.provider === input.provider)) throw new KeyRejected(`Connect ${AI_PROVIDERS[input.provider].name} first.`);
     await this.d.keys.choose(input.who.orgId, input.provider);
   }

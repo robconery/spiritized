@@ -1,62 +1,124 @@
-import type { Logger } from "../shared/ports";
-import { BillingOff, syncFromEvent, type StripeEvent } from "./model";
-import type { BillingPortal, Checkout, SubscriptionLookup, SubscriptionWriter } from "./ports";
+import type { Actor } from "../floor/commands";
+import type { Logger, Mailer } from "../shared/ports";
+import { must } from "../tenancy/model";
+import { AlreadySubscribed, BillingOff, CheckoutNotFinished, TRIAL_DAYS, TRIAL_ENDING_EVENT, customerOf, syncFromEvent, trialEndingMail, type StripeEvent } from "./model";
+import type { BillingContacts, BillingPortal, Checkout, SubscriptionLookup, SubscriptionWriter } from "./ports";
 
 /** Plan id -> Stripe price id, for plans that have one configured. */
 type PriceIds = Record<string, string>;
 
-/** Sends someone to Stripe Checkout for a plan. Makes their Stripe customer the first time. Resolves with the checkout URL. */
+const PAYING = new Set(["trialing", "active", "past_due"]);
+
+/**
+ * Opens an embedded checkout for a company: the owner picks a size, enters a card,
+ * and the subscription starts with a free trial (D-038). Makes the company's Stripe
+ * customer the first time. Resolves with the client secret the browser mounts.
+ */
 export class StartCheckout {
   /** `gateway` is null when Stripe keys are missing. */
   constructor(private readonly d: { lookup: SubscriptionLookup; subscriptions: SubscriptionWriter; gateway: Checkout | null; priceIds: PriceIds }) {}
 
-  async execute(input: { userId: string; email: string; name: string; planId: string; origin: string }): Promise<string> {
+  async execute(input: { who: Actor; company: string; email: string; name: string; planId: string; origin: string }): Promise<string> {
     const { gateway, lookup, subscriptions, priceIds } = this.d;
+    must(input.who, "billing");
     if (!gateway) throw new BillingOff();
     const priceId = priceIds[input.planId];
     if (!priceId) throw new BillingOff(`The ${input.planId} plan has no Stripe price yet.`);
 
-    let customerId = (await lookup.forUser(input.userId))?.stripeCustomerId;
+    const existing = await lookup.forOrg(input.who.orgId);
+    if (existing && PAYING.has(existing.status)) throw new AlreadySubscribed();
+    let customerId = existing?.stripeCustomerId;
     if (!customerId) {
-      customerId = await gateway.createCustomer({ userId: input.userId, email: input.email, name: input.name });
-      await subscriptions.link(input.userId, customerId);
+      customerId = await gateway.createCustomer({ orgId: input.who.orgId, company: input.company, email: input.email, name: input.name });
+      await subscriptions.link({ orgId: input.who.orgId, paidBy: input.who.userId, customerId });
     }
-    return gateway.checkoutUrl({
+    // A company that already used its trial (cancelled, then came back) pays from day one.
+    const trialDays = existing?.stripeSubscriptionId ? 0 : TRIAL_DAYS;
+    return gateway.embeddedCheckout({
       customerId,
-      userId: input.userId,
+      orgId: input.who.orgId,
+      userId: input.who.userId,
       priceId,
-      successUrl: `${input.origin}/account?checkout=done`,
-      cancelUrl: `${input.origin}/account`,
+      trialDays,
+      returnUrl: `${input.origin}/subscribe/return?session_id={CHECKOUT_SESSION_ID}`,
     });
   }
 }
 
-/** Sends a paying customer to Stripe's portal to change card, plan or cancel. Resolves with the portal URL. */
+/** Sends an owner to Stripe's portal to change card, plan or cancel. Resolves with the portal URL. */
 export class OpenBillingPortal {
   constructor(private readonly d: { lookup: SubscriptionLookup; gateway: BillingPortal | null }) {}
 
-  async execute(input: { userId: string; origin: string }): Promise<string> {
+  async execute(input: { who: Actor; origin: string }): Promise<string> {
+    must(input.who, "billing");
     if (!this.d.gateway) throw new BillingOff();
-    const record = await this.d.lookup.forUser(input.userId);
-    if (!record) throw new BillingOff("There's no billing account yet. Pick a plan first.");
+    const record = await this.d.lookup.forOrg(input.who.orgId);
+    if (!record) throw new BillingOff("There's no billing account yet. Start your trial first.");
     return this.d.gateway.portalUrl({ customerId: record.stripeCustomerId, returnUrl: `${input.origin}/account` });
   }
 }
 
-/** Applies a verified Stripe webhook event. Events we do not act on are skipped. */
+/**
+ * Applies a verified Stripe webhook event: subscription changes update the company's
+ * row; a trial about to end emails the owner. Events we do not act on are skipped.
+ */
 export class ApplyStripeEvent {
   constructor(
-    private readonly d: { lookup: SubscriptionLookup; subscriptions: SubscriptionWriter; priceIds: PriceIds; freePlan: string; log: Logger },
+    private readonly d: {
+      lookup: SubscriptionLookup;
+      subscriptions: SubscriptionWriter;
+      priceIds: PriceIds;
+      freePlan: string;
+      log: Logger;
+      contacts: BillingContacts;
+      mailer: Mailer;
+      appName: string;
+      appUrl: string;
+      /** "$75", from the plan list. */
+      priceLabel: (planId: string) => string | null;
+    },
   ) {}
 
+  private planFor = (priceId: string) => Object.entries(this.d.priceIds).find(([, p]) => p === priceId)?.[0] ?? null;
+
   async execute(event: StripeEvent): Promise<void> {
-    const planFor = (priceId: string) => Object.entries(this.d.priceIds).find(([, p]) => p === priceId)?.[0] ?? null;
-    const change = syncFromEvent(event, planFor, this.d.freePlan);
+    if (event.type === TRIAL_ENDING_EVENT) return this.remind(event);
+    const change = syncFromEvent(event, this.planFor, this.d.freePlan);
     if (!change) return;
-    if (!(await this.d.lookup.userIdForCustomer(change.customerId))) {
+    if (!(await this.d.lookup.orgIdForCustomer(change.customerId))) {
       this.d.log.warn("stripe event for a customer we don't know", { type: event.type });
       return;
     }
     await this.d.subscriptions.sync(change);
+  }
+
+  private async remind(event: StripeEvent) {
+    const customerId = customerOf(event.data.object);
+    const orgId = customerId ? await this.d.lookup.orgIdForCustomer(customerId) : null;
+    const sub = syncFromEvent({ ...event, type: "customer.subscription.updated" }, this.planFor, this.d.freePlan);
+    if (!orgId || !sub?.trialEnd) return;
+    const owner = await this.d.contacts.ownerOf(orgId);
+    if (!owner) return;
+    const price = this.d.priceLabel(sub.plan) ?? "your plan's price";
+    const sent = await this.d.mailer.send(
+      trialEndingMail({ to: owner.email, name: owner.name, company: owner.company, appName: this.d.appName, trialEnd: sub.trialEnd, price, accountUrl: `${this.d.appUrl}/account` }),
+    );
+    if (!sent) this.d.log.warn("trial reminder not sent", { orgId });
+  }
+}
+
+/**
+ * Records the subscription a finished embedded checkout made, straight away, so the
+ * owner lands in a working app without waiting for the webhook. The webhook later
+ * applies the same change again, which is harmless.
+ */
+export class ConfirmCheckout {
+  constructor(private readonly d: { gateway: Checkout | null; apply: ApplyStripeEvent }) {}
+
+  async execute(input: { sessionId: string }): Promise<void> {
+    if (!this.d.gateway || !/^cs_[A-Za-z0-9_]+$/.test(input.sessionId)) throw new CheckoutNotFinished();
+    const sub = await this.d.gateway.checkoutSubscription(input.sessionId);
+    if (!sub) throw new CheckoutNotFinished();
+    await this.d.apply.execute({ type: "customer.subscription.updated", data: { object: sub } });
   }
 }

@@ -9,14 +9,15 @@ import { type Role, must } from "../tenancy/model";
 import { InvalidEntry } from "../ledger/model";
 
 /** Who is acting, resolved on the server from the session and the membership. */
-export type Actor = { orgId: string; userId: string; name: string; role: Role };
+/** Who is acting. `readOnly` is set when their company has no active plan (D-038). */
+export type Actor = { orgId: string; userId: string; name: string; role: Role; readOnly?: boolean };
 
 /** Posts events a person logged. Refuses events dated in a closed month or at another company's facility. */
 export class RecordEntry {
   constructor(private readonly d: { log: EventLog; periods: PeriodReader; plant: PlantReader; clock: Clock }) {}
 
   async execute(input: { who: Actor; events: NewEvent[]; actor?: "person" | "import"; draftId?: string }): Promise<void> {
-    must(input.who.role, "log");
+    must(input.who, "log");
     if (!input.events.length) return;
     const [periods, plant] = await Promise.all([this.d.periods.forOrg(input.who.orgId), this.d.plant.forOrg(input.who.orgId)]);
     const facilities = new Set(plant.facilities.map((f) => f.id));
@@ -43,7 +44,7 @@ export class ReverseEntry {
   constructor(private readonly d: { log: EventLog; ledger: LedgerReader; periods: PeriodReader; ids: IdGen; clock: Clock }) {}
 
   async execute(input: { who: Actor; eventId: string }): Promise<string> {
-    must(input.who.role, "log");
+    must(input.who, "log");
     const events = await this.d.ledger.forOrg(input.who.orgId);
     const original = events.find((e) => e.id === input.eventId);
     if (!original) throw new InvalidEntry("That entry wasn't found.");

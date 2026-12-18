@@ -32,6 +32,10 @@ export default defineConfig({
       AI_KEY_SECRET: bindings.secret(),
       STRIPE_SECRET_KEY: bindings.secret(),
       STRIPE_WEBHOOK_SECRET: bindings.secret(),
+      // For the embedded checkout in the browser (D-038). Not secret, but set per environment.
+      STRIPE_PUBLISHABLE_KEY: bindings.secret(),
+      // Comma-separated: companies these people set up never pay (D-038).
+      ADMIN_EMAILS: bindings.secret(),
       STRIPE_PRICE_FOUNDING_1: bindings.secret(),
       STRIPE_PRICE_FOUNDING_2: bindings.secret(),
       STRIPE_PRICE_FOUNDING_3: bindings.secret(),

@@ -201,7 +201,7 @@ export default function Home() {
                 </a>
                 {from ? (
                   <span className="text-sm text-paper/55 sm:ml-3">
-                    From <span className="num text-spirit">{from}</span> a month, locked for three years.
+                    7 days free, then from <span className="num text-spirit">{from}</span> a month, locked for three years.
                   </span>
                 ) : null}
               </div>

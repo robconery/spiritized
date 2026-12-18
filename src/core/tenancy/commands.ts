@@ -10,14 +10,15 @@ type Who = { orgId: string; userId: string; name: string; role: Role };
 /** Makes a company with its first distillery. The person who makes it is its owner. */
 export class CreateCompany {
   constructor(private readonly d: { companies: CompanyWriter; ids: IdGen; clock: Clock }) {}
-  async execute(input: { userId: string; name: string; facilityName: string; registry: string | null; location: string | null }): Promise<string> {
+  /** `comped` is true for a company that never pays (Rob's own, D-038). */
+  async execute(input: { userId: string; name: string; facilityName: string; registry: string | null; location: string | null; comped?: boolean }): Promise<string> {
     const now = this.d.clock.now();
     const orgId = `o_${this.d.ids.next()}`;
     const name = cleanName(input.name, "company");
     const facilityId = `f_${this.d.ids.next()}`;
     const v = (n: string, kind: NewCompany["vessels"][number]["kind"], capacityGal: number | null) => ({ id: `v_${this.d.ids.next()}`, orgId, facilityId, name: n, kind, capacityGal });
     await this.d.companies.create({
-      org: { id: orgId, name, sample: false, ownerId: input.userId, invoicePrefix: name.replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase() || "INV", address: input.location?.trim() || null, createdAt: now },
+      org: { id: orgId, name, sample: false, comped: Boolean(input.comped), ownerId: input.userId, invoicePrefix: name.replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase() || "INV", address: input.location?.trim() || null, createdAt: now },
       facility: { id: facilityId, orgId, name: cleanName(input.facilityName || "Distillery", "facility"), kind: "dsp", registry: input.registry?.trim().toUpperCase() || null, location: input.location?.trim() || null },
       owner: { orgId, userId: input.userId, role: "owner", createdAt: now },
       // A starting set most craft distilleries have. Rename or add more under Setup.
@@ -33,7 +34,7 @@ export class CreateCompany {
 export class UpdateCompany {
   constructor(private readonly d: { companies: CompanyWriter }) {}
   async execute(input: { who: Who; name: string; address: string | null }): Promise<void> {
-    must(input.who.role, "setup");
+    must(input.who, "setup");
     await this.d.companies.rename(input.who.orgId, cleanName(input.name, "company"), input.address?.trim() || null);
   }
 }
@@ -42,7 +43,7 @@ export class UpdateCompany {
 export class InviteMember {
   constructor(private readonly d: { team: TeamWriter; list: TeamList; ids: IdGen; clock: Clock }) {}
   async execute(input: { who: Who; email: string; role: Role }): Promise<string> {
-    must(input.who.role, "team");
+    must(input.who, "team");
     if (!(input.role in ROLES)) throw new InvalidEntry("Pick a role.");
     const email = cleanEmail(input.email);
     const team = await this.d.list.forOrg(input.who.orgId);
@@ -68,7 +69,7 @@ export class AcceptInvites {
 export class RemoveMember {
   constructor(private readonly d: { team: TeamWriter; list: TeamList }) {}
   async execute(input: { who: Who; userId: string; ownerId: string }): Promise<void> {
-    must(input.who.role, "team");
+    must(input.who, "team");
     if (input.userId === input.ownerId) throw new InvalidEntry("The owner who pays for the company can't be removed.");
     if (input.userId === input.who.userId) throw new InvalidEntry("You can't remove yourself.");
     await this.d.team.remove(input.who.orgId, input.userId);

@@ -1,15 +1,15 @@
 import { Header } from "@/components/header";
 import Link from "next/link";
-import { FOUNDING_LOCK_YEARS, PLANS, planById } from "@/billing/plans";
+import { FOUNDING_LOCK_YEARS, planById } from "@/billing/plans";
+import { TRIAL_DAYS } from "@/core/billing/model";
 import { wire } from "@/wiring";
-import { requireUser } from "../lib/session";
-import { checkoutAction, portalAction } from "./actions";
+import { requireMember } from "../lib/company";
+import { portalAction } from "./actions";
 import { AvatarForm, DeleteAccountForm, NameForm, SignOutButton } from "./forms";
 
 export const metadata = { title: "Account" };
 
 const BILLING_NOTES: Record<string, { tone: "good" | "bad"; text: string }> = {
-  done: { tone: "good", text: "Thanks! Your plan updates as soon as Stripe confirms the payment, usually within a few seconds." },
   off: { tone: "bad", text: "Billing isn't set up yet. Add your Stripe keys to turn it on." },
   failed: { tone: "bad", text: "We couldn't reach Stripe. Nothing was charged. Try again in a minute." },
 };
@@ -28,14 +28,14 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
   );
 }
 
-export default async function AccountPage({ searchParams }: { searchParams: Promise<{ checkout?: string; billing?: string }> }) {
-  const user = await requireUser();
+export default async function AccountPage({ searchParams }: { searchParams: Promise<{ billing?: string }> }) {
+  const m = await requireMember();
+  const { user, org, access } = m;
   const app = wire();
-  const billing = await app.billingSummary.forUser(user.id);
+  const billing = await app.billingSummary.forOrg(org.id);
   const plan = planById(billing.planId);
-  const { checkout, billing: billingFlag } = await searchParams;
-  const note = BILLING_NOTES[checkout === "done" ? "done" : (billingFlag ?? "")];
-  const upgrades = PLANS.filter((p) => p.id !== plan.id && "priceEnv" in p);
+  const note = BILLING_NOTES[(await searchParams).billing ?? ""];
+  const owner = m.can("billing");
 
   return (
     <>
@@ -63,64 +63,60 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             </div>
           </Section>
 
-          <Section title="Plan and billing" hint="Payments are handled by Stripe.">
+          <Section title="Billing" hint={`For ${org.name}. Each distillery has its own plan; the owner pays and the whole team is covered.`}>
             <div className="card p-5">
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                  <p className="text-sm text-ink-3">Current plan</p>
-                  <p className="mt-0.5 text-lg font-semibold">
-                    {plan.name}{" "}
-                    <span className="text-sm font-normal text-ink-3">
-                      {plan.price} {plan.period}
-                    </span>
-                  </p>
-                  {billing.renewsAt && billing.planId !== "free" && (
-                    <p className="mt-1 text-sm text-ink-2">
-                      {billing.cancelAtPeriodEnd ? "Ends" : "Renews"} on {date(billing.renewsAt)}
+              {access.state === "sample" ? (
+                <p className="text-sm text-ink-2">The sample distillery is free. Set up your own distillery to start a {TRIAL_DAYS}-day trial.</p>
+              ) : access.state === "comped" ? (
+                <p className="text-sm text-ink-2">{org.name} is free. Nothing to pay.</p>
+              ) : access.state === "unpaid" || access.state === "lapsed" ? (
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <p className="font-semibold">{access.state === "unpaid" ? "No plan yet" : "Your plan has ended"}</p>
+                    <p className="mt-0.5 text-sm text-ink-2">
+                      {access.state === "unpaid"
+                        ? `Pick your size and start a ${TRIAL_DAYS}-day trial. Until then, ${org.name} is read-only.`
+                        : `${org.name} is read-only. Everything is still here and you can export it. Pick a size to keep logging.`}
                     </p>
-                  )}
-                  {billing.status === "past_due" && <p className="mt-1 text-sm text-warn">Your last payment failed. Update your card to keep your plan.</p>}
-                </div>
-                {app.billingReady && (
-                  <div className="flex flex-wrap gap-2">
-                    {billing.canManage && (
-                      <form action={portalAction}>
-                        <button className="btn-secondary">Manage billing</button>
-                      </form>
-                    )}
                   </div>
-                )}
-              </div>
-              {(!billing.canManage || billing.planId === "free") && (
-                <div className="mt-5 border-t border-line pt-5">
-                  <p className="text-sm font-medium">Become a founding member</p>
-                  <p className="mt-0.5 text-sm text-ink-2">Half of the regular price, locked for {FOUNDING_LOCK_YEARS} years. Pick the size by the proof gallons you make in a year.</p>
-                  <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-                    {upgrades.map((p) => (
-                      <li key={p.id} className="flex items-center justify-between gap-3 rounded-[10px] bg-sunk px-4 py-3">
-                        <span>
-                          <b className="block text-sm font-semibold">{p.size}</b>
-                          <span className="num text-sm text-ink-2">
-                            {p.price} {p.period}
-                          </span>
-                        </span>
-                        {app.billingReady ? (
-                          <form action={checkoutAction}>
-                            <input type="hidden" name="plan" value={p.id} />
-                            <button className="btn-primary min-h-10 px-3 text-sm">Join</button>
-                          </form>
-                        ) : null}
-                      </li>
-                    ))}
-                  </ul>
+                  {owner ? (
+                    <Link href="/subscribe" className="btn-primary">
+                      {access.state === "unpaid" ? "Start your trial" : "Pick your size"}
+                    </Link>
+                  ) : (
+                    <p className="text-sm text-ink-3">The owner can start it.</p>
+                  )}
                 </div>
-              )}
-              {!app.billingReady && (
-                <p className="mt-4 rounded-lg bg-sunk px-3 py-2 text-sm text-ink-2">
-                  Billing isn&apos;t set up yet. Add <code className="font-mono text-xs">STRIPE_SECRET_KEY</code> and the founding prices{" "}
-                  <code className="font-mono text-xs">STRIPE_PRICE_FOUNDING_1</code> to <code className="font-mono text-xs">_4</code> to <code className="font-mono text-xs">.dev.vars</code> to turn it
-                  on. The README walks through it.
-                </p>
+              ) : (
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <p className="text-sm text-ink-3">{access.state === "trial" ? "Free trial" : "Current plan"}</p>
+                    <p className="mt-0.5 text-lg font-semibold">
+                      {plan.name} · {plan.size}{" "}
+                      <span className="text-sm font-normal text-ink-3">
+                        {plan.price} {plan.period}
+                      </span>
+                    </p>
+                    {access.state === "trial" && billing.trialEnd && (
+                      <p className="mt-1 text-sm text-ink-2">
+                        {billing.cancelAtPeriodEnd
+                          ? `Cancelled. ${org.name} turns read-only on ${date(billing.trialEnd)}.`
+                          : `Your card is charged ${plan.price} on ${date(billing.trialEnd)}, then every month. Founding price locked for ${FOUNDING_LOCK_YEARS} years.`}
+                      </p>
+                    )}
+                    {access.state === "active" && billing.renewsAt && (
+                      <p className="mt-1 text-sm text-ink-2">
+                        {billing.cancelAtPeriodEnd ? "Ends" : "Renews"} on {date(billing.renewsAt)}
+                      </p>
+                    )}
+                    {billing.status === "past_due" && <p className="mt-1 text-sm text-warn">The last payment failed. Update the card to keep the plan.</p>}
+                  </div>
+                  {owner && billing.canManage && app.billingReady && (
+                    <form action={portalAction}>
+                      <button className="btn-secondary">Manage billing</button>
+                    </form>
+                  )}
+                </div>
               )}
               {note && (
                 <p role="status" className={`mt-4 rounded-lg px-3 py-2 text-sm ${note.tone === "good" ? "bg-good/5 text-good" : "bg-bad/5 text-bad"}`}>

@@ -60,11 +60,13 @@ export async function createCompanyAction(_p: FormState, form: FormData): Promis
   const user = await requireUser();
   let id = "";
   const res = await act(async () => {
-    id = await wire().createCompany.execute({ userId: user.id, name: str(form, "name"), facilityName: str(form, "facility"), registry: optStr(form, "registry"), location: optStr(form, "location") });
+    const app = wire();
+    id = await app.createCompany.execute({ userId: user.id, name: str(form, "name"), facilityName: str(form, "facility"), registry: optStr(form, "registry"), location: optStr(form, "location"), comped: app.isAdminEmail(user.email) });
   }, "Created.");
   if (!res?.ok) return res;
   (await cookies()).set(COMPANY_COOKIE, id, { path: "/", httpOnly: true, sameSite: "lax", maxAge: YEAR });
-  redirect("/app/setup?welcome=1");
+  // A new distillery picks its size and starts the 7-day trial first (D-038); Rob's own skip it.
+  redirect(wire().isAdminEmail(user.email) ? "/app/setup?welcome=1" : "/subscribe?welcome=1");
 }
 
 export async function exploreSampleAction() {

@@ -7,13 +7,13 @@ import { CannotClose } from "@/core/close/model";
 import { DraftNotPending } from "@/core/agents/model";
 import { InvalidEntry, NotYours, PeriodClosed } from "@/core/ledger/model";
 import { InvoiceLocked } from "@/core/sales/model";
-import { NotAllowed } from "@/core/tenancy/model";
+import { NotAllowed, ReadOnlyCompany } from "@/core/tenancy/model";
 import { KeyNotFound } from "@/core/access/model";
 import type { McpContext } from "./context";
 import { TOOLS } from "./tools";
 
 const VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
-const KNOWN = [InvalidEntry, PeriodClosed, NotYours, NotAllowed, CannotClose, DraftNotPending, InvoiceLocked, KeyNotFound];
+const KNOWN = [InvalidEntry, PeriodClosed, NotYours, NotAllowed, ReadOnlyCompany, CannotClose, DraftNotPending, InvoiceLocked, KeyNotFound];
 
 type Rpc = { jsonrpc: "2.0"; id?: string | number | null; method: string; params?: Record<string, unknown> };
 type Reply = { jsonrpc: "2.0"; id: string | number | null; result?: unknown; error?: { code: number; message: string } };

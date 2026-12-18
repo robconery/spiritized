@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { InvalidName } from "@/core/account/model";
 import { BillingOff } from "@/core/billing/model";
 import { wire } from "@/wiring";
+import { requireMember } from "../lib/company";
 import { origin, requireUser } from "../lib/session";
 
 export type FormState = { ok: boolean; message: string } | null;
@@ -21,31 +22,12 @@ export async function renameAction(_prev: FormState, form: FormData): Promise<Fo
   return { ok: true, message: "Saved." };
 }
 
-/** Sends the user to Stripe Checkout for a plan. Failures come back to the account page. */
-export async function checkoutAction(form: FormData) {
-  const user = await requireUser();
-  let url: string;
-  try {
-    url = await wire().startCheckout.execute({
-      userId: user.id,
-      email: user.email,
-      name: user.name ?? "",
-      planId: String(form.get("plan") ?? ""),
-      origin: await origin(),
-    });
-  } catch (err) {
-    console.error("[billing] checkout failed", err);
-    redirect(`/account?billing=${err instanceof BillingOff ? "off" : "failed"}`);
-  }
-  redirect(url);
-}
-
-/** Sends a paying user to Stripe's customer portal. */
+/** Sends an owner to Stripe's customer portal for their company. */
 export async function portalAction() {
-  const user = await requireUser();
+  const m = await requireMember();
   let url: string;
   try {
-    url = await wire().openBillingPortal.execute({ userId: user.id, origin: await origin() });
+    url = await wire().openBillingPortal.execute({ who: m.who, origin: await origin() });
   } catch (err) {
     console.error("[billing] portal failed", err);
     redirect(`/account?billing=${err instanceof BillingOff ? "off" : "failed"}`);

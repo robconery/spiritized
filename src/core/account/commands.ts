@@ -42,16 +42,17 @@ export class RemoveAvatar {
 }
 
 /**
- * Deletes an account. A live Stripe subscription is cancelled first, so nobody
- * is billed for an account that no longer exists. Their picture goes too.
+ * Deletes an account. Every live Stripe subscription this person entered a card for
+ * is cancelled first, so nobody is billed through an account that no longer exists.
+ * Their picture goes too.
  */
 export class DeleteAccount {
   constructor(private readonly d: { users: Users; subscriptions: SubscriptionLookup; gateway: Cancellation | null; files: FileWriter }) {}
 
   async execute(input: { userId: string }): Promise<void> {
-    const record = await this.d.subscriptions.forUser(input.userId);
-    const subscriptionId = record?.status !== "canceled" ? record?.stripeSubscriptionId : null;
-    if (subscriptionId && this.d.gateway) await this.d.gateway.cancelNow(subscriptionId);
+    for (const record of await this.d.subscriptions.paidBy(input.userId)) {
+      if (record.status !== "canceled" && record.stripeSubscriptionId && this.d.gateway) await this.d.gateway.cancelNow(record.stripeSubscriptionId);
+    }
     const picture = publicKey(avatarPath(input.userId));
     if (picture) await this.d.files.remove(picture);
     await this.d.users.delete(input.userId);

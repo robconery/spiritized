@@ -13,7 +13,7 @@ type Who = { orgId: string; userId: string; name: string; role: Role };
 export class AddFacility {
   constructor(private readonly d: { plant: PlantWriter; ids: IdGen; clock: Clock }) {}
   async execute(input: { who: Who; name: string; kind: FacilityKind; registry: string | null; location: string | null }): Promise<string> {
-    must(input.who.role, "setup");
+    must(input.who, "setup");
     const id = `f_${this.d.ids.next()}`;
     await this.d.plant.addFacility({
       id,
@@ -31,7 +31,7 @@ export class AddFacility {
 export class AddVessel {
   constructor(private readonly d: { plant: PlantWriter; reader: PlantReader; ids: IdGen }) {}
   async execute(input: { who: Who; facilityId: string; name: string; kind: VesselKind; capacityGal: number | null }): Promise<string> {
-    must(input.who.role, "setup");
+    must(input.who, "setup");
     const plant = await this.d.reader.forOrg(input.who.orgId);
     if (!plant.facilities.some((f) => f.id === input.facilityId)) throw new InvalidEntry("Pick one of your facilities.");
     const id = `v_${this.d.ids.next()}`;
@@ -44,7 +44,7 @@ export class AddVessel {
 export class AddBarrels {
   constructor(private readonly d: { plant: PlantWriter; reader: PlantReader; ids: IdGen }) {}
   async execute(input: { who: Who; facilityId: string; prefix: string; start: number; count: number; sizeGal: number; cooperage: string | null; charLevel: string | null; rack: string | null }): Promise<void> {
-    must(input.who.role, "log");
+    must(input.who, "log");
     const plant = await this.d.reader.forOrg(input.who.orgId);
     if (!plant.facilities.some((f) => f.id === input.facilityId)) throw new InvalidEntry("Pick one of your facilities.");
     const taken = new Set(plant.barrels.map((b) => b.number));
@@ -71,7 +71,7 @@ export class AddBarrels {
 export class StartMash {
   constructor(private readonly d: { catalog: CatalogWriter; log: EventLog; reader: PlantReader; ids: IdGen; clock: Clock }) {}
   async execute(input: { who: Who; facilityId: string; vesselId: string; spirit: string; recipe: string | null; gallons: number; gravity: number | null; at: Date }): Promise<string> {
-    must(input.who.role, "log");
+    must(input.who, "log");
     const plant = await this.d.reader.forOrg(input.who.orgId);
     const vessel = plant.vessels.find((v) => v.id === input.vesselId && v.facilityId === input.facilityId);
     if (!vessel) throw new InvalidEntry("Pick a fermenter at this facility.");
@@ -92,7 +92,7 @@ export class StartMash {
 export class AddSku {
   constructor(private readonly d: { catalog: CatalogWriter; reader: PlantReader; ids: IdGen }) {}
   async execute(input: { who: Who; code: string; name: string; sizeMl: number; proof: number; priceCents: number }): Promise<string> {
-    must(input.who.role, "setup");
+    must(input.who, "setup");
     const plant = await this.d.reader.forOrg(input.who.orgId);
     const code = input.code.trim().toUpperCase();
     if (!code) throw new InvalidEntry("Give the product a short code, like BRB-750.");
@@ -110,7 +110,7 @@ export class AddSku {
 export class MoveBarrel {
   constructor(private readonly d: { catalog: CatalogWriter }) {}
   async execute(input: { who: Who; barrelId: string; rack: string }): Promise<void> {
-    must(input.who.role, "log");
+    must(input.who, "log");
     if (!input.rack.trim()) throw new InvalidEntry("Which rack?");
     await this.d.catalog.moveBarrel(input.who.orgId, input.barrelId, input.rack.trim());
   }

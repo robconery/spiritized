@@ -8,7 +8,7 @@ export const ROLES: Record<Role, { name: string; does: string }> = {
   staff: { name: "Floor", does: "Logs work on the floor and sees what is in every tank and barrel." },
 };
 
-export type Org = { id: string; name: string; sample: boolean; ownerId: string; invoicePrefix: string; address: string | null; createdAt: Date };
+export type Org = { id: string; name: string; sample: boolean; comped: boolean; ownerId: string; invoicePrefix: string; address: string | null; createdAt: Date };
 export type Membership = { orgId: string; userId: string; role: Role; createdAt: Date };
 export type Invite = { id: string; orgId: string; email: string; role: Role; invitedBy: string; createdAt: Date; acceptedAt: Date | null };
 
@@ -28,8 +28,24 @@ export class NotAllowed extends Error {
     super(`Your role can't do that (${p}). Ask an owner.`);
   }
 }
-export function must(role: Role, p: Permission) {
-  if (!can(role, p)) throw new NotAllowed(p);
+/** The company can't take new work: no trial started, or the trial or subscription lapsed (D-038). */
+export class ReadOnlyCompany extends Error {
+  constructor() {
+    super("This distillery is read-only until a plan is active. The owner can start one from Billing.");
+  }
+}
+
+/** What a read-only company can no longer do. Team and billing stay open so the owner can fix it. */
+export const WRITE_PERMISSIONS: ReadonlySet<Permission> = new Set(["log", "approve", "close", "invoice", "setup"]);
+
+/** Who is acting: their role, and whether their company is read-only. */
+export type Acting = { role: Role; readOnly?: boolean };
+
+export const allowed = (who: Acting, p: Permission) => can(who.role, p) && !(who.readOnly && WRITE_PERMISSIONS.has(p));
+
+export function must(who: Acting, p: Permission) {
+  if (!can(who.role, p)) throw new NotAllowed(p);
+  if (who.readOnly && WRITE_PERMISSIONS.has(p)) throw new ReadOnlyCompany();
 }
 
 export class NotAMember extends Error {

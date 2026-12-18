@@ -58,14 +58,14 @@ export class ApproveDraft {
   constructor(private readonly d: Reads & { writer: DraftWriter; record: RecordEntry; periodWriter: PeriodWriter; ids: IdGen }) {}
 
   async execute(input: { who: Actor; draftId: string }): Promise<void> {
-    must(input.who.role, "approve");
+    must(input.who, "approve");
     const i = await gather(this.d, input.who.orgId);
     const draft = i.drafts.find((x) => x.id === input.draftId);
     if (!draft) throw new InvalidEntry("That draft wasn't found.");
     if (draft.status !== "pending") throw new DraftNotPending();
     const now = this.d.clock.now();
     if (draft.agent === "close") {
-      must(input.who.role, "close");
+      must(input.who, "close");
       await this.d.periodWriter.markReady({ id: `p_${this.d.ids.next()}`, orgId: input.who.orgId, facilityId: draft.facilityId, month: draft.month, status: "ready", readyAt: now, closedAt: null, closedBy: null, packet: null, filedAt: null, confirmation: null });
     } else {
       const events = proposalEvents(draft, i, () => this.d.ids.next());
@@ -80,7 +80,7 @@ export class RejectDraft {
   constructor(private readonly d: { drafts: DraftReader; writer: DraftWriter; clock: Clock }) {}
 
   async execute(input: { who: Actor; draftId: string; reason: string | null }): Promise<void> {
-    must(input.who.role, "approve");
+    must(input.who, "approve");
     const draft = (await this.d.drafts.forOrg(input.who.orgId)).find((x) => x.id === input.draftId);
     if (!draft) throw new InvalidEntry("That draft wasn't found.");
     if (draft.status !== "pending") throw new DraftNotPending();
@@ -93,7 +93,7 @@ export class EditDraft {
   constructor(private readonly d: Reads & { writer: DraftWriter }) {}
 
   async execute(input: { who: Actor; draftId: string; values: Record<string, string> }): Promise<void> {
-    must(input.who.role, "approve");
+    must(input.who, "approve");
     const i = await gather(this.d, input.who.orgId);
     const draft = i.drafts.find((x) => x.id === input.draftId);
     if (!draft) throw new InvalidEntry("That draft wasn't found.");
@@ -108,7 +108,7 @@ export class ImportPosSales {
   constructor(private readonly d: { inputs: InputsWriter; plant: PlantReader; ids: IdGen; clock: Clock }) {}
 
   async execute(input: { who: Actor; facilityId: string; csv: string }): Promise<string> {
-    must(input.who.role, "approve");
+    must(input.who, "approve");
     const plant = await this.d.plant.forOrg(input.who.orgId);
     if (!plant.facilities.some((f) => f.id === input.facilityId)) throw new InvalidEntry("Pick one of your facilities.");
     const { rows, problems } = parsePosCsv(input.csv, new Map(plant.skus.map((s) => [s.code, s.id])));
@@ -124,7 +124,7 @@ export class AddSupplierBill {
   constructor(private readonly d: { inputs: InputsWriter; plant: PlantReader; ids: IdGen; clock: Clock }) {}
 
   async execute(input: { who: Actor; facilityId: string; supplier: string; reference: string | null; billedOn: string; lines: string }): Promise<string> {
-    must(input.who.role, "approve");
+    must(input.who, "approve");
     const plant = await this.d.plant.forOrg(input.who.orgId);
     if (!plant.facilities.some((f) => f.id === input.facilityId)) throw new InvalidEntry("Pick one of your facilities.");
     if (!input.supplier.trim()) throw new InvalidEntry("Who sent the invoice?");

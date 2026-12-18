@@ -1,20 +1,40 @@
 import type { BillingView } from "./queries";
 
-/** Billing has no keys, or the plan has no price id. The account page explains it. */
+/** Billing has no keys, or the plan has no price id. The page explains it. */
 export class BillingOff extends Error {
   constructor(reason = "Billing isn't set up yet.") {
     super(reason);
   }
 }
 
-/** What we keep about a user's subscription. No row means the free plan. */
+/** The distillery already pays; a second checkout would bill it twice. */
+export class AlreadySubscribed extends Error {
+  constructor() {
+    super("This distillery already has a subscription. Change it from Billing on the account page.");
+  }
+}
+
+/** Stripe hasn't finished the checkout: the card failed, or it isn't confirmed yet. */
+export class CheckoutNotFinished extends Error {
+  constructor() {
+    super("The payment didn't go through, or Stripe hasn't confirmed it yet.");
+  }
+}
+
+/** How long a new distillery tries Proofline before the first charge (D-038). */
+export const TRIAL_DAYS = 7;
+
+/** What we keep about a distillery's subscription. One row per company; no row means it hasn't started a trial. */
 export type SubscriptionRecord = {
-  userId: string;
+  orgId: string;
+  /** The person who entered the card. */
+  paidBy: string;
   stripeCustomerId: string;
   stripeSubscriptionId: string | null;
   plan: string;
   status: string;
   currentPeriodEnd: Date | null;
+  trialEnd: Date | null;
   cancelAtPeriodEnd: boolean;
 };
 
@@ -25,6 +45,7 @@ export type SubscriptionSync = {
   plan: string;
   status: string;
   currentPeriodEnd: Date | null;
+  trialEnd: Date | null;
   cancelAtPeriodEnd: boolean;
 };
 
@@ -43,6 +64,9 @@ export const SUBSCRIPTION_EVENTS = new Set([
   "customer.subscription.deleted",
 ]);
 
+/** Stripe sends this three days before a trial ends. We email the owner. */
+export const TRIAL_ENDING_EVENT = "customer.subscription.trial_will_end";
+
 /** The plan someone actually has: a lapsed or cancelled subscription drops them to free. */
 export function effectivePlan(plan: string, status: string, freePlan: string): string {
   return PAID.has(status) ? plan : freePlan;
@@ -50,14 +74,43 @@ export function effectivePlan(plan: string, status: string, freePlan: string): s
 
 /** What the account page shows for a subscription row. No row means the free plan. */
 export function billingView(record: SubscriptionRecord | null, freePlan: string): BillingView {
-  if (!record) return { planId: freePlan, status: "none", renewsAt: null, cancelAtPeriodEnd: false, canManage: false };
+  if (!record) return { planId: freePlan, status: "none", renewsAt: null, trialEnd: null, cancelAtPeriodEnd: false, canManage: false };
   return {
     planId: effectivePlan(record.plan, record.status, freePlan),
     status: record.status,
     renewsAt: record.currentPeriodEnd,
+    trialEnd: record.status === "trialing" ? record.trialEnd : null,
     cancelAtPeriodEnd: record.cancelAtPeriodEnd,
     canManage: record.stripeSubscriptionId !== null,
   };
+}
+
+/**
+ * What a company may do, from its subscription (D-038).
+ * - sample: the made-up distillery, always open.
+ * - comped: free by arrangement (the design partner, Rob's own).
+ * - trial / active: paying or trying; everything works.
+ * - unpaid: set up but no trial started yet; read-only until the owner starts one.
+ * - lapsed: the trial was cancelled or the card failed; read-only, nothing deleted.
+ */
+export type AccessState = "sample" | "comped" | "trial" | "active" | "unpaid" | "lapsed";
+export type Access = { state: AccessState; writable: boolean; trialEnd: Date | null; daysLeft: number | null };
+
+const DAY = 86_400_000;
+
+export function accessFor(org: { sample: boolean; comped: boolean }, sub: SubscriptionRecord | null, now: Date): Access {
+  if (org.sample) return { state: "sample", writable: true, trialEnd: null, daysLeft: null };
+  if (org.comped) return { state: "comped", writable: true, trialEnd: null, daysLeft: null };
+  if (!sub || !sub.stripeSubscriptionId || sub.status === "none" || sub.status === "incomplete") {
+    return { state: "unpaid", writable: false, trialEnd: null, daysLeft: null };
+  }
+  if (sub.status === "trialing") {
+    const end = sub.trialEnd;
+    const daysLeft = end ? Math.max(0, Math.ceil((end.getTime() - now.getTime()) / DAY)) : null;
+    return { state: "trial", writable: true, trialEnd: end, daysLeft };
+  }
+  if (PAID.has(sub.status)) return { state: "active", writable: true, trialEnd: null, daysLeft: null };
+  return { state: "lapsed", writable: false, trialEnd: null, daysLeft: null };
 }
 
 type StripeSubscription = {
@@ -66,8 +119,15 @@ type StripeSubscription = {
   status?: string;
   cancel_at_period_end?: boolean;
   current_period_end?: number;
+  trial_end?: number | null;
   items?: { data?: { price?: { id?: string }; current_period_end?: number }[] };
 };
+
+/** The Stripe customer id on a subscription object, however it arrived. */
+export function customerOf(obj: Record<string, unknown>): string | null {
+  const c = (obj as StripeSubscription).customer;
+  return (typeof c === "string" ? c : c?.id) ?? null;
+}
 
 /**
  * Turns a Stripe subscription event into a change for our records, or null when
@@ -80,7 +140,7 @@ export function syncFromEvent(
 ): SubscriptionSync | null {
   if (!SUBSCRIPTION_EVENTS.has(event.type)) return null;
   const sub = event.data.object as StripeSubscription;
-  const customerId = typeof sub.customer === "string" ? sub.customer : sub.customer?.id;
+  const customerId = customerOf(event.data.object);
   if (!sub.id || !customerId) return null;
 
   const item = sub.items?.data?.[0];
@@ -95,6 +155,26 @@ export function syncFromEvent(
     plan: effectivePlan(plan, status, freePlan),
     status,
     currentPeriodEnd: end ? new Date(end * 1000) : null,
+    trialEnd: sub.trial_end ? new Date(sub.trial_end * 1000) : null,
     cancelAtPeriodEnd: Boolean(sub.cancel_at_period_end),
   };
+}
+
+/** The reminder an owner gets three days before the trial ends and the card is charged. */
+export function trialEndingMail(input: { to: string; name: string; company: string; appName: string; trialEnd: Date; price: string; accountUrl: string }) {
+  const day = input.trialEnd.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "Pacific/Honolulu" });
+  const hi = input.name ? `Hi ${input.name},` : "Hi,";
+  const subject = `Your ${input.appName} trial for ${input.company} ends ${day}`;
+  const text = [
+    hi,
+    "",
+    `Your ${input.appName} trial for ${input.company} ends on ${day}. Your card will be charged ${input.price} a month from then, at your founding price.`,
+    "",
+    `Nothing to do if you're staying. To change your plan or cancel, open Billing: ${input.accountUrl}`,
+    "",
+    `Rob, ${input.appName}`,
+  ].join("\n");
+  const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const html = `<p>${esc(hi)}</p><p>Your ${esc(input.appName)} trial for <b>${esc(input.company)}</b> ends on <b>${esc(day)}</b>. Your card will be charged ${esc(input.price)} a month from then, at your founding price.</p><p>Nothing to do if you're staying. To change your plan or cancel, open <a href="${esc(input.accountUrl)}">Billing</a>.</p><p>Rob, ${esc(input.appName)}</p>`;
+  return { to: input.to, subject, text, html };
 }

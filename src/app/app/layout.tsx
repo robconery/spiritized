@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { AiBanner, Guide } from "@/components/app/guide";
 import { AppNav, type NavItem } from "@/components/app/nav";
+import { ReadOnlyBanner, TrialChip } from "@/components/app/plan-banner";
+import { TRIAL_DAYS } from "@/core/billing/model";
 import { Switcher } from "@/components/app/switcher";
 import { Logo, Mark } from "@/components/site/icons";
 import { CONTACT_EMAIL } from "@/components/site/site-footer";
@@ -75,6 +77,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </span>
           )}
           <div className="ml-auto flex shrink-0 items-center gap-1">
+            <TrialChip access={m.access} />
             <span className="hidden text-xs text-ink-3 md:inline">{ROLES[m.role].name}</span>
             <Link href="/help" aria-label="Help" className="btn-ghost size-11 px-0 sm:size-auto sm:min-h-10 sm:px-3">
               <svg aria-hidden viewBox="0 0 24 24" className="size-5 sm:hidden" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
@@ -99,7 +102,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </div>
         </aside>
         <main id="main" className="rise min-w-0">
-          {!ai.connected && <AiBanner appName={app.appName} />}
+          <ReadOnlyBanner access={m.access} owner={m.can("billing")} company={m.org.name} trialDays={TRIAL_DAYS} />
+          {!ai.connected && m.access.writable && <AiBanner appName={app.appName} />}
           {children}
         </main>
       </div>

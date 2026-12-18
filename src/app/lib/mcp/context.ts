@@ -5,6 +5,7 @@ import { InvalidEntry } from "@/core/ledger/model";
 import type { Plant } from "@/core/plant/queries";
 import type { Org } from "@/core/tenancy/model";
 import { wire } from "@/wiring";
+import { accessFor } from "@/core/billing/model";
 
 export type App = ReturnType<typeof wire>;
 export type McpContext = { app: App; who: Actor; org: Org; plant: Plant; now: Date; keyName: string };
@@ -27,10 +28,12 @@ export async function authenticate(req: Request): Promise<McpContext | null> {
     who = { orgId: t.orgId, userId: t.userId, label: "connected app" };
   }
   if (!who) return null;
-  const [team, org, plant] = await Promise.all([app.teamList.forOrg(who.orgId), app.orgProfile.forOrg(who.orgId), app.plantReader.forOrg(who.orgId)]);
+  const [team, org, plant, sub] = await Promise.all([app.teamList.forOrg(who.orgId), app.orgProfile.forOrg(who.orgId), app.plantReader.forOrg(who.orgId), app.subscriptionFor(who.orgId)]);
   const member = team.members.find((m) => m.userId === who.userId);
   if (!member || !org) return null; // removed from the company: access stops
-  return { app, org, plant, now, keyName: who.label, who: { orgId: org.id, userId: member.userId, name: member.name || member.email, role: member.role } };
+  // A read-only company (no active trial or plan) can read but not write here either (D-038).
+  const readOnly = !accessFor(org, sub, now).writable;
+  return { app, org, plant, now, keyName: who.label, who: { orgId: org.id, userId: member.userId, name: member.name || member.email, role: member.role, readOnly } };
 }
 
 /** The same context for someone signed in to the app, so Ask runs the tools as them (D-026). */

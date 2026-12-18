@@ -2,29 +2,34 @@ import type { Users } from "../account/ports";
 import type { SubscriptionRecord, SubscriptionSync } from "../billing/model";
 import type { PaymentGateway, SubscriptionLookup, SubscriptionWriter } from "../billing/ports";
 import type { FileUpload, FileWriter } from "../files/ports";
-import type { Clock, Logger } from "../shared/ports";
+import type { Clock, Logger, Mail, Mailer } from "../shared/ports";
 
-/** In-memory subscription rows. One fake stands in for the lookup and the writer. */
+/** In-memory subscription rows, one per company. One fake stands in for the lookup and the writer. */
 export class FakeSubscriptions implements SubscriptionLookup, SubscriptionWriter {
   rows = new Map<string, SubscriptionRecord>();
 
   constructor(seed: SubscriptionRecord[] = []) {
-    for (const r of seed) this.rows.set(r.userId, r);
+    for (const r of seed) this.rows.set(r.orgId, r);
   }
-  async forUser(userId: string) {
-    return this.rows.get(userId) ?? null;
+  async forOrg(orgId: string) {
+    return this.rows.get(orgId) ?? null;
   }
-  async userIdForCustomer(customerId: string) {
-    return [...this.rows.values()].find((r) => r.stripeCustomerId === customerId)?.userId ?? null;
+  async orgIdForCustomer(customerId: string) {
+    return [...this.rows.values()].find((r) => r.stripeCustomerId === customerId)?.orgId ?? null;
   }
-  async link(userId: string, customerId: string) {
-    this.rows.set(userId, {
-      userId,
-      stripeCustomerId: customerId,
+  async paidBy(userId: string) {
+    return [...this.rows.values()].filter((r) => r.paidBy === userId);
+  }
+  async link(input: { orgId: string; paidBy: string; customerId: string }) {
+    this.rows.set(input.orgId, {
+      orgId: input.orgId,
+      paidBy: input.paidBy,
+      stripeCustomerId: input.customerId,
       stripeSubscriptionId: null,
       plan: "free",
       status: "none",
       currentPeriodEnd: null,
+      trialEnd: null,
       cancelAtPeriodEnd: false,
     });
   }
@@ -36,6 +41,7 @@ export class FakeSubscriptions implements SubscriptionLookup, SubscriptionWriter
       plan: c.plan,
       status: c.status,
       currentPeriodEnd: c.currentPeriodEnd,
+      trialEnd: c.trialEnd,
       cancelAtPeriodEnd: c.cancelAtPeriodEnd,
     });
   }
@@ -44,16 +50,21 @@ export class FakeSubscriptions implements SubscriptionLookup, SubscriptionWriter
 /** Records what would have gone to Stripe. */
 export class FakeGateway implements PaymentGateway {
   customersCreated: string[] = [];
-  checkouts: { customerId: string; priceId: string }[] = [];
+  checkouts: { customerId: string; priceId: string; trialDays: number; returnUrl: string }[] = [];
   cancelled: string[] = [];
+  /** What a finished checkout session returns, by session id. */
+  sessions = new Map<string, Record<string, unknown>>();
 
-  async createCustomer(input: { userId: string }) {
-    this.customersCreated.push(input.userId);
-    return `cus_${input.userId}`;
+  async createCustomer(input: { orgId: string }) {
+    this.customersCreated.push(input.orgId);
+    return `cus_${input.orgId}`;
   }
-  async checkoutUrl(input: { customerId: string; priceId: string }) {
-    this.checkouts.push(input);
-    return `https://checkout.test/${input.customerId}`;
+  async embeddedCheckout(input: { customerId: string; priceId: string; trialDays: number; returnUrl: string }) {
+    this.checkouts.push({ customerId: input.customerId, priceId: input.priceId, trialDays: input.trialDays, returnUrl: input.returnUrl });
+    return `secret_${input.customerId}`;
+  }
+  async checkoutSubscription(sessionId: string) {
+    return this.sessions.get(sessionId) ?? null;
   }
   async portalUrl(input: { customerId: string }) {
     return `https://portal.test/${input.customerId}`;
@@ -90,6 +101,15 @@ export class FakeFiles implements FileWriter {
 }
 
 /** Keeps what was logged, so a spec can check it. */
+/** Keeps every email instead of sending it. */
+export class RecordingMailer implements Mailer {
+  sent: Mail[] = [];
+  async send(mail: Mail) {
+    this.sent.push(mail);
+    return true;
+  }
+}
+
 export class RecordingLogger implements Logger {
   warnings: string[] = [];
   info() {}
@@ -109,12 +129,14 @@ export class FixedClock implements Clock {
 /** A subscription row with sensible defaults. */
 export function aSubscription(over: Partial<SubscriptionRecord> = {}): SubscriptionRecord {
   return {
-    userId: "u1",
+    orgId: "o1",
+    paidBy: "u1",
     stripeCustomerId: "cus_1",
     stripeSubscriptionId: "sub_1",
     plan: "pro",
     status: "active",
     currentPeriodEnd: new Date("2026-02-01T00:00:00Z"),
+    trialEnd: null,
     cancelAtPeriodEnd: false,
     ...over,
   };

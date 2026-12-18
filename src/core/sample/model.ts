@@ -342,7 +342,7 @@ export function sampleCompany(i: { ids: () => string; now: Date; userId: string;
   });
 
   return {
-    org: { id: orgId, name: "Sample Distilling Co.", sample: true, ownerId: i.userId, invoicePrefix: "SDC", address: "Kaumualiʻi Hwy, Kauaʻi, Hawaii", createdAt: created },
+    org: { id: orgId, name: "Sample Distilling Co.", sample: true, comped: false, ownerId: i.userId, invoicePrefix: "SDC", address: "Kaumualiʻi Hwy, Kauaʻi, Hawaii", createdAt: created },
     facilities: [
       { id: dsp, orgId, name: "Kauaʻi distillery", kind: "dsp", registry: "DSP-HI-00001", location: "Kauaʻi" },
       { id: room, orgId, name: "Tasting room", kind: "tasting_room", registry: null, location: "Kauaʻi" },
