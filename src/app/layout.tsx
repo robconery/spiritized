@@ -4,10 +4,10 @@ import "./globals.css";
 
 export function generateMetadata(): Metadata {
   const name = wire().appName;
-  return { title: { default: name, template: `%s · ${name}` }, description: `${name}: sign in, pick a plan, get to work.`, icons: { icon: "/favicon.svg" } };
+  return { title: { default: name, template: `%s · ${name}` }, description: `${name}: sign in, pick a plan, get to work.`, icons: { icon: "/favicon.svg", apple: "/apple-touch-icon.png" }, appleWebApp: { capable: true, title: name, statusBarStyle: "default" } };
 }
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#f3f1ec" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

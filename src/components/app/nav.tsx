@@ -51,16 +51,18 @@ export function AppNav({ items, mobile }: { items: NavItem[]; mobile: NavItem[] 
           ))}
         </ul>
       </nav>
-      <nav aria-label="App" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/95 backdrop-blur lg:hidden print:hidden">
+      <nav aria-label="App" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 lg:hidden print:hidden">
         <ul className="mx-auto grid max-w-lg grid-cols-5">
           {mobile.map((i) => (
             <li key={i.href}>
               <Link
                 href={i.href}
                 aria-current={active(path, i.href) ? "page" : undefined}
-                className="relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-ink-3 aria-[current=page]:text-accent"
+                className="group relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-ink-3 transition-colors active:scale-95 aria-[current=page]:text-accent"
               >
-                <Icon name={i.icon} className="size-5" />
+                <span className="grid h-7 w-12 place-items-center rounded-full transition-colors duration-200 group-aria-[current=page]:bg-accent/10">
+                  <Icon name={i.icon} className="size-5" />
+                </span>
                 {i.label}
                 {i.badge ? <span className="num absolute top-1.5 right-[22%] rounded-full bg-accent px-1 text-[10px] leading-4 font-semibold text-white">{i.badge}</span> : null}
               </Link>

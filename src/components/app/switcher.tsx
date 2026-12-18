@@ -8,7 +8,7 @@ export function Switcher({ action, name, value, options, label, hidden = [] }: {
   const next = usePathname();
   const ref = useRef<HTMLFormElement>(null);
   return (
-    <form ref={ref} action={action} className="flex items-center">
+    <form ref={ref} action={action} className="flex min-w-0 items-center">
       <input type="hidden" name="next" value={next} />
       {hidden.map(([k, v]) => (
         <input key={k} type="hidden" name={k} value={v} />
@@ -21,7 +21,7 @@ export function Switcher({ action, name, value, options, label, hidden = [] }: {
         name={name}
         defaultValue={value}
         onChange={() => ref.current?.requestSubmit()}
-        className="min-h-10 max-w-[13rem] cursor-pointer truncate rounded-full bg-card pr-8 pl-3.5 text-sm font-medium text-ink shadow-lift transition-shadow hover:shadow-lift-hi focus:outline-none"
+        className="min-h-10 max-w-[10.5rem] min-w-0 cursor-pointer truncate rounded-full bg-card pr-8 pl-3.5 text-base font-medium text-ink shadow-lift transition-shadow hover:shadow-lift-hi focus:outline-none sm:max-w-[13rem] sm:text-sm"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>

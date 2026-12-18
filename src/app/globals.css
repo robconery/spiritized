@@ -50,6 +50,8 @@
 
 @layer base {
   html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
     background: var(--color-paper);
     color: var(--color-ink);
     -webkit-font-smoothing: antialiased;
@@ -108,6 +110,7 @@
   @apply text-[12.5px] leading-tight font-medium tracking-[-0.005em] text-ink-3;
 }
 @utility btn {
+  touch-action: manipulation;
   @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-sm font-medium whitespace-nowrap select-none disabled:cursor-not-allowed disabled:opacity-50;
   transition:
     background-color 160ms var(--ease-out-soft),
@@ -155,6 +158,10 @@
     border-color 160ms var(--ease-out-soft),
     background-color 160ms var(--ease-out-soft),
     box-shadow 200ms var(--ease-out-soft);
+  /* 16px on phones so iOS Safari does not zoom into a field on focus. */
+  @media (max-width: 639px) {
+    font-size: 16px;
+  }
   &:hover:not(:focus) {
     border-color: rgba(44, 30, 18, 0.26);
   }

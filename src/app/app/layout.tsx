@@ -32,13 +32,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     m.can("close") ? { href: "/app/close", label: "Close", icon: "close" } : { href: "/app/team", label: "Team", icon: "team" },
   ];
   return (
-    <div className="min-h-dvh pb-20 lg:pb-0">
+    <div className="min-h-dvh pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">
         Skip to content
       </a>
-      <header className="sticky top-0 z-20 border-b border-line bg-paper/85 backdrop-blur-xl backdrop-saturate-150 print:hidden">
-        <div className="mx-auto flex min-h-14 max-w-[1320px] flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 sm:px-6">
-          <Link href="/app" className="group mr-2 flex min-h-11 items-center gap-2.5 rounded-lg font-serif text-[17px] font-semibold tracking-[-0.01em]">
+      <header className="sticky top-0 z-20 border-b border-line bg-paper/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl backdrop-saturate-150 print:hidden">
+        <div className="mx-auto flex min-h-14 max-w-[1320px] items-center gap-2 px-4 py-2 sm:gap-3 sm:px-6">
+          <Link href="/app" aria-label={`${app.appName} inbox`} className="group flex min-h-11 shrink-0 items-center gap-2.5 rounded-lg font-serif text-[17px] font-semibold tracking-[-0.01em] sm:mr-2">
             <span className="transition-transform duration-300 ease-[var(--ease-spring)] group-hover:-rotate-6 group-hover:scale-110">
               <Mark size={28} />
             </span>
@@ -48,7 +48,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           {m.companies.length > 1 ? (
             <Switcher action={switchCompanyAction} name="orgId" value={m.org.id} label="Company" options={m.companies.map((c) => ({ value: c.org.id, label: c.org.name }))} />
           ) : (
-            <span className="truncate text-sm font-medium">{m.org.name}</span>
+            <span className={`min-w-0 truncate text-sm font-medium ${m.plant.facilities.length > 1 ? "hidden md:inline" : ""}`}>{m.org.name}</span>
           )}
           {m.plant.facilities.length > 1 && m.facility && (
             <Switcher
@@ -59,17 +59,26 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               options={m.plant.facilities.map((f) => ({ value: f.id, label: `${f.name}${f.kind === "dsp" ? "" : ` (${FACILITY_KINDS[f.kind].toLowerCase()})`}` }))}
             />
           )}
-          {m.org.sample && <span className="inline-flex items-center gap-1.5 rounded-full bg-spirit/15 px-2.5 py-1 text-xs font-medium text-warn">
+          {m.org.sample && (
+            <span title="Sample data" className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-spirit/15 p-2 text-xs font-medium text-warn sm:px-2.5 sm:py-1">
               <span aria-hidden className="size-1.5 rounded-full bg-spirit" />
-              Sample data
-            </span>}
-          <div className="ml-auto flex items-center gap-1">
+              <span className="sr-only sm:not-sr-only">Sample data</span>
+            </span>
+          )}
+          <div className="ml-auto flex shrink-0 items-center gap-1">
             <span className="hidden text-xs text-ink-3 md:inline">{ROLES[m.role].name}</span>
-            <Link href="/help" className="btn-ghost min-h-10 px-3">
-              Help
+            <Link href="/help" aria-label="Help" className="btn-ghost size-11 px-0 sm:size-auto sm:min-h-10 sm:px-3">
+              <svg aria-hidden viewBox="0 0 24 24" className="size-5 sm:hidden" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.6M12 17h.01" />
+              </svg>
+              <span className="hidden sm:inline">Help</span>
             </Link>
-            <Link href="/account" className="btn-ghost min-h-10 px-3" title={m.user.email}>
-              Account
+            <Link href="/account" aria-label="Account" className="btn-ghost size-11 px-0 sm:size-auto sm:min-h-10 sm:px-3" title={m.user.email}>
+              <span aria-hidden className="grid size-8 place-items-center rounded-full bg-char font-serif text-sm font-semibold text-paper sm:hidden">
+                {(m.user.name || m.user.email).trim().slice(0, 1).toUpperCase()}
+              </span>
+              <span className="hidden sm:inline">Account</span>
             </Link>
           </div>
         </div>
