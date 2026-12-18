@@ -27,7 +27,7 @@ const checker = (v: "ok" | "rejected" | "unreachable"): KeyCheck => ({ works: as
 const clock = { now: () => new Date("2026-12-18T10:00:00Z") };
 const owner: Actor = { orgId: "o1", userId: "u1", name: "Vindi", role: "owner" };
 const staff: Actor = { ...owner, userId: "u2", name: "Grant", role: "staff" };
-const CLAUDE = "sk-ant-" + "api03-fake" + "x".repeat(24); // a made-up key, split so the secret hook ignores it
+const CLAUDE = "sk-ant-" + "api03-fake" + "x".repeat(20) + "1234"; // a made-up key, split so the secret hook ignores it
 const OPENAI = "sk-proj-abcdefghijklmnopqrstuvwxyz5678";
 
 describe("given a pasted key", () => {
