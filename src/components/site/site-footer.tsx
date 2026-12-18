@@ -39,7 +39,6 @@ export function SiteFooter() {
   const { appName } = wire();
   return (
     <footer>
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" precedence="default" />
       <div className="bg-char text-paper">
         <div className="mx-auto grid max-w-6xl gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[1.3fr_2fr]">
           <div>
@@ -99,7 +98,7 @@ export function SiteFooter() {
             <img src="/brand/bigwave.png" alt="" width={40} height={40} className="size-10 rounded-full bg-[#FBEFDC]" />
             <span>
               <span className="block text-[11px] font-medium tracking-[0.16em] uppercase opacity-70">A Big Wave property</span>
-              <span className="block text-lg leading-tight font-semibold" style={{ fontFamily: "Fraunces, Georgia, serif" }}>
+              <span className="block text-lg leading-tight font-semibold" style={{ fontFamily: "'Fraunces Variable', Georgia, serif" }}>
                 Big Wave Innovations
               </span>
             </span>

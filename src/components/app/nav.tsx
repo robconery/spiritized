@@ -40,11 +40,12 @@ export function AppNav({ items, mobile }: { items: NavItem[]; mobile: NavItem[] 
               <Link
                 href={i.href}
                 aria-current={active(path, i.href) ? "page" : undefined}
-                className="flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium text-ink-2 transition-colors hover:bg-sunk hover:text-ink aria-[current=page]:bg-card aria-[current=page]:text-ink aria-[current=page]:shadow-lift"
+                className="group relative flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium text-ink-2 transition-[background-color,color,box-shadow] duration-200 hover:bg-ink/[0.045] hover:text-ink aria-[current=page]:bg-card aria-[current=page]:text-ink aria-[current=page]:shadow-lift"
               >
-                <Icon name={i.icon} />
+                <span aria-hidden className="absolute top-1/2 left-0 h-0 w-[3px] -translate-y-1/2 rounded-full bg-accent transition-[height] duration-300 ease-[var(--ease-spring)] group-aria-[current=page]:h-4" />
+                <Icon name={i.icon} className="size-[18px] text-ink-3 transition-colors group-hover:text-ink group-aria-[current=page]:text-accent" />
                 <span className="flex-1">{i.label}</span>
-                {i.badge ? <span className="num rounded-full bg-warn/15 px-1.5 py-0.5 text-[11px] font-semibold text-warn">{i.badge}</span> : null}
+                {i.badge ? <span className="num grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1.5 text-[11px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]">{i.badge}</span> : null}
               </Link>
             </li>
           ))}
@@ -61,7 +62,7 @@ export function AppNav({ items, mobile }: { items: NavItem[]; mobile: NavItem[] 
               >
                 <Icon name={i.icon} className="size-5" />
                 {i.label}
-                {i.badge ? <span className="num absolute top-1.5 right-[22%] rounded-full bg-warn px-1 text-[10px] leading-4 font-semibold text-white">{i.badge}</span> : null}
+                {i.badge ? <span className="num absolute top-1.5 right-[22%] rounded-full bg-accent px-1 text-[10px] leading-4 font-semibold text-white">{i.badge}</span> : null}
               </Link>
             </li>
           ))}

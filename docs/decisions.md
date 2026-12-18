@@ -149,3 +149,10 @@ Append-only. Newest at the bottom.
 **Decision:** The public footer has Product, Company and Legal columns, then a band in Big Wave's own colours (green #0E4633, cream #FBEFDC, orange #C9573A, Fraunces) that reads "A Big Wave property · Big Wave Innovations" and links to bigwave.style. Copyright is Big Wave Innovations. The rest of the site keeps Proofline's look.
 **Why:** Rob on Dec 18: a nice footer with his bigwave.style branding.
 **Touches:** src/components/site/site-footer.tsx, public/brand/bigwave.png, src/app/help/page.tsx
+
+## D-025 · 2026-12-18 · design
+**Status:** accepted
+**Decision:** A new look across the site and app, "the still house at golden hour". Fraunces (variable, soft axis on) for display and Geist with tabular figures for everything else, both bundled from npm, with no font requests to Google and no monospace for numbers. Palette: limestone ground #f3f1ec, barrel-char ink and dark bands #1b1410, polished copper #b84d1c for the main action, spirit amber #e9a43c used only for liquid and proof gallons. Pill buttons with a glossy copper highlight, 18px cards with layered shadow, soft focus halos. Signature: the `Vessel` gauge (amber liquid with a moving meniscus) on the account strip, floor tiles, barrel rows, pricing tiers and sign-in. Landing, about, help and privacy pages open on a dark char hero; the landing preview floats on an animated spirit line. New mark: a char square with amber spirit and a cream proof line.
+**Why:** Rob on Dec 18: the look and feel were "mid" and should feel "lickable".
+**Also:** Approve lands an "Approved" stamp on the draft card at once; an empty inbox shows an "All clear" stamp; the 6-digit sign-in code signs in as soon as it is typed or pasted; the "Agents never file" banner moved from the top of the inbox into the agents card. Design system notes in `.interface-design/system.md`.
+**Touches:** src/app/globals.css, src/components/app/vessel.tsx, src/components/app/*, src/components/site/*, src/app/page.tsx, src/app/sign-in/, src/app/app/{layout,page,floor,barrels}, public/favicon.svg, package.json

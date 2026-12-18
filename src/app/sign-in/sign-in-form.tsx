@@ -28,10 +28,10 @@ export function SignInForm({ providers, next = "/app" }: { providers: { google: 
       setNotice(`Code sent to ${result.email}.`);
     });
 
-  const verify = (email: string) =>
+  const verify = (email: string, otp = code) =>
     start(async () => {
       setError(null);
-      const { error } = await authClient.signIn.emailOtp({ email, otp: code.trim() });
+      const { error } = await authClient.signIn.emailOtp({ email, otp: otp.trim() });
       if (error) {
         setError(error.message ?? "That code didn't work. Check it, or ask for a new one.");
         return;
@@ -96,9 +96,14 @@ export function SignInForm({ providers, next = "/app" }: { providers: { google: 
             required
             autoFocus
             value={code}
-            onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+            onChange={(e) => {
+              const digits = e.target.value.replace(/\D/g, "").slice(0, 6);
+              setCode(digits);
+              // Six digits typed or pasted: sign in without a second tap.
+              if (digits.length === 6 && !pending) verify(step.email, digits);
+            }}
             placeholder="123456"
-            className="field text-center font-mono text-lg tracking-[0.4em]"
+            className="field num min-h-14 text-center text-2xl font-semibold tracking-[0.45em]"
           />
           <button type="submit" disabled={pending || code.length !== 6} className="btn-primary w-full">
             {pending ? "Checking…" : "Sign in"}

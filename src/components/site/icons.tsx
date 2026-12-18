@@ -24,9 +24,18 @@ function Svg({ className, size = 16, children, stroke = 1.8 }: IconProps & { chi
 export function Mark({ size = 24 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="2" y="2" width="20" height="20" rx="6" fill="#2b2119" />
-      <path d="M7 8h10M7 12h7M7 16h4" stroke="#f4efe6" strokeWidth="1.8" strokeLinecap="round" />
-      <circle cx="17" cy="16" r="2" fill="#a8481f" />
+      <defs>
+        <clipPath id="pl-mark">
+          <rect x="1" y="1" width="22" height="22" rx="6.5" />
+        </clipPath>
+      </defs>
+      <g clipPath="url(#pl-mark)">
+        <rect x="1" y="1" width="22" height="22" fill="#1b1410" />
+        <path d="M1 14.2c3.2-1.6 6.4-1.6 9.6 0s6.4 1.6 9.6 0 2.8-.8 2.8-.8V23H1z" fill="#e9a43c" />
+        <path d="M1 16.4c3.2-1.6 6.4-1.6 9.6 0s6.4 1.6 9.6 0 2.8-.8 2.8-.8V23H1z" fill="#c97c18" opacity=".55" />
+      </g>
+      <rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="none" stroke="#fff" strokeOpacity=".14" />
+      <path d="M5.5 9.5h13" stroke="#fbefdc" strokeWidth="1.7" strokeLinecap="round" />
     </svg>
   );
 }

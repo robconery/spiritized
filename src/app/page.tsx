@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { FOUNDING_FEATURES, PAID_PLANS } from "@/billing/plans";
 import { Check, Chevron, Phone, Reconcile, Doc, Barrel, Calendar } from "@/components/site/icons";
+import { Vessel } from "@/components/app/vessel";
 import { ProductPreview } from "@/components/site/product-preview";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
@@ -113,7 +114,7 @@ const FAQ = [
 function StepVisual({ index }: { index: number }) {
   if (index === 0)
     return (
-      <div className="flex items-center gap-3 rounded-lg bg-card px-3 py-2.5 shadow-lift">
+      <div className="flex items-center gap-3 rounded-xl bg-sunk/70 px-3 py-2.5">
         <Phone size={16} className="shrink-0 text-ink-3" />
         <div className="min-w-0 text-xs">
           <div className="font-medium text-ink">Barrel 218, fill</div>
@@ -130,7 +131,7 @@ function StepVisual({ index }: { index: number }) {
           { icon: Barrel, name: "Warehouse" },
           { icon: Calendar, name: "Close" },
         ].map(({ icon: Icon, name }) => (
-          <span key={name} className="inline-flex items-center gap-1.5 rounded-md bg-card px-2 py-1.5 text-xs font-medium text-ink-2 shadow-lift">
+          <span key={name} className="inline-flex items-center gap-1.5 rounded-full bg-char py-1 pr-2.5 pl-2 text-xs font-medium text-paper">
             <Icon size={12} />
             {name}
           </span>
@@ -140,10 +141,10 @@ function StepVisual({ index }: { index: number }) {
   if (index === 2)
     return (
       <div className="flex items-center gap-1.5">
-        <span className="inline-flex h-8 items-center gap-1 rounded-lg bg-accent px-3 text-xs font-medium text-white">
+        <span className="inline-flex h-8 items-center gap-1 rounded-full bg-accent px-3.5 text-xs font-medium text-white shadow-copper">
           <Check size={11} /> Approve
         </span>
-        <span className="inline-flex h-8 items-center rounded-lg bg-card px-3 text-xs font-medium text-ink shadow-lift">Edit</span>
+        <span className="inline-flex h-8 items-center rounded-full bg-card px-3.5 text-xs font-medium text-ink shadow-lift">Edit</span>
       </div>
     );
   if (index === 3)
@@ -153,10 +154,10 @@ function StepVisual({ index }: { index: number }) {
       </div>
     );
   return (
-    <div className="flex items-center gap-2 rounded-lg bg-card px-3 py-2 shadow-lift">
+    <div className="flex w-full items-center gap-2 rounded-xl bg-sunk/70 px-3 py-2">
       <span className="num text-xs text-ink-3">5000.24</span>
       <span className="num ml-auto text-xs text-ink">$2,194.45</span>
-      <span className="rounded bg-sunk px-1.5 py-0.5 text-[11px] font-medium text-ink-2">Copy</span>
+      <span className="rounded-full bg-card px-2 py-0.5 text-[11px] font-medium text-ink-2 shadow-lift">Copy</span>
     </div>
   );
 }
@@ -167,45 +168,52 @@ export default function Home() {
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader tone="dark" />
       <main id="main">
         {/* Hero */}
-        <section className="overflow-hidden pt-12 pb-20 sm:pt-16 sm:pb-28">
+        <section className="relative isolate overflow-hidden bg-char pt-16 text-paper sm:pt-24">
+          <div aria-hidden className="hero-glow pointer-events-none absolute inset-0 -z-10" />
           <div className={WRAP}>
-            <div className="max-w-[920px]">
-              <p className="lbl text-accent-2">For US craft distilleries</p>
-              <h1 className="mt-4 font-serif text-[32px] leading-[1.15] font-medium tracking-[-0.02em] text-ink sm:text-[42px] lg:text-[48px] lg:leading-[1.1]">
-                Close your distillery&apos;s month in an afternoon, with TTB reports you can trace line by line and no more spreadsheet compiling.
+            <div className="max-w-[980px]" data-enter>
+              <h1 className="font-serif text-[44px] leading-[1.02] font-semibold tracking-[-0.035em] text-paper sm:text-[64px] lg:text-[80px]">
+                Close your distillery&apos;s month in an afternoon.
               </h1>
-              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-2">
-                One system from grain to barrel to bottle to invoice. Every number on your 5110 reports opens the entries behind it, and before you
-                switch, I rebuild your last filed reports from your own data.
+              <p className="mt-7 max-w-2xl text-lg leading-relaxed text-paper/75 sm:text-xl">
+                TTB reports for US craft distilleries that you can trace line by line, and no more spreadsheet compiling. Every number on your 5110
+                reports opens the entries behind it, and before you switch, I rebuild your last filed reports from your own data.
               </p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-                <Link href="/sign-in" className="btn-primary px-5 text-[15px]">
+              <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <Link href="/sign-in" className="btn-primary min-h-12 px-6 text-[15px]">
                   Become a founding distillery
                 </Link>
-                <a href="#how" className="btn-secondary px-5 text-[15px]">
+                <a href="#how" className="btn min-h-12 bg-white/10 px-6 text-[15px] text-paper ring-1 ring-white/15 hover:bg-white/15">
                   See how it works
                 </a>
                 {from ? (
-                  <span className="text-sm text-ink-3 sm:ml-3">
-                    Founding tiers from <span className="num text-ink">{from}</span> a month, locked for three years.
+                  <span className="text-sm text-paper/55 sm:ml-3">
+                    From <span className="num text-spirit">{from}</span> a month, locked for three years.
                   </span>
                 ) : null}
               </div>
             </div>
-            <div className="mt-12 sm:mt-14">
-              <ProductPreview />
+          </div>
+          <div className="relative mt-14 sm:mt-20">
+            <div aria-hidden className="absolute inset-x-0 bottom-0 h-[38%] bg-paper" />
+            <svg aria-hidden className="hero-meniscus absolute inset-x-0 bottom-[38%] h-6 w-[200%] text-paper" viewBox="0 0 1200 24" preserveAspectRatio="none">
+              <path d="M0 12 C 150 0 300 0 450 12 S 750 24 900 12 S 1050 0 1200 12 V24 H0z" fill="currentColor" />
+            </svg>
+            <div className={`${WRAP} relative`}>
+              <div className="hero-preview">
+                <ProductPreview />
+              </div>
             </div>
           </div>
         </section>
 
         {/* Person, problem, pain */}
-        <section aria-labelledby="month-h" className="border-t border-line bg-card py-20 sm:py-28">
+        <section aria-labelledby="month-h" className="py-20 sm:py-28">
           <div className={WRAP}>
-            <p className="lbl">Who it&apos;s for</p>
-            <h2 id="month-h" className="mt-4 max-w-4xl font-serif text-2xl leading-snug font-medium text-ink sm:text-[32px] sm:leading-[1.3]">
+            <h2 id="month-h" className="max-w-4xl font-serif text-2xl leading-snug font-medium tracking-[-0.015em] text-ink sm:text-[34px] sm:leading-[1.25]">
               You run a craft distillery. You mash, ferment and run the stills, fill barrels and wait years for some of them, bottle, pour in your
               tasting room and sell through a distributor. And on the 15th of every month, somebody has to turn all of that into TTB reports.
             </h2>
@@ -219,7 +227,7 @@ export default function Home() {
                 </p>
                 <ul className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {FORMS.map((f) => (
-                    <li key={f.form} className="rounded-lg bg-paper px-3 py-2.5 shadow-[inset_0_0_0_1px_var(--color-line)]">
+                    <li key={f.form} className="rounded-xl bg-card px-3 py-2.5 shadow-lift">
                       <span className="num block text-sm text-ink">{f.form}</span>
                       <span className="text-xs text-ink-3">{f.name}</span>
                     </li>
@@ -238,17 +246,15 @@ export default function Home() {
         </section>
 
         {/* How it works */}
-        <section id="how" aria-labelledby="how-h" className="scroll-mt-16 border-t border-line py-20 sm:py-28">
+        <section id="how" aria-labelledby="how-h" className="scroll-mt-16 bg-sunk/60 py-20 sm:py-28">
           <div className={WRAP}>
-            <p className="lbl">How it works</p>
-            <h2 id="how-h" className="mt-4 max-w-3xl font-serif text-3xl font-medium tracking-tight text-ink sm:text-[40px] sm:leading-tight">
+            <h2 id="how-h" className=" max-w-3xl font-serif text-3xl font-medium tracking-tight text-ink sm:text-[40px] sm:leading-tight">
               The month, from the still house to Pay.gov
             </h2>
             <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
               {STEPS.map((step, i) => (
-                <li key={step.title} className="flex flex-col rounded-[14px] bg-sunk/70 p-5">
-                  <span className="num text-xs text-ink-3">{String(i + 1).padStart(2, "0")}</span>
-                  <div className="mt-4 flex items-start lg:min-h-[72px]" aria-hidden="true">
+                <li key={step.title} className="card-link flex flex-col p-5">
+                  <div className="flex items-start lg:min-h-[72px]" aria-hidden="true">
                     <StepVisual index={i} />
                   </div>
                   <h3 className="mt-4 font-semibold text-ink">{step.title}</h3>
@@ -267,10 +273,9 @@ export default function Home() {
         </section>
 
         {/* Solution */}
-        <section aria-labelledby="solution-h" className="border-t border-line bg-card py-20 sm:py-28">
+        <section aria-labelledby="solution-h" className="py-20 sm:py-28">
           <div className={WRAP}>
-            <p className="lbl">What you get</p>
-            <h2 id="solution-h" className="mt-4 max-w-3xl font-serif text-3xl font-medium tracking-tight text-ink sm:text-[40px] sm:leading-tight">
+            <h2 id="solution-h" className=" max-w-3xl font-serif text-3xl font-medium tracking-tight text-ink sm:text-[40px] sm:leading-tight">
               {appName} runs a distillery from one record of everything that happened
             </h2>
             <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ink-2">
@@ -278,7 +283,7 @@ export default function Home() {
             </p>
             <ul className="mt-14 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
               {FEATURES.map((f) => (
-                <li key={f.title} className="border-t border-line-2 pt-5">
+                <li key={f.title} className="group border-t border-line-2 pt-5 transition-colors hover:border-accent">
                   <h3 className="font-semibold text-ink">{f.title}</h3>
                   <p className="mt-2 text-[15px] leading-relaxed text-ink-2">{f.body}</p>
                 </li>
@@ -288,10 +293,9 @@ export default function Home() {
         </section>
 
         {/* Pricing */}
-        <section id="pricing" aria-labelledby="pricing-h" className="scroll-mt-16 border-t border-line py-20 sm:py-28">
+        <section id="pricing" aria-labelledby="pricing-h" className="scroll-mt-16 bg-sunk/60 py-20 sm:py-28">
           <div className={WRAP}>
-            <p className="lbl">Pricing</p>
-            <h2 id="pricing-h" className="mt-4 font-serif text-3xl font-medium tracking-tight text-ink sm:text-[40px] sm:leading-tight">
+            <h2 id="pricing-h" className=" font-serif text-3xl font-medium tracking-tight text-ink sm:text-[40px] sm:leading-tight">
               Founding membership
             </h2>
             <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ink-2">
@@ -299,18 +303,21 @@ export default function Home() {
               tier gets every feature; the price follows the proof gallons you produce in a year.
             </p>
             <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {PAID_PLANS.map((plan) => (
-                <li key={plan.id} className="card flex flex-col p-6">
-                  <h3 className="lbl">{plan.name}</h3>
-                  <p className="mt-2 font-semibold text-ink">{plan.size}</p>
-                  <p className="mt-auto flex items-baseline gap-1.5 pt-6">
-                    <span className="num text-4xl text-ink">{plan.price}</span>
-                    <span className="text-sm text-ink-3">{plan.period}</span>
-                  </p>
+              {PAID_PLANS.map((plan, n) => (
+                <li key={plan.id} className="card-link flex gap-4 p-6">
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <h3 className="lbl">{plan.name}</h3>
+                    <p className="mt-2 font-semibold text-ink">{plan.size}</p>
+                    <p className="mt-auto flex items-baseline gap-1.5 pt-8">
+                      <span className="font-serif text-[44px] leading-none font-semibold tracking-[-0.03em] text-ink">{plan.price}</span>
+                      <span className="text-sm text-ink-3">{plan.period}</span>
+                    </p>
+                  </div>
+                  <Vessel fill={(n + 1) / PAID_PLANS.length} className="h-auto w-4 self-stretch" />
                 </li>
               ))}
             </ul>
-            <div className="mt-4 grid gap-8 rounded-[14px] bg-sunk/70 p-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center">
+            <div className="mt-4 grid gap-8 rounded-[18px] bg-card p-6 shadow-lift sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center">
               <div>
                 <h3 className="font-semibold text-ink">Every founding tier includes</h3>
                 <ul className="mt-4 grid gap-x-8 gap-y-2.5 sm:grid-cols-2">
@@ -333,10 +340,10 @@ export default function Home() {
         </section>
 
         {/* Guarantee */}
-        <section aria-labelledby="guarantee-h" className="border-t border-line bg-card py-20 sm:py-28">
+        <section aria-labelledby="guarantee-h" className="bg-char py-20 text-paper sm:py-28">
           <div className={`${WRAP} grid gap-10 md:grid-cols-[auto_1fr] md:items-center md:gap-16`}>
             <div className="flex justify-center md:justify-start">
-              <span className="stamp border-accent px-6 py-4 text-sm text-accent" aria-hidden="true">
+              <span className="stamp border-spirit transition-transform duration-500 ease-[var(--ease-spring)] hover:rotate-[-9deg] hover:scale-105 px-7 py-5 text-base text-spirit" aria-hidden="true">
                 Proof
                 <br />
                 Guarantee
@@ -344,10 +351,10 @@ export default function Home() {
               </span>
             </div>
             <div className="max-w-2xl">
-              <h2 id="guarantee-h" className="font-serif text-3xl font-medium tracking-tight text-ink sm:text-[40px] sm:leading-tight">
+              <h2 id="guarantee-h" className="font-serif text-3xl font-medium tracking-tight text-paper sm:text-[44px] sm:leading-tight">
                 The Proof Guarantee
               </h2>
-              <p className="mt-5 text-lg leading-relaxed text-ink-2">
+              <p className="mt-5 text-lg leading-relaxed text-paper/75">
                 Send your data and your last filed TTB reports. If I can&apos;t reproduce those reports with every difference explained within 14
                 days of getting complete data, you get every dollar back. After that, cancel any month.
               </p>
@@ -356,7 +363,7 @@ export default function Home() {
         </section>
 
         {/* FAQ */}
-        <section aria-labelledby="faq-h" className="border-t border-line py-20 sm:py-28">
+        <section aria-labelledby="faq-h" className="py-20 sm:py-28">
           <div className={`${WRAP} grid gap-10 lg:grid-cols-[1fr_2fr] lg:gap-16`}>
             <div>
               <h2 id="faq-h" className="font-serif text-3xl font-medium tracking-tight text-ink sm:text-[40px] sm:leading-tight">
@@ -385,17 +392,19 @@ export default function Home() {
         </section>
 
         {/* Close */}
-        <section aria-labelledby="close-h" className="border-t border-line bg-sunk py-16 sm:py-20">
-          <div className={`${WRAP} flex flex-col gap-6 md:flex-row md:items-center md:justify-between`}>
+        <section aria-labelledby="close-h" className="pb-20 sm:pb-28">
+          <div className={`${WRAP}`}>
+           <div className="relative isolate flex flex-col gap-6 overflow-hidden rounded-[28px] bg-accent p-8 text-white shadow-copper sm:p-12 md:flex-row md:items-center md:justify-between">
             <div>
-              <h2 id="close-h" className="font-serif text-2xl font-medium tracking-tight text-ink sm:text-3xl">
+              <h2 id="close-h" className="font-serif text-3xl font-semibold tracking-[-0.02em] text-white sm:text-[40px]">
                 See November at the sample distillery
               </h2>
-              <p className="mt-2 text-ink-2">Sign in with an email code. The sample distillery is there before you set up your own.</p>
+              <p className="mt-2 text-white/80">Sign in with an email code. The sample distillery is there before you set up your own.</p>
             </div>
-            <Link href="/sign-in" className="btn-primary w-full shrink-0 px-6 text-[15px] md:w-auto">
-              Become a founding distillery
+            <Link href="/sign-in" className="btn min-h-12 w-full shrink-0 bg-white px-6 text-[15px] text-accent-2 shadow-[0_8px_20px_-8px_rgba(0,0,0,0.4)] hover:bg-paper md:w-auto">
+              Open the sample distillery
             </Link>
+           </div>
           </div>
         </section>
       </main>

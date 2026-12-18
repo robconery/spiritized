@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AppNav, type NavItem } from "@/components/app/nav";
 import { Switcher } from "@/components/app/switcher";
+import { Mark } from "@/components/site/icons";
 import { FACILITY_KINDS } from "@/core/plant/model";
 import { ROLES } from "@/core/tenancy/model";
 import { wire } from "@/wiring";
@@ -35,14 +36,15 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">
         Skip to content
       </a>
-      <header className="sticky top-0 z-20 border-b border-line bg-paper/95 backdrop-blur print:hidden">
+      <header className="sticky top-0 z-20 border-b border-line bg-paper/85 backdrop-blur-xl backdrop-saturate-150 print:hidden">
         <div className="mx-auto flex min-h-14 max-w-[1320px] flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 sm:px-6">
-          <Link href="/app" className="mr-1 flex items-center gap-2 font-semibold tracking-tight">
-            <span aria-hidden className="grid size-7 place-items-center rounded-md bg-char font-serif text-[13px] font-bold text-paper">
-              {app.appName.slice(0, 1)}
+          <Link href="/app" className="group mr-2 flex min-h-11 items-center gap-2.5 rounded-lg font-serif text-[17px] font-semibold tracking-[-0.01em]">
+            <span className="transition-transform duration-300 ease-[var(--ease-spring)] group-hover:-rotate-6 group-hover:scale-110">
+              <Mark size={28} />
             </span>
             <span className="hidden sm:inline">{app.appName}</span>
           </Link>
+          <span aria-hidden className="hidden h-5 w-px bg-line-2 sm:block" />
           {m.companies.length > 1 ? (
             <Switcher action={switchCompanyAction} name="orgId" value={m.org.id} label="Company" options={m.companies.map((c) => ({ value: c.org.id, label: c.org.name }))} />
           ) : (
@@ -57,7 +59,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               options={m.plant.facilities.map((f) => ({ value: f.id, label: `${f.name}${f.kind === "dsp" ? "" : ` (${FACILITY_KINDS[f.kind].toLowerCase()})`}` }))}
             />
           )}
-          {m.org.sample && <span className="rounded-full border border-dashed border-line-2 px-2.5 py-1 text-xs text-ink-3">Sample data</span>}
+          {m.org.sample && <span className="inline-flex items-center gap-1.5 rounded-full bg-spirit/15 px-2.5 py-1 text-xs font-medium text-warn">
+              <span aria-hidden className="size-1.5 rounded-full bg-spirit" />
+              Sample data
+            </span>}
           <div className="ml-auto flex items-center gap-1">
             <span className="hidden text-xs text-ink-3 md:inline">{ROLES[m.role].name}</span>
             <Link href="/help" className="btn-ghost min-h-10 px-3">
@@ -75,7 +80,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <AppNav items={items} mobile={mobile} />
           </div>
         </aside>
-        <main id="main" className="min-w-0">
+        <main id="main" className="rise min-w-0">
           {children}
         </main>
       </div>

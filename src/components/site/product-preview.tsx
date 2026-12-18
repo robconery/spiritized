@@ -43,20 +43,20 @@ function Agent({ icon: Icon, name }: { icon: typeof Reconcile; name: string }) {
 
 function Tag({ tone, children }: { tone: "exc" | "flag" | "draft"; children: React.ReactNode }) {
   const cls = {
-    exc: "bg-warn/10 text-warn",
+    exc: "bg-spirit/20 text-warn",
     flag: "bg-accent/10 text-accent-2",
     draft: "bg-sunk text-ink-3",
   }[tone];
-  return <span className={`rounded px-1.5 py-0.5 text-[10.5px] font-semibold tracking-[0.06em] uppercase ${cls}`}>{children}</span>;
+  return <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${cls}`}>{children}</span>;
 }
 
 function Actions() {
   return (
     <div className="mt-4 flex flex-wrap items-center gap-2">
-      <span className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-accent px-3.5 text-[13px] font-medium text-white">
+      <span className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent px-4 text-[13px] font-medium text-white shadow-copper">
         <Check size={12} /> Approve
       </span>
-      <span className="inline-flex h-9 items-center rounded-lg bg-card px-3.5 text-[13px] font-medium text-ink shadow-lift">Edit</span>
+      <span className="inline-flex h-9 items-center rounded-full bg-card px-4 text-[13px] font-medium text-ink shadow-lift">Edit</span>
       <span className="inline-flex h-9 items-center px-2 text-[13px] text-ink-3">Reject</span>
       <span className="ml-auto hidden text-xs text-ink-3 sm:inline">Nothing is posted until you approve.</span>
     </div>
@@ -79,7 +79,7 @@ export function ProductPreview() {
     <div
       role="img"
       aria-label={`${appName} agent inbox for November at a sample distillery: the Production, Storage and Processing balances in proof gallons, the taxpaid removals for the excise return, and four drafts from the Reconciler, Capture, Warehouse and Close agents, each waiting for the owner to approve, edit or reject it.`}
-      className="overflow-hidden rounded-2xl bg-paper text-left shadow-lift-hi select-none"
+      className="overflow-hidden rounded-[22px] bg-paper text-left shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_40px_80px_-30px_rgba(0,0,0,0.65),0_20px_40px_-20px_rgba(184,77,28,0.35)] select-none"
     >
       {/* App bar */}
       <div className="flex h-12 items-center gap-3 border-b border-line bg-paper px-4 sm:px-5">

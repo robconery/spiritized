@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Vessel } from "@/components/app/vessel";
 import { ActionForm, Submit } from "@/components/app/action-form";
 import { Empty, Field, PageHead, dayYear, pg } from "@/components/app/fields";
 import { ageLabel, barrelStates, monthLabel, monthOf, turningThisMonth } from "@/core/ledger/model";
@@ -106,7 +107,7 @@ export default async function Barrels({ searchParams }: { searchParams: Promise<
             <thead>
               <tr className="text-xs text-ink-3">
                 {["Barrel", "Spirit", "Filled", "Age", "Rack", "Entry proof", "Wine gal", "Proof", "PG", "Last gauge"].map((h, n) => (
-                  <th key={h} scope="col" className={`px-4 py-3 font-medium ${n >= 5 && n <= 8 ? "text-right" : ""}`}>
+                  <th key={h} scope="col" className={`px-3 py-3 font-medium whitespace-nowrap ${n >= 5 && n <= 8 ? "text-right" : ""}`}>
                     {h}
                   </th>
                 ))}
@@ -114,22 +115,31 @@ export default async function Barrels({ searchParams }: { searchParams: Promise<
             </thead>
             <tbody>
               {list.map((b) => (
-                <tr key={b.id} className="border-t border-line hover:bg-sunk/50">
-                  <td className="px-4 py-2.5">
-                    <Link href={`/app/barrels/${b.id}`} className="num font-semibold text-ink hover:text-accent">
+                <tr key={b.id} className="border-t border-line transition-colors hover:bg-spirit/[0.07] [&>td]:whitespace-nowrap">
+                  <td className="px-3 py-2.5 whitespace-nowrap">
+                    <Link href={`/app/barrels/${b.id}`} className="num inline-flex items-center gap-2.5 font-semibold text-ink hover:text-accent">
+                      <Vessel fill={b.sizeGal ? b.wineGallons / b.sizeGal : 0} className="h-6 w-2.5" />
                       {b.number}
                     </Link>
-                    {b.pendingGauge && <span className="ml-2 rounded-full bg-warn/15 px-1.5 py-0.5 text-[11px] font-semibold text-warn">Gauge waiting</span>}
+                    {b.pendingGauge && (
+                      <span title="Gauge waiting for approval" className="ml-2 inline-flex items-center gap-1 align-middle text-[11px] font-semibold text-warn">
+                        <span aria-hidden className="relative flex size-2">
+                          <span className="absolute inline-flex size-full animate-ping rounded-full bg-spirit opacity-60" />
+                          <span className="relative inline-flex size-2 rounded-full bg-spirit" />
+                        </span>
+                        <span className="sr-only">Gauge waiting</span>
+                      </span>
+                    )}
                   </td>
-                  <td className="px-4 py-2.5 text-ink-2">{b.spirit ?? "Empty"}</td>
-                  <td className="px-4 py-2.5 text-ink-2">{b.filledAt ? dayYear(b.filledAt) : "–"}</td>
-                  <td className="px-4 py-2.5">{b.filledAt ? ageLabel(b.ageDays) : "–"}</td>
-                  <td className="px-4 py-2.5 text-ink-2">{b.rack ?? "–"}</td>
-                  <td className="num px-4 py-2.5 text-right">{b.entryProof?.toFixed(1) ?? "–"}</td>
-                  <td className="num px-4 py-2.5 text-right">{b.wineGallons ? pg(b.wineGallons) : "–"}</td>
-                  <td className="num px-4 py-2.5 text-right">{b.proof ? b.proof.toFixed(1) : "–"}</td>
-                  <td className="num px-4 py-2.5 text-right font-medium">{b.proofGallons ? pg(b.proofGallons) : "–"}</td>
-                  <td className="px-4 py-2.5 text-ink-2">{b.lastGaugedAt ? dayYear(b.lastGaugedAt) : "Never"}</td>
+                  <td className="px-3 py-2.5 text-ink-2">{b.spirit ?? "Empty"}</td>
+                  <td className="px-3 py-2.5 text-ink-2">{b.filledAt ? dayYear(b.filledAt) : "–"}</td>
+                  <td className="px-3 py-2.5">{b.filledAt ? ageLabel(b.ageDays) : "–"}</td>
+                  <td className="px-3 py-2.5 text-ink-2">{b.rack ?? "–"}</td>
+                  <td className="num px-3 py-2.5 text-right">{b.entryProof?.toFixed(1) ?? "–"}</td>
+                  <td className="num px-3 py-2.5 text-right">{b.wineGallons ? pg(b.wineGallons) : "–"}</td>
+                  <td className="num px-3 py-2.5 text-right">{b.proof ? b.proof.toFixed(1) : "–"}</td>
+                  <td className="num px-3 py-2.5 text-right font-medium">{b.proofGallons ? pg(b.proofGallons) : "–"}</td>
+                  <td className="px-3 py-2.5 text-ink-2">{b.lastGaugedAt ? dayYear(b.lastGaugedAt) : "Never"}</td>
                 </tr>
               ))}
             </tbody>

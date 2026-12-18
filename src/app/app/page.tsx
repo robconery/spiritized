@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { DraftCard } from "@/components/app/draft-card";
-import { Empty, PageHead, pg, time } from "@/components/app/fields";
+import { PageHead, pg, time } from "@/components/app/fields";
 import { AccountFlow } from "@/components/app/flow";
 import { AGENTS, describe, workingMonth } from "@/core/agents/model";
 import { statusOf } from "@/core/close/model";
@@ -45,8 +45,12 @@ export default async function Inbox({ searchParams }: { searchParams: Promise<{ 
         }
       >
         {month && (
-          <div className="flex items-center gap-3 rounded-[14px] bg-card py-2.5 pr-4 pl-3 shadow-lift">
-            <span className={`num min-w-11 text-center text-[32px] leading-none font-semibold tracking-[-0.04em] ${days < 0 ? "text-bad" : days <= 7 ? "text-warn" : ""}`}>{Math.abs(days)}</span>
+          <div className="flex items-center gap-3 rounded-[18px] bg-card py-2.5 pr-5 pl-2.5 shadow-lift">
+            <span
+              className={`num grid size-12 place-items-center rounded-[13px] text-[26px] leading-none font-semibold tracking-[-0.04em] ${days < 0 ? "bg-bad/10 text-bad" : days <= 7 ? "bg-spirit/20 text-warn" : "bg-sunk text-ink"}`}
+            >
+              {Math.abs(days)}
+            </span>
             <span>
               <b className="block text-sm font-semibold">{days < 0 ? `day${days === -1 ? "" : "s"} past due` : `day${days === 1 ? "" : "s"} until reports are due`}</b>
               <span className="text-xs text-ink-3">TTB due {dueDate(month).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" })}</span>
@@ -61,14 +65,7 @@ export default async function Inbox({ searchParams }: { searchParams: Promise<{ 
         </div>
       )}
 
-      <p className="mt-4 flex items-start gap-2.5 rounded-[10px] bg-sunk px-4 py-2.5 text-[13px] text-ink-2">
-        <svg aria-hidden viewBox="0 0 24 24" className="mt-0.5 size-4 shrink-0 text-accent" fill="none" stroke="currentColor" strokeWidth={1.8}>
-          <path d="M12 3l8 4v5c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V7z" />
-        </svg>
-        <span>
-          <b className="font-semibold text-ink">Agents never file, pay or send.</b> They write drafts. You approve each one, and you file in Pay.gov.
-        </span>
-      </p>
+
 
       <div className="mt-8 grid grid-cols-[minmax(0,1fr)] items-start gap-8 xl:grid-cols-[minmax(0,1fr)_320px]">
         <section aria-labelledby="drafts">
@@ -115,17 +112,21 @@ export default async function Inbox({ searchParams }: { searchParams: Promise<{ 
               ))}
             </div>
           ) : !readyNow ? (
-            <Empty title="Nothing waiting">
-              The agents check again after every entry. Import point-of-sale sales or add a supplier invoice under{" "}
-              <Link className="text-accent underline-offset-2 hover:underline" href="/app/inputs">
-                Imports
-              </Link>
-              , or log work on the{" "}
-              <Link className="text-accent underline-offset-2 hover:underline" href="/app/floor">
-                floor
-              </Link>
-              .
-            </Empty>
+            <div className="card rise flex flex-col items-center px-6 py-12 text-center">
+              <span className="stamp stamp-land border-good text-lg text-good">All clear</span>
+              <p className="mt-6 font-serif text-2xl font-semibold tracking-[-0.015em]">Nothing waiting for you.</p>
+              <p className="mx-auto mt-2 max-w-md text-sm text-ink-2">
+                Every draft is decided. The only ones still working are the angels, taking their share from the rickhouse. The agents look again after every entry.
+              </p>
+              <div className="mt-6 flex flex-wrap justify-center gap-2">
+                <Link href="/app/floor" className="btn-secondary">
+                  Log work on the floor
+                </Link>
+                <Link href="/app/inputs" className="btn-ghost">
+                  Import sales or an invoice
+                </Link>
+              </div>
+            </div>
           ) : null}
         </section>
 
@@ -158,6 +159,7 @@ export default async function Inbox({ searchParams }: { searchParams: Promise<{ 
             <h2 id="agents-h" className="font-serif text-base font-semibold">
               The agents
             </h2>
+            <p className="mt-1 text-[13px] text-ink-3">They write drafts. They never file, pay or send.</p>
             <ul className="mt-3 space-y-3 text-sm">
               {Object.entries(AGENTS).map(([k, a]) => (
                 <li key={k}>

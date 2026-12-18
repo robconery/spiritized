@@ -21,7 +21,7 @@ export function Switcher({ action, name, value, options, label, hidden = [] }: {
         name={name}
         defaultValue={value}
         onChange={() => ref.current?.requestSubmit()}
-        className="min-h-10 max-w-[13rem] cursor-pointer truncate rounded-lg border border-line bg-card px-2.5 pr-7 text-sm font-medium text-ink hover:bg-sunk focus:border-accent focus:outline-none"
+        className="min-h-10 max-w-[13rem] cursor-pointer truncate rounded-full bg-card pr-8 pl-3.5 text-sm font-medium text-ink shadow-lift transition-shadow hover:shadow-lift-hi focus:outline-none"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>

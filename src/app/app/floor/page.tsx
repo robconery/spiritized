@@ -55,18 +55,18 @@ export default async function Floor() {
   );
 
   return (
-    <div className="-mx-4 -my-6 min-h-[calc(100dvh-3.5rem)] bg-char px-4 py-6 text-paper sm:-mx-6 sm:px-6 lg:mx-0 lg:my-0 lg:rounded-[18px] lg:p-8">
+    <div className="-mx-4 -my-6 min-h-[calc(100dvh-3.5rem)] bg-char px-4 py-6 text-paper shadow-[0_30px_60px_-30px_rgba(27,20,16,0.6)] sm:-mx-6 sm:px-6 lg:mx-0 lg:my-0 lg:rounded-[24px] lg:p-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="lbl text-paper/50">Floor · {f.name}</p>
-          <h1 className="mt-1 font-serif text-[30px] leading-tight font-semibold tracking-[-0.018em]">What&apos;s where</h1>
+          <h1 className="mt-1 font-serif text-[36px] leading-tight font-semibold">What&apos;s where</h1>
         </div>
         <form action="/app/barrels" className="flex gap-2">
           <label htmlFor="find" className="sr-only">
             Find a barrel
           </label>
           <input id="find" name="q" placeholder="Barrel number" className={`${darkField} w-40`} />
-          <button className="btn min-h-12 bg-white/10 px-4 text-paper hover:bg-white/15">Find</button>
+          <button className="btn min-h-12 bg-white/10 px-5 text-paper hover:bg-white/15">Find</button>
         </form>
       </div>
 
@@ -89,9 +89,12 @@ export default async function Floor() {
           {[...spirits, ...tanks].map((v) => (
             <VesselTile key={v.id} v={v} />
           ))}
-          <Link href="/app/barrels" className="rounded-[14px] bg-[#3a2a1c] p-4 ring-1 ring-white/10 transition-transform hover:-translate-y-0.5">
+          <Link
+            href="/app/barrels"
+            className="relative min-h-24 overflow-hidden rounded-[18px] bg-[#3b2a1c] sm:min-h-36 p-4 ring-1 ring-spirit/25 transition-[transform,box-shadow] duration-300 ease-[var(--ease-out-soft)] hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-16px_rgba(0,0,0,0.7)]"
+          >
             <p className="text-sm font-semibold">Rickhouse</p>
-            <p className="num mt-2 text-2xl font-semibold tracking-[-0.03em]">{pg(totalAgingPg, 1)}</p>
+            <p className="num mt-2 text-[28px] leading-tight font-semibold tracking-[-0.035em] text-spirit">{pg(totalAgingPg, 1)}</p>
             <p className="text-sm text-paper/60">
               PG in {aging.length} barrels · {empty.length} empty
             </p>
@@ -488,8 +491,12 @@ function VesselTile({ v }: { v: VesselStatus }) {
   const fill = v.capacityGal ? Math.min(100, ((v.batch ? v.batch.gallons : v.wineGallons) / v.capacityGal) * 100) : 0;
   const last = v.batch?.readings[0];
   return (
-    <Link href={`/app/floor/${v.id}`} className="group relative overflow-hidden rounded-[14px] bg-white/[0.06] p-4 ring-1 ring-white/10 transition-transform hover:-translate-y-0.5">
-      <div aria-hidden className="absolute inset-x-0 bottom-0 bg-accent/20 transition-[height]" style={{ height: `${fill}%` }} />
+    <Link
+      href={`/app/floor/${v.id}`}
+      className="group relative min-h-24 overflow-hidden sm:min-h-36 rounded-[18px] bg-white/[0.05] p-4 pb-9 ring-1 ring-white/10 transition-[transform,box-shadow,background-color] duration-300 ease-[var(--ease-out-soft)] hover:-translate-y-0.5 hover:bg-white/[0.08] hover:shadow-[0_18px_40px_-16px_rgba(0,0,0,0.7)]"
+    >
+      {fill > 0 && <div aria-hidden className={`liquid ${v.batch ? "opacity-25" : "opacity-35"} transition-opacity group-hover:opacity-45`} style={{ ["--fill" as string]: `${Math.max(fill, 6)}%` }} />}
+      {fill > 0 && <span aria-hidden className="num absolute right-4 bottom-3 text-xs font-medium text-paper/60">{Math.round(fill)}% full</span>}
       <div className="relative">
         <div className="flex items-baseline justify-between gap-2">
           <p className="text-sm font-semibold">{v.name}</p>
@@ -507,7 +514,7 @@ function VesselTile({ v }: { v: VesselStatus }) {
           </>
         ) : v.wineGallons > 0.05 ? (
           <>
-            <p className="num mt-2 text-2xl font-semibold tracking-[-0.03em]">{pg(v.proofGallons, 1)}</p>
+            <p className="num mt-2 text-[28px] leading-tight font-semibold tracking-[-0.035em]">{pg(v.proofGallons, 1)}</p>
             <p className="num text-sm text-paper/65">
               PG · {pg(v.wineGallons, 1)} wg at {v.proof.toFixed(1)}
             </p>
