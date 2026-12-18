@@ -29,7 +29,7 @@ const COLUMNS = [
   },
 ] as const;
 
-export const CONTACT_EMAIL = "hello@proofline.example";
+export const CONTACT_EMAIL = "rob@bigwave.style";
 
 /** Big Wave's own colours, kept to the band that carries its name (D-024). */
 const BW = { black: "#000000", cream: "#FBEFDC", orange: "#C9573A" };

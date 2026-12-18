@@ -230,3 +230,9 @@ Append-only. Newest at the bottom.
 **Alternatives:** Keeping practice mode as a demo (rejected by Rob: no Ask without AI). Counting AI per company instead of per person (rejected: a floor worker with no key and no assistant of their own still has nothing). Remembering the tour in the browser only (rejected: it would replay on every new device).
 **Open:** The help panel and Help page email address is still the placeholder hello@proofline.example (Rob to choose the real one).
 **Touches:** src/core/ai/model.ts, src/core/account/{ports,queries,commands}.ts, src/adapters/d1/users.ts, src/adapters/ai/practice-chat.ts (deleted), src/db/schema.ts, migrations/0005_tour.sql, src/wiring.ts, src/app/lib/ai.ts, src/components/app/guide.tsx, src/app/app/layout.tsx, src/app/app/actions.ts, src/app/app/ask/, src/app/app/connect/page.tsx, src/app/welcome/page.tsx, src/app/help/page.tsx, src/app/page.tsx
+
+## D-036 · 2026-12-18 · feature
+**Status:** accepted
+**Decision:** The contact and help email across the site (footer, Help page, About, the Help panel) is rob@bigwave.style, replacing the hello@proofline.example placeholder. Closes D-035's open item.
+**Why:** Rob on Dec 18 picked it; it is the address Proofline already sends email from.
+**Touches:** src/components/site/site-footer.tsx

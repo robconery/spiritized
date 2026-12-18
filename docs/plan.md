@@ -182,7 +182,7 @@ Status: todo
 - [x] P-156 · First-run walkthrough: six illustrated cards, remembered per person, reopen from Help or /app?tour=1 · done (→ D-035)
   - Given someone who has never finished the tour, when they reach the app, then it opens; given they finished or skipped it, when they come back, then it doesn't.
 - [x] P-157 · Help button in the corner of every app page: tour, guide, hook up your AI, email · done (→ D-035)
-- [ ] P-158 · Real support email in place of hello@proofline.example · blocked (Rob picks the address)
+- [x] P-158 · Real support email (rob@bigwave.style) in place of hello@proofline.example · done (→ D-036)
 
 ## Sprint 14: Admin, export, API and self-serve
 Goal: the product stands on its own for founding distilleries two to ten. → F15
