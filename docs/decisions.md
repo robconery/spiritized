@@ -203,3 +203,10 @@ Append-only. Newest at the bottom.
 **Why:** Rob on Dec 18: set the pricing up in Stripe under the name Proofline, in the Big Wave account.
 **Alternatives:** Test prices in the SevenFigs test account (wrong account; would be remade before launch).
 **Touches:** Stripe (Big Wave), .dev.vars (local, not committed), src/billing/plans.ts (unchanged)
+
+## D-033 · 2026-12-18 · deploy
+**Status:** accepted
+**Decision:** First production deploy, on Rob's go: Worker `proofline` at https://proofline.redfour.workers.dev on Rob's Cloudflare account (redfour subdomain), with D1 `proofline` (migrations 0000 to 0004 applied) and R2 `proofline-files`. Secrets set from a one-off file that was then deleted: new auth and AI-key secrets, Resend sending as Rob Conery <rob@bigwave.style> (domain verified), Google sign-in, Stripe live (Big Wave, D-032) with a webhook endpoint for subscription created, updated and deleted (we_1Uo7qT2AbNLy7HImJOypSV9a). ANTHROPIC_API_KEY is blank, so Ask runs in practice mode until a company connects its own key. Checked live: pages, assets and OAuth metadata answer 200, the webhook refuses unsigned calls, and a sign-in code was delivered.
+**Open:** Google redirect https://proofline.redfour.workers.dev/api/auth/callback/google must be added in Google Cloud; a custom domain later means updating BETTER_AUTH_URL, the Google redirect and the Stripe webhook URL; the footer still shows hello@proofline.example and the prices are still D-018 proposals.
+**Why:** Rob on Dec 18: "Configure Cloudflare. Go ahead and deploy it."
+**Touches:** Cloudflare, Stripe (Big Wave), Resend
