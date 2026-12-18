@@ -32,7 +32,7 @@ const COLUMNS = [
 export const CONTACT_EMAIL = "hello@proofline.example";
 
 /** Big Wave's own colours, kept to the band that carries its name (D-024). */
-const BW = { green: "#0E4633", cream: "#FBEFDC", orange: "#C9573A" };
+const BW = { black: "#000000", cream: "#FBEFDC", orange: "#C9573A" };
 
 /** The public pages' footer: Proofline's links, then the Big Wave band. */
 export function SiteFooter() {
@@ -88,7 +88,7 @@ export function SiteFooter() {
         </div>
       </div>
 
-      <div style={{ background: BW.green, color: BW.cream }}>
+      <div style={{ background: BW.black, color: BW.cream }}>
         <a
           href="https://bigwave.style"
           className="group mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-6 sm:px-8"
