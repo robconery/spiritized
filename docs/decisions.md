@@ -156,3 +156,17 @@ Append-only. Newest at the bottom.
 **Why:** Rob on Dec 18: the look and feel were "mid" and should feel "lickable".
 **Also:** Approve lands an "Approved" stamp on the draft card at once; an empty inbox shows an "All clear" stamp; the 6-digit sign-in code signs in as soon as it is typed or pasted; the "Agents never file" banner moved from the top of the inbox into the agents card. Design system notes in `.interface-design/system.md`.
 **Touches:** src/app/globals.css, src/components/app/vessel.tsx, src/components/app/*, src/components/site/*, src/app/page.tsx, src/app/sign-in/, src/app/app/{layout,page,floor,barrels}, public/favicon.svg, package.json
+
+## D-026 · 2026-12-18 · feature
+**Status:** accepted
+**Decision:** Ask, a chat screen at `/app/ask`, lets people "chat with their distillery". It reuses the MCP server's tools (D-021) so answers come from the ledger and run as the person asking, with their role. Read-only tools run by themselves; any tool that changes something comes back as a card with a Post button, and only the tap posts it (as the person), with Undo after. The model is Claude Opus 5.5 over the Messages API with the official SDK, streamed as newline-delimited JSON from a route handler, effort low (lookups, someone waiting on a phone), server-side refusal fallback on, tools and standing instructions cached. With no `ANTHROPIC_API_KEY` a practice stand-in (Null Object) answers simple questions by keyword and turns readings into cards, through the same loop. History lives in the browser, text only; each question is a fresh model conversation that gets the last 16 lines. Ask sits third in the side nav and in the middle of the phone bar.
+**Why:** Rob on Dec 18: "is there a way we could have Grant chat with his distillery?" An MCP connector needs Claude or ChatGPT set up; Ask works the moment someone signs in, on the floor phone.
+**Alternatives:** Only the MCP connector (needs an outside assistant). Letting the model post directly (breaks "agents propose, people approve"). Storing conversations in D1 (not needed yet). A server action instead of a route (cannot stream).
+**Touches:** src/core/chat/, src/adapters/ai/, src/app/lib/chat/run.ts, src/app/lib/mcp/server.ts (callTool), src/app/lib/mcp/context.ts, src/app/app/ask/, src/app/app/layout.tsx, src/components/app/nav.tsx, cloudflare.config.ts, .dev.vars.example, docs/guides/ask.md
+
+## D-027 · 2026-12-18 · feature
+**Status:** accepted
+**Decision:** Product-design pass on Ask. Added: starter questions written from the distillery's own tanks and drafts; speech that asks as soon as you stop talking; the conversation kept on the device until New question. Also: a small gauge on each lookup chip fills when the lookup returns; posted cards get the Posted stamp; the greeting uses the person's first name and the Hawaiʻi time of day. Cut: a conversation list, a model picker and any settings; a Send tap after speaking; Invoices from the phone bar (owners get Close, desk roles keep Invoices or Ledger; everything stays in the side nav on a desk).
+**Why:** Grant asks from the floor with busy hands; the first screen should already show what it can answer about his tanks.
+**Touches:** src/app/app/ask/, src/core/chat/model.ts, src/app/app/layout.tsx
+

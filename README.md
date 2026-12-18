@@ -98,6 +98,7 @@ More: [the idea pipeline](docs/guides/idea-pipeline.md) · [building with Claude
 | [Email with Resend](docs/guides/email.md) | Send sign-in codes for real |
 | [GitHub and Google sign-in](docs/guides/oauth.md) | Add the social sign-in buttons |
 | [Billing with Stripe](docs/guides/billing.md) | Plans, checkout, the portal, the webhook, and adding a plan |
+| [Ask: chat with your distillery](docs/guides/ask.md) | Turn on Claude for the in-app chat |
 | [Files and uploads](docs/guides/storage.md) | Store uploads in R2 and serve them from `/files` |
 | [Deploy to Cloudflare](docs/guides/deploy.md) | First deploy, secrets, migrations and a custom domain |
 | [How the code is built](docs/guides/architecture.md) | Core, adapters, wiring, and where a new feature goes |

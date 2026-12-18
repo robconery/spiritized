@@ -149,6 +149,18 @@ Reconciler (POS to stock, counts to stock, product to accounting), Close (runs t
 - Given an agent, when it acts, then it never files, pays, sends, or posts to a closed period.
 - Given a number in an agent's answer, when shown, then it came from a ledger query, not model arithmetic.
 
+**Ask: chat with your distillery (D-026).** A chat screen in the app where anyone in the company asks in plain words ("what's in FV-3?", "which barrels turn two this month?") and gets an answer from the ledger. It uses the same tools as the MCP server, run as the person asking, with their role.
+- Given a question, when it is answered, then every lookup it made shows as a chip above the answer, and every number comes from one of those lookups.
+- Given a question that would change something ("log FV-2 at 1.010"), when it is answered, then nothing is posted; the change shows as a card with the facts in the distillery's words and a Post button, and posts as the person only when they tap it.
+- Given a posted card, when the person taps Undo, then each entry it made is reversed and both stay in the ledger.
+- Given no Claude key, when someone asks, then a practice mode answers questions about tanks, barrels, drafts, the month, invoices and bottles, and turns a spoken or typed reading into a card.
+- ✨ Delight: The empty screen offers four questions written from this distillery's own tanks and drafts ("How's FV-4 doing?"), not generic examples.
+  - Given a fermenter on day 6 and three drafts waiting, when Ask opens, then the first question names that fermenter and one names the three drafts.
+- ✨ Delight: Speak a question or a reading and it is asked as soon as you stop talking, for wet or gloved hands on the floor.
+  - Given a phone that supports speech, when Grant says "FV-2, gravity 1.010, 82 degrees", then a card to log that reading appears without a tap on Send.
+- ✨ Delight: The conversation stays on the device until "New question", so a half-finished thread survives a pocketed phone.
+  - Given a conversation, when the page is reloaded, then it is still there, with posted cards still showing Posted.
+
 ### F15. Admin, export and API
 - Roles, unlimited users, audit log of every write and export.
 - Given any plan, when the owner requests an export, then the full event log and every projection download as CSV or JSON, also for 12 months after cancelling.
@@ -165,6 +177,7 @@ The beer production model and the 5130.9 and beer excise forms on the same ledge
 - **Sales**: accounts, orders, pick list, invoices; distributor portal.
 - **Sync status**: every QuickBooks and Square item with its state.
 - **Agent inbox**: drafts to approve.
+- **Ask**: chat with the distillery's records; changes come back as cards to tap (D-026). In the middle of the phone bar.
 - Interaction reference: the brewery prototypes in `docs/ideas/ekos-replacement/*/prototype/index.html` (floor app, traced lines, agent drafts).
 
 ## Data kept

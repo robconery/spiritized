@@ -160,6 +160,15 @@ Status: todo
 - [x] P-122 · Close agent: runs the checklist and explains flagged lines · done
 - [ ] P-123 · Capture: supplier invoice PDFs and speech into draft events · doing (typed supplier invoices; no PDFs)
   - Given an agent, when it acts, then it writes a draft and never files, pays, sends or posts to a closed period.
+- [x] P-143 · Ask: chat with your distillery over the MCP tools, streamed, Claude Opus 5.5 · done (→ D-026)
+  - Given a question, when answered, then each lookup shows as a chip and numbers come from those lookups.
+- [x] P-144 · Ask: changes come back as cards; Post runs them as the person, Undo reverses them · done (→ D-026)
+  - Given a card, when nobody taps Post, then nothing is in the ledger.
+- [x] P-145 · Ask: practice mode with no Claude key (keyword lookups, spoken readings to cards) · done (→ D-026)
+- [x] P-146 · ✨ Ask: starter questions written from this distillery's tanks and drafts · done (→ D-027)
+- [x] P-147 · ✨ Ask: speak and it asks when you stop talking · done (→ D-027)
+- [x] P-148 · ✨ Ask: the conversation stays on the device until New question · done (→ D-027)
+- [ ] P-149 · Ask: add `ANTHROPIC_API_KEY` in production and try it with Grant · blocked (Rob's key)
 
 ## Sprint 14: Admin, export, API and self-serve
 Goal: the product stands on its own for founding distilleries two to ten. → F15
