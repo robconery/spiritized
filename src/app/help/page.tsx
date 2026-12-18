@@ -16,6 +16,7 @@ const SECTIONS = [
   { id: "closing", title: "Closing the month" },
   { id: "importing", title: "Importing data" },
   { id: "bookkeepers", title: "Bookkeepers" },
+  { id: "connect", title: "Connect Claude or ChatGPT" },
   { id: "billing", title: "Billing" },
   { id: "your-data", title: "Your data" },
   { id: "faq", title: "FAQ" },
@@ -237,6 +238,17 @@ export default function HelpPage() {
           <p>
             A bookkeeper signs in once and sees every distillery they serve, each with its month&apos;s state and the drafts waiting. Open one to work
             in it. Every founding membership includes a free seat for your outside bookkeeper.
+          </p>
+
+          <h2 id="connect">Connect Claude or ChatGPT</h2>
+          <p>
+            You can ask Claude or ChatGPT what&apos;s in a tank, log a reading or approve the month&apos;s drafts. In {appName}, open{" "}
+            <b>Connect</b> and copy your address. In Claude, go to Settings, then Connectors, add a custom connector and paste it. In ChatGPT, go to
+            Settings, then Apps &amp; Connectors, and create one with OAuth. Either one sends you to {appName} to sign in and pick your company.
+          </p>
+          <p>
+            The assistant works as you, with your role. It can&apos;t file with TTB, pay anything or send email, and every entry it makes shows your
+            name in the ledger. Disconnect it any time from the Connect page.
           </p>
 
           <h2 id="billing">Billing</h2>

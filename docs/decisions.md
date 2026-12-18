@@ -143,3 +143,9 @@ Append-only. Newest at the bottom.
 **Decision:** The product is named Proofline (from names.md; trademark still unchecked). APP_NAME defaults to Proofline; the Worker, D1 database and R2 bucket are named proofline and proofline-files.
 **Why:** Rob picked it on Dec 18.
 **Touches:** src/adapters/env.ts, cloudflare.config.ts, .dev.vars.example
+
+## D-024 · 2026-12-18 · feature
+**Status:** accepted
+**Decision:** The public footer has Product, Company and Legal columns, then a band in Big Wave's own colours (green #0E4633, cream #FBEFDC, orange #C9573A, Fraunces) that reads "A Big Wave property · Big Wave Innovations" and links to bigwave.style. Copyright is Big Wave Innovations. The rest of the site keeps Proofline's look.
+**Why:** Rob on Dec 18: a nice footer with his bigwave.style branding.
+**Touches:** src/components/site/site-footer.tsx, public/brand/bigwave.png, src/app/help/page.tsx
