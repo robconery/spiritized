@@ -1,5 +1,5 @@
 import { wire } from "@/wiring";
-import { Barrel, Bottle, Calendar, Check, Chevron, Doc, Lock, Mark, Reconcile, Still, Taxpaid } from "./icons";
+import { Barrel, Bottle, Calendar, Check, Chevron, Doc, Lock, Logo, Reconcile, Still, Taxpaid } from "./icons";
 
 /*
   A static rendering of the agent inbox, the app's core screen, with the sample
@@ -83,8 +83,7 @@ export function ProductPreview() {
     >
       {/* App bar */}
       <div className="flex h-12 items-center gap-3 border-b border-line bg-paper px-4 sm:px-5">
-        <Mark size={20} />
-        <span className="text-sm font-semibold text-ink">{appName}</span>
+        <Logo height={30} alt="" />
         <span className="ml-2 hidden rounded-lg bg-sunk p-0.5 text-xs sm:flex">
           <span className="rounded-md bg-card px-2.5 py-1 font-medium text-ink shadow-lift">Owner</span>
           <span className="px-2.5 py-1 text-ink-3">Bookkeeper</span>

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getUser } from "@/app/lib/session";
 import { wire } from "@/wiring";
-import { Mark } from "./icons";
+import { Logo } from "./icons";
 import { MobileMenu } from "./mobile-menu";
 
 const NAV = [
@@ -27,11 +27,8 @@ export async function SiteHeader({ tone = "light" }: { tone?: "light" | "dark" }
         Skip to content
       </a>
       <div className="relative mx-auto flex h-16 max-w-6xl items-center gap-6 px-5 sm:px-8">
-        <Link href="/" className={`group -ml-2 flex min-h-11 items-center gap-2.5 rounded-lg px-2 font-serif text-lg font-semibold tracking-tight ${dark ? "text-paper" : "text-ink"}`}>
-          <span className="transition-transform duration-300 ease-[var(--ease-spring)] group-hover:-rotate-6 group-hover:scale-110">
-            <Mark size={26} />
-          </span>
-          {appName}
+        <Link href="/" className="-ml-2 flex min-h-11 items-center rounded-lg px-2">
+          <Logo height={46} tone={dark ? "dark" : "light"} alt={appName} />
         </Link>
         <nav aria-label="Main" className="hidden flex-1 items-center gap-1 md:flex">
           {NAV.map((item) => (

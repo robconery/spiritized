@@ -20,24 +20,15 @@ function Svg({ className, size = 16, children, stroke = 1.8 }: IconProps & { chi
   );
 }
 
-/** The app mark: a ledger page with a copper dot. */
-export function Mark({ size = 24 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <defs>
-        <clipPath id="pl-mark">
-          <rect x="1" y="1" width="22" height="22" rx="6.5" />
-        </clipPath>
-      </defs>
-      <g clipPath="url(#pl-mark)">
-        <rect x="1" y="1" width="22" height="22" fill="#1b1410" />
-        <path d="M1 14.2c3.2-1.6 6.4-1.6 9.6 0s6.4 1.6 9.6 0 2.8-.8 2.8-.8V23H1z" fill="#e9a43c" />
-        <path d="M1 16.4c3.2-1.6 6.4-1.6 9.6 0s6.4 1.6 9.6 0 2.8-.8 2.8-.8V23H1z" fill="#c97c18" opacity=".55" />
-      </g>
-      <rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="none" stroke="#fff" strokeOpacity=".14" />
-      <path d="M5.5 9.5h13" stroke="#fbefdc" strokeWidth="1.7" strokeLinecap="round" />
-    </svg>
-  );
+/** The Proofline mark: a round glass with copper spirit at its proof line. `tone` is the ground it sits on. */
+export function Mark({ size = 24, tone = "light" }: { size?: number; tone?: "light" | "dark" }) {
+  return <img src={`/brand/proofline-mark-${tone}.webp`} alt="" aria-hidden="true" width={size} height={size} className="shrink-0" style={{ width: size, height: size }} />;
+}
+
+/** The Proofline logo (mark and wordmark). `height` in px; the width follows (about 3.4 to 1). */
+export function Logo({ height = 32, tone = "light", alt = "Proofline" }: { height?: number; tone?: "light" | "dark"; alt?: string }) {
+  const width = Math.round(height * (640 / 190));
+  return <img src={`/brand/proofline-logo-${tone}.webp`} alt={alt} width={width} height={height} className="shrink-0" style={{ width, height }} />;
 }
 
 export const Still = (p: IconProps) => (

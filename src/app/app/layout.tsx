@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { AppNav, type NavItem } from "@/components/app/nav";
 import { Switcher } from "@/components/app/switcher";
-import { Mark } from "@/components/site/icons";
+import { Logo, Mark } from "@/components/site/icons";
 import { FACILITY_KINDS } from "@/core/plant/model";
 import { ROLES } from "@/core/tenancy/model";
 import { wire } from "@/wiring";
@@ -40,11 +40,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </a>
       <header className="sticky top-0 z-20 border-b border-line bg-paper/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl backdrop-saturate-150 print:hidden">
         <div className="mx-auto flex min-h-14 max-w-[1320px] items-center gap-2 px-4 py-2 sm:gap-3 sm:px-6">
-          <Link href="/app" aria-label={`${app.appName} inbox`} className="group flex min-h-11 shrink-0 items-center gap-2.5 rounded-lg font-serif text-[17px] font-semibold tracking-[-0.01em] sm:mr-2">
-            <span className="transition-transform duration-300 ease-[var(--ease-spring)] group-hover:-rotate-6 group-hover:scale-110">
-              <Mark size={28} />
+          <Link href="/app" aria-label={`${app.appName} inbox`} className="flex min-h-11 shrink-0 items-center rounded-lg sm:mr-2">
+            <span className="sm:hidden">
+              <Mark size={30} />
             </span>
-            <span className="hidden sm:inline">{app.appName}</span>
+            <span className="hidden sm:inline-flex">
+              <Logo height={40} alt="" />
+            </span>
           </Link>
           <span aria-hidden className="hidden h-5 w-px bg-line-2 sm:block" />
           {m.companies.length > 1 ? (

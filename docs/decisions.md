@@ -190,3 +190,9 @@ Append-only. Newest at the bottom.
 **Decision:** The Big Wave band at the foot of the site is black (#000) and shows Big Wave's own reversed logo (orange wave, cream type) at 150–160px wide, from the Big Wave agent's brand files, with "A Big Wave property" and Big Wave's tagline "Bringing AI to Hawaii businesses" linking to bigwave.style. Replaces the green band and the round 180px image from D-024. Big Wave's rules: no dark green on black, orange or cream only, logo at least 140px wide.
 **Why:** Rob on Dec 18: make the Big Wave footer black, with the logo and icon from Big Wave.
 **Touches:** src/components/site/site-footer.tsx, public/brand/
+
+## D-031 · 2026-12-18 · design
+**Status:** accepted
+**Decision:** Rob's own Proofline artwork replaces the drawn mark: the round glass with copper spirit at its proof line (icon) and the horizontal logo with the spaced "Proofline" wordmark, from his Drive (Shots). Trimmed and resized from 2048–2720px PNGs to small WebP files in `public/brand/` (light ground: navy line and type as drawn; dark ground: navy turned cream #FBEFDC). `Mark` (icon) and `Logo` in `src/components/site/icons.tsx` draw them. The logo leads the site header (46px), footer (54px), sign-in and the desktop app header (40px); the icon alone is the app header on phones, the favicon (64px PNG) and the home-screen icons (180, 192, 512px on limestone). The old favicon.svg is gone.
+**Why:** Rob on Dec 18: use his icon and logo files.
+**Touches:** public/brand/, public/favicon.png, public/apple-touch-icon.png, public/icon-192.png, public/icon-512.png, src/components/site/icons.tsx, src/components/site/site-header.tsx, src/components/site/site-footer.tsx, src/components/site/product-preview.tsx, src/app/sign-in/page.tsx, src/app/app/layout.tsx, src/app/layout.tsx

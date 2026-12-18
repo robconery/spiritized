@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { wire } from "@/wiring";
-import { Mark } from "./icons";
+import { Logo } from "./icons";
 
 const COLUMNS = [
   {
@@ -42,12 +42,7 @@ export function SiteFooter() {
       <div className="bg-char text-paper">
         <div className="mx-auto grid max-w-6xl gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[1.3fr_2fr]">
           <div>
-            <div className="flex items-center gap-2.5 font-serif text-xl font-semibold">
-              <span className="inline-flex rounded-[7px] ring-1 ring-paper/30">
-                <Mark size={28} />
-              </span>
-              {appName}
-            </div>
+            <Logo height={54} tone="dark" alt={appName} />
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-paper/70">
               The back office for US craft distilleries. Grant logs the floor from his phone, the agents draft the month, and you approve every draft before anything is filed.
             </p>

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Vessel } from "@/components/app/vessel";
-import { Mark } from "@/components/site/icons";
+import { Logo } from "@/components/site/icons";
 import { wire } from "@/wiring";
 import { getUser } from "../lib/session";
 import { SignInForm } from "./sign-in-form";
@@ -17,9 +17,8 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
     <main className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
       <section aria-hidden className="relative isolate hidden overflow-hidden bg-char p-12 text-paper lg:flex lg:flex-col">
         <div className="hero-glow absolute inset-0 -z-10" />
-        <Link href="/" tabIndex={-1} className="flex items-center gap-2.5 font-serif text-xl font-semibold">
-          <Mark size={30} />
-          {appName}
+        <Link href="/" tabIndex={-1} className="flex items-center">
+          <Logo height={54} tone="dark" alt={appName} />
         </Link>
         <div className="mt-auto">
           <div className="flex h-56 items-end gap-4">
@@ -33,9 +32,8 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
       </section>
       <section className="grid place-items-center px-5 py-12">
         <div className="rise w-full max-w-sm">
-          <Link href="/" className="mb-10 flex items-center justify-center gap-2.5 font-serif text-xl font-semibold tracking-tight lg:hidden">
-            <Mark size={28} />
-            {appName}
+          <Link href="/" className="mb-10 flex items-center justify-center lg:hidden">
+            <Logo height={50} alt={appName} />
           </Link>
           <h1 className="font-serif text-[34px] leading-tight font-semibold tracking-[-0.025em]">Sign in</h1>
           <p className="mt-2 text-ink-2">New here? Signing in makes your account, and the sample distillery is ready to explore.</p>
