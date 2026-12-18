@@ -3,7 +3,7 @@ import { publicKey, publicUrl, sniffImage } from "../files/model";
 import type { FileWriter } from "../files/ports";
 import type { Clock } from "../shared/ports";
 import { avatarPath, cleanName, InvalidAvatar, InvalidName, MAX_AVATAR_BYTES } from "./model";
-import type { Users } from "./ports";
+import type { TourLog, Users } from "./ports";
 
 /** Saves a tidy display name. Throws InvalidName when there is nothing usable in it. */
 export class RenameUser {
@@ -55,5 +55,14 @@ export class DeleteAccount {
     const picture = publicKey(avatarPath(input.userId));
     if (picture) await this.d.files.remove(picture);
     await this.d.users.delete(input.userId);
+  }
+}
+
+/** Marks the first-run walkthrough done for this person, so it doesn't open by itself again (D-035). */
+export class FinishTour {
+  constructor(private readonly d: { tours: TourLog; clock: Clock }) {}
+
+  async execute(input: { userId: string }): Promise<void> {
+    await this.d.tours.finish(input.userId, this.d.clock.now());
   }
 }

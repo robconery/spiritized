@@ -153,7 +153,7 @@ Reconciler (POS to stock, counts to stock, product to accounting), Close (runs t
 - Given a question, when it is answered, then every lookup it made shows as a chip above the answer, and every number comes from one of those lookups.
 - Given a question that would change something ("log FV-2 at 1.010"), when it is answered, then nothing is posted; the change shows as a card with the facts in the distillery's words and a Post button, and posts as the person only when they tap it.
 - Given a posted card, when the person taps Undo, then each entry it made is reversed and both stay in the ledger.
-- Given no Claude key, when someone asks, then a practice mode answers questions about tanks, barrels, drafts, the month, invoices and bottles, and turns a spoken or typed reading into a card.
+- Given a company with no AI key, when anyone opens the app, then Ask does not appear anywhere and /app/ask goes to Connect AI (D-035).
 - ✨ Delight: The empty screen offers four questions written from this distillery's own tanks and drafts ("How's FV-4 doing?"), not generic examples.
   - Given a fermenter on day 6 and three drafts waiting, when Ask opens, then the first question names that fermenter and one names the three drafts.
 - ✨ Delight: Speak a question or a reading and it is asked as soon as you stop talking, for wet or gloved hands on the floor.
@@ -166,6 +166,13 @@ Reconciler (POS to stock, counts to stock, product to accounting), Close (runs t
 - Given a company with a connected key, when anyone asks, then Ask answers with that provider and the badge names it.
 - Given a Claude key pasted into the ChatGPT box, when connected, then it is refused before any call.
 - Given a stored key, when the database is read, then only a sealed value and the last four characters are there.
+
+**Made for your AI, with a walkthrough and help always in reach (D-035).** Proofline is run by talking to an AI assistant. Until a person has AI hooked up (Ask on the company's key, or their own assistant connected with the connector), every app page says Proofline won't work the way it's meant to and links to Connect AI, where the connector comes first. New people get a short illustrated walkthrough, and a Help button sits in the corner of every page.
+- Given someone with no AI, when they open any app page except Connect AI, then a banner says Proofline won't work as intended until they hook up their AI, with a button to Connect AI.
+- Given someone whose assistant signed in with the connector, when they open the app, then the banner is gone.
+- Given someone who has never finished the walkthrough, when they first reach the app, then it opens; when they finish or skip it, then it does not open by itself again, on any device.
+- Given any app page, when someone taps Help in the corner, then they can take the tour again, read the guide, hook up their AI (until they have) or email a person.
+- ✨ Delight: The walkthrough knows where you are: in the sample distillery it says everything is made up and safe to poke at, and once your AI is connected its AI card says so instead of asking.
 
 ### F15. Admin, export and API
 - Roles, unlimited users, audit log of every write and export.
@@ -183,7 +190,8 @@ The beer production model and the 5130.9 and beer excise forms on the same ledge
 - **Sales**: accounts, orders, pick list, invoices; distributor portal.
 - **Sync status**: every QuickBooks and Square item with its state.
 - **Agent inbox**: drafts to approve.
-- **Ask**: chat with the distillery's records; changes come back as cards to tap (D-026). In the middle of the phone bar.
+- **Ask**: chat with the distillery's records; changes come back as cards to tap (D-026). In the middle of the phone bar, only once the company has AI connected; until then that place is Add AI (D-035).
+- **Walkthrough and Help**: six cards on first visit; a Help button in the corner of every app page (D-035).
 - Interaction reference: the brewery prototypes in `docs/ideas/ekos-replacement/*/prototype/index.html` (floor app, traced lines, agent drafts).
 
 ## Data kept

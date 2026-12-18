@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { aSubscription, FakeFiles, FakeGateway, FakeSubscriptions, FakeUsers, FixedClock } from "../testing/fakes";
-import { DeleteAccount, RenameUser, SetAvatar } from "./commands";
+import { DeleteAccount, FinishTour, RenameUser, SetAvatar } from "./commands";
 import { InvalidAvatar, InvalidName, MAX_AVATAR_BYTES } from "./model";
+import type { TourLog } from "./ports";
 
 describe("deleting an account", () => {
   describe("given a live subscription", () => {
@@ -91,6 +92,18 @@ describe("setting a profile picture", () => {
   describe("given a user id that is not a safe file name", () => {
     it("refuses it", async () => {
       await expect(setup().cmd.execute({ userId: "../u1", body: png() })).rejects.toBeInstanceOf(InvalidAvatar);
+    });
+  });
+});
+
+describe("finishing the walkthrough", () => {
+  describe("given someone who just went through it", () => {
+    const finished: { userId: string; at: Date }[] = [];
+    const tours: TourLog = { finish: async (userId, at) => void finished.push({ userId, at }) };
+    const at = new Date("2026-12-18T20:00:00Z");
+    it("remembers them with the time they finished", async () => {
+      await new FinishTour({ tours, clock: { now: () => at } }).execute({ userId: "u1" });
+      expect(finished).toEqual([{ userId: "u1", at }]);
     });
   });
 });

@@ -5,3 +5,8 @@ export interface Users {
   /** Removes the user and, by cascade, their sessions, logins and subscription row. */
   delete(userId: string): Promise<void>;
 }
+
+/** Remembers that someone finished (or skipped) the first-run walkthrough (D-035). */
+export interface TourLog {
+  finish(userId: string, at: Date): Promise<void>;
+}

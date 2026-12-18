@@ -426,3 +426,11 @@ export const aiKey = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.orgId, t.provider] })],
 );
+
+/** When someone finished the first-run walkthrough (D-035). No row: show it on their next visit to the app. */
+export const tour = sqliteTable("tour", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  seenAt: ts("seen_at").notNull(),
+});

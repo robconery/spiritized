@@ -164,7 +164,7 @@ Status: todo
   - Given a question, when answered, then each lookup shows as a chip and numbers come from those lookups.
 - [x] P-144 · Ask: changes come back as cards; Post runs them as the person, Undo reverses them · done (→ D-026)
   - Given a card, when nobody taps Post, then nothing is in the ledger.
-- [x] P-145 · Ask: practice mode with no Claude key (keyword lookups, spoken readings to cards) · done (→ D-026)
+- [x] P-145 · Ask: practice mode with no Claude key (keyword lookups, spoken readings to cards) · done (→ D-026), removed by D-035
 - [x] P-146 · ✨ Ask: starter questions written from this distillery's tanks and drafts · done (→ D-027)
 - [x] P-147 · ✨ Ask: speak and it asks when you stop talking · done (→ D-027)
 - [x] P-148 · ✨ Ask: the conversation stays on the device until New question · done (→ D-027)
@@ -175,6 +175,14 @@ Status: todo
 - [x] P-152 · Connect AI: built-in Ask and bring-your-own MCP shown as two clear options · done (→ D-028)
 - [ ] P-153 · Connect AI: one-click OpenRouter sign-in (OAuth PKCE returns a key) · todo (waiting on Rob's pick)
   - Given an owner taps Sign in with OpenRouter, when they approve, then the company is connected without pasting a key.
+- [x] P-154 · Ask only shows when the company has AI connected; no practice mode · done (→ D-035)
+  - Given a company with no AI key, when anyone opens the app, then there is no Ask in the nav or phone bar and /app/ask goes to Connect AI.
+- [x] P-155 · "Hook up your AI" banner on every app page, welcome steps, Help note and landing band, until the person has AI · done (→ D-035)
+  - Given someone with no key and no connected assistant, when they open any app page except Connect AI, then the banner says Proofline won't work as intended until they hook up their AI.
+- [x] P-156 · First-run walkthrough: six illustrated cards, remembered per person, reopen from Help or /app?tour=1 · done (→ D-035)
+  - Given someone who has never finished the tour, when they reach the app, then it opens; given they finished or skipped it, when they come back, then it doesn't.
+- [x] P-157 · Help button in the corner of every app page: tour, guide, hook up your AI, email · done (→ D-035)
+- [ ] P-158 · Real support email in place of hello@proofline.example · blocked (Rob picks the address)
 
 ## Sprint 14: Admin, export, API and self-serve
 Goal: the product stands on its own for founding distilleries two to ten. → F15

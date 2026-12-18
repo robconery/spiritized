@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { Actor } from "../floor/commands";
 import { NotAllowed } from "../tenancy/model";
 import { ChooseAi, ConnectAi, DisconnectAi } from "./commands";
-import { type AiConnection, type AiProvider, KeyRejected, cleanAiKey } from "./model";
+import { type AiConnection, type AiProvider, KeyRejected, askIsOn, cleanAiKey, hasAi } from "./model";
 import type { AiKeyWriter, KeyCheck, SecretBox } from "./ports";
 import type { AiConnectionView, AiConnections } from "./queries";
 
@@ -100,6 +100,44 @@ describe("given a company with no AI connected", () => {
   describe("when someone without setup rights tries", () => {
     it("then it is refused", async () => {
       await expect(connect().execute({ who: staff, provider: "anthropic", key: CLAUDE })).rejects.toBeInstanceOf(NotAllowed);
+    });
+  });
+});
+
+describe("given whether Ask has a model behind it (D-035)", () => {
+  it("then Ask is on with the company's own key", () => {
+    expect(askIsOn("company")).toBe(true);
+  });
+  it("then Ask is on with the app's key", () => {
+    expect(askIsOn("app")).toBe(true);
+  });
+  it("then Ask is off with no key", () => {
+    expect(askIsOn("off")).toBe(false);
+  });
+  it("then Ask is off with a key that can't be opened", () => {
+    expect(askIsOn("broken")).toBe(false);
+  });
+});
+
+describe("given whether someone has AI hooked up (D-035)", () => {
+  describe("when there is no key, no connected assistant and no used API key", () => {
+    it("then they have no AI", () => {
+      expect(hasAi({ ask: "off", grants: 0, usedKeys: 0 })).toBe(false);
+    });
+  });
+  describe("when the company's key runs Ask", () => {
+    it("then they have AI", () => {
+      expect(hasAi({ ask: "company", grants: 0, usedKeys: 0 })).toBe(true);
+    });
+  });
+  describe("when their own assistant signed in with the connector", () => {
+    it("then they have AI", () => {
+      expect(hasAi({ ask: "off", grants: 1, usedKeys: 0 })).toBe(true);
+    });
+  });
+  describe("when an API key of theirs has been used", () => {
+    it("then they have AI", () => {
+      expect(hasAi({ ask: "broken", grants: 0, usedKeys: 1 })).toBe(true);
     });
   });
 });

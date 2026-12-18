@@ -23,6 +23,28 @@ export default async function Welcome() {
       <p className="mt-4 max-w-xl text-ink-2">
         Signed in as {user.email}. If someone on your team invited you, ask them to use this address and you&apos;ll join their company the next time you open this page.
       </p>
+      <ol aria-label="Getting set up" className="mt-8 grid max-w-3xl gap-3 sm:grid-cols-3">
+        {[
+          { title: "Set up your distillery", body: "A name and your permit number. Two minutes." },
+          { title: "Hook up your AI", body: `Connect Claude, ChatGPT or another assistant with the ${app.appName} connector.` },
+          { title: "Take the quick tour", body: "A one-minute walk around. Help is always in the corner after that." },
+        ].map((s, i) => (
+          <li key={s.title} className={`flex gap-3 rounded-[14px] p-4 ${i === 1 ? "bg-spirit/15 ring-1 ring-spirit/40" : "bg-sunk/70"}`}>
+            <span className="num grid size-7 shrink-0 place-items-center rounded-full bg-char text-xs font-semibold text-paper">{i + 1}</span>
+            <span>
+              <b className="block text-sm font-semibold">{s.title}</b>
+              <span className="mt-0.5 block text-xs leading-relaxed text-ink-2">{s.body}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink-2">
+        <b className="font-semibold text-ink">{app.appName} is made to work with your AI.</b> Until you hook it up in step 2, {app.appName} won&apos;t work the way it&apos;s meant to. Questions along the way?{" "}
+        <Link href="/help" className="font-medium text-accent underline decoration-accent/30 underline-offset-2 hover:decoration-accent">
+          Help is here
+        </Link>{" "}
+        any time.
+      </p>
       <div className="mt-10 grid gap-6 lg:grid-cols-[1.2fr_1fr]">
         <section className="card p-6 sm:p-8" aria-labelledby="mine">
           <h2 id="mine" className="font-serif text-xl font-semibold">

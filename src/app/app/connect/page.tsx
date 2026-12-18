@@ -2,10 +2,11 @@ import { ActionForm, Submit } from "@/components/app/action-form";
 import { CopyUrl } from "@/components/app/copy-url";
 import { PageHead, dayYear } from "@/components/app/fields";
 import { NewKey } from "@/components/app/new-key";
-import { AI_PROVIDERS, type AiProvider } from "@/core/ai/model";
+import { AI_PROVIDERS, type AiProvider, type AskSource } from "@/core/ai/model";
 import type { AiConnectionView } from "@/core/ai/queries";
 import { ROLES } from "@/core/tenancy/model";
 import { wire } from "@/wiring";
+import { aiStatus } from "../../lib/ai";
 import { requireMember } from "../../lib/company";
 import { origin } from "../../lib/session";
 import { chooseAiAction, connectAiAction, disconnectAction, disconnectAiAction, revokeKeyAction } from "../actions";
@@ -17,50 +18,39 @@ export default async function Connect() {
   const app = wire();
   const mcpUrl = `${await origin()}/mcp`;
   const owner = m.can("team");
-  const [allKeys, allGrants, conns, ai] = await Promise.all([app.keyList.forOrg(m.org.id), app.grantList.forOrg(m.org.id), app.aiConnections.forOrg(m.org.id), app.chatFor(m.org.id)]);
+  const [allKeys, allGrants, conns, ai] = await Promise.all([app.keyList.forOrg(m.org.id), app.grantList.forOrg(m.org.id), app.aiConnections.forOrg(m.org.id), aiStatus(m)]);
   const canSetup = m.can("setup");
   const keys = allKeys.filter((k) => k.userId === m.user.id || owner);
   const grants = allGrants.filter((g) => g.userId === m.user.id || owner);
 
   return (
     <div>
-      <PageHead title="Connect AI" sub={`Two ways to put AI to work on ${m.org.name}'s records. Both answer from your ledger, and neither can file, pay or send anything.`} />
+      <PageHead title="Connect AI" sub={`${app.appName} is made to work with your AI. Hook it up and you can talk to ${m.org.name}'s records instead of clicking through them. It answers from your ledger, and it can't file, pay or send anything.`} />
 
-      <section id="built-in" aria-labelledby="built-in-h" className="mt-7 scroll-mt-24">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div className="max-w-[62ch]">
-            <p className="lbl">1 · Built in</p>
-            <h2 id="built-in-h" className="mt-1 font-serif text-[24px] leading-tight font-semibold tracking-[-0.02em]">
-              Ask, running on your company&apos;s AI account
+      {!ai.connected && (
+        <section aria-labelledby="start-h" className="mt-6 flex flex-col gap-4 rounded-[18px] bg-char p-5 text-paper shadow-lift sm:flex-row sm:items-center sm:p-6">
+          <div className="min-w-0 flex-1">
+            <h2 id="start-h" className="font-serif text-[22px] leading-tight font-semibold tracking-[-0.015em]">
+              One step left: hook up your AI
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-ink-2">
-              Connect {m.org.name}&apos;s own Claude or ChatGPT account and everyone here can use{" "}
-              <a href="/app/ask" className="font-medium text-accent underline decoration-accent/30 underline-offset-2 hover:decoration-accent">
-                Ask
-              </a>{" "}
-              on the floor or at the desk. Questions bill to that account. The key is checked with the provider, stored encrypted and used only for this company.
+            <p className="mt-1.5 max-w-[60ch] text-sm leading-relaxed text-paper/75">
+              {app.appName} is built to be run by talking to your AI. Until it&apos;s connected, {app.appName} won&apos;t work the way it&apos;s meant to. The connector below takes about five minutes. Stuck? Tap <b className="font-semibold text-paper">Help</b> any time.
             </p>
           </div>
-          <AskStatus source={ai.source} name={ai.provider ? AI_PROVIDERS[ai.provider].name : null} />
-        </div>
-        <div className="mt-5 grid gap-5 md:grid-cols-2">
-          {(Object.keys(AI_PROVIDERS) as AiProvider[]).map((p) => (
-            <AiCard key={p} provider={p} conn={conns.find((c) => c.provider === p) ?? null} others={conns.length} canSetup={canSetup} />
-          ))}
-        </div>
-        <p className="mt-3 text-xs leading-relaxed text-ink-3">
-          Why a key and not a sign-in? Anthropic and OpenAI don&apos;t yet let apps like {app.appName} sign in to your account and get a key for you, so you paste one once.
-        </p>
-      </section>
+          <a href="#mcp" className="btn min-h-11 shrink-0 bg-spirit px-5 font-semibold text-ink hover:bg-spirit/90">
+            Show me how
+          </a>
+        </section>
+      )}
 
-      <section id="mcp" aria-labelledby="mcp-h" className="mt-12 scroll-mt-24">
+      <section id="mcp" aria-labelledby="mcp-h" className="mt-7 scroll-mt-24">
         <div className="max-w-[62ch]">
-          <p className="lbl">2 · Bring your own</p>
+          <p className="lbl">1 · The connector · start here</p>
           <h2 id="mcp-h" className="mt-1 font-serif text-[24px] leading-tight font-semibold tracking-[-0.02em]">
-            Your own assistant, over MCP
+            Hook up the AI you already use
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-ink-2">
-            Already use an AI assistant? Any assistant that speaks MCP, such as Claude, ChatGPT, Grok, Muse or one your team built, can ask what&apos;s in FV-2, log a reading or approve the month&apos;s drafts. It works as you ({ROLES[m.role].name}) and runs on your assistant&apos;s own plan, not the company&apos;s.
+            Add {app.appName} to Claude, ChatGPT or any assistant that takes connectors (the techy name is MCP). Then just talk to it: ask what&apos;s in FV-2, log a reading or approve the month&apos;s drafts. It works as you ({ROLES[m.role].name}) and runs on your assistant&apos;s own plan, not the company&apos;s.
           </p>
         </div>
 
@@ -163,16 +153,47 @@ export default async function Connect() {
         </div>
       </details>
       </section>
+      <section id="built-in" aria-labelledby="built-in-h" className="mt-12 scroll-mt-24">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="max-w-[62ch]">
+            <p className="lbl">2 · Built in</p>
+            <h2 id="built-in-h" className="mt-1 font-serif text-[24px] leading-tight font-semibold tracking-[-0.02em]">
+              Chat with your distillery inside {app.appName}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-ink-2">
+              Connect {m.org.name}&apos;s own Claude or ChatGPT account and everyone here gets{" "}
+              {ai.ask ? (
+                <a href="/app/ask" className="font-medium text-accent underline decoration-accent/30 underline-offset-2 hover:decoration-accent">
+                  Ask
+                </a>
+              ) : (
+                "a chat screen"
+              )}{" "}
+              on the floor or at the desk, with no assistant of their own. Questions bill to that account. The key is checked with the provider, stored encrypted and used only for this company.
+            </p>
+          </div>
+          <AskStatus source={ai.source} name={ai.provider} />
+        </div>
+        <div className="mt-5 grid gap-5 md:grid-cols-2">
+          {(Object.keys(AI_PROVIDERS) as AiProvider[]).map((p) => (
+            <AiCard key={p} provider={p} conn={conns.find((c) => c.provider === p) ?? null} others={conns.length} canSetup={canSetup} />
+          ))}
+        </div>
+        <p className="mt-3 text-xs leading-relaxed text-ink-3">
+          Why a key and not a sign-in? Anthropic and OpenAI don&apos;t yet let apps like {app.appName} sign in to your account and get a key for you, so you paste one once.
+        </p>
+      </section>
+
     </div>
   );
 }
 
-function AskStatus({ source, name }: { source: "company" | "app" | "practice" | "broken"; name: string | null }) {
+function AskStatus({ source, name }: { source: AskSource; name: string | null }) {
   const on = source === "company" || source === "app";
   return (
     <p className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium ${on ? "bg-good/10 text-good" : "bg-spirit/15 text-warn"}`}>
       <span aria-hidden className={`size-1.5 rounded-full ${on ? "bg-good" : "bg-spirit"}`} />
-      {source === "company" ? `Ask is using ${name}` : source === "app" ? `Ask is using ${name} (shared trial key)` : source === "broken" ? `Reconnect ${name ?? "your AI"}` : "Ask is in practice mode"}
+      {source === "company" ? `Ask is using ${name}` : source === "app" ? `Ask is using ${name} (shared trial key)` : source === "broken" ? `Reconnect ${name ?? "your AI"}` : "Not connected yet"}
     </p>
   );
 }

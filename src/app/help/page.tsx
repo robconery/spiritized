@@ -56,6 +56,15 @@ export default function HelpPage() {
 
         <article className={`max-w-[70ch] ${PROSE}`}>
           <Note>
+            <strong>Hook up your AI first.</strong> {appName} is made to be run by talking to an AI assistant like Claude or ChatGPT. Until yours is
+            connected with the {appName} connector, {appName} won&apos;t work the way it&apos;s meant to. See <a href="#connect">Connect AI</a>; it takes
+            about five minutes.
+          </Note>
+          <p>
+            <b>Help is always here.</b> In the app, tap the round <b>?</b> in the corner of any page for this guide, the walkthrough, or a real person by
+            email. Want the walkthrough again now? <a href="/app?tour=1">Take the tour</a>.
+          </p>
+          <Note>
             <strong>{appName} does not file with TTB.</strong> Agents write drafts, including the drafts of your TTB reports and excise return. You
             review every draft, you file in Pay.gov yourself, and you are responsible for what you file.
           </Note>
@@ -243,6 +252,10 @@ export default function HelpPage() {
 
           <h2 id="ask">Ask your distillery</h2>
           <p>
+            Ask appears once your company connects its own Claude or ChatGPT account on the <b>Connect AI</b> page (see below). Until then it stays out of
+            the way.
+          </p>
+          <p>
             Open <b>Ask</b> (the middle button on a phone) and ask in plain words: what&apos;s in FV-3, which barrels are oldest, what still blocks the
             month. Tap the microphone and say it; it asks as soon as you stop talking. Every lookup shows above the answer, and every number comes from
             your ledger.
@@ -254,12 +267,17 @@ export default function HelpPage() {
 
           <h2 id="connect">Connect AI</h2>
           <p>
-            There are two ways, both on the <b>Connect AI</b> page. <b>Built in:</b> an owner connects your company&apos;s own Claude or ChatGPT
+            This is the most important step in setting up. {appName} is built to work with your AI, and it won&apos;t work the way it&apos;s meant to until
+            you connect one.
+          </p>
+          <p>
+            There are two ways, both on the <b>Connect AI</b> page. <b>The connector (start here):</b> add {appName} to the assistant you already use; the
+            steps are below. <b>Built in:</b> an owner connects your company&apos;s own Claude or ChatGPT
             account by pasting an API key once, and everyone in the company can use Ask. Questions bill to that account. {appName} checks the key
             before saving it and stores it encrypted.
           </p>
           <p>
-            <b>Bring your own:</b> any assistant that speaks MCP, such as Claude, ChatGPT, Grok or Muse, can connect with your {appName} address.
+            <b>The connector:</b> any assistant that speaks MCP, such as Claude, ChatGPT, Grok or Muse, can connect with your {appName} address.
             In Claude, go to Settings, then Connectors, add a custom connector and paste it. In ChatGPT, go to Settings, then Apps &amp; Connectors,
             and create one with OAuth. It sends you to {appName} to sign in and pick your company, and runs on your assistant&apos;s own plan.
           </p>

@@ -306,6 +306,35 @@ export default function Home() {
           </div>
         </section>
 
+        {/* Your AI (D-035) */}
+        <section aria-labelledby="ai-h" className="pt-20 sm:pt-28">
+          <div className={WRAP}>
+            <div className="grid gap-8 rounded-[22px] bg-char p-7 text-paper sm:p-10 lg:grid-cols-[1.1fr_1fr] lg:items-center">
+              <div>
+                <p className="lbl text-spirit">Made for your AI</p>
+                <h2 id="ai-h" className="mt-2 font-serif text-3xl font-medium tracking-tight text-paper sm:text-[40px] sm:leading-tight">
+                  Run the distillery by talking to it
+                </h2>
+                <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-paper/75">
+                  {appName} plugs into Claude, ChatGPT or any assistant that takes connectors. Ask what&apos;s in a tank, say a reading, or check whether the
+                  month is ready to close. You hook it up during setup in about five minutes, and {appName} is built to be used that way.
+                </p>
+                <p className="mt-3 max-w-xl text-sm text-paper/60">Not sure how? The setup walks you through it, and help is one tap away on every page.</p>
+              </div>
+              <div className="space-y-2.5 text-sm" aria-hidden="true">
+                <p className="ml-auto w-fit max-w-[18rem] rounded-[18px] rounded-br-sm bg-paper px-4 py-2.5 text-ink">Which barrels are oldest?</p>
+                <p className="w-fit max-w-[20rem] rounded-[18px] rounded-bl-sm bg-white/10 px-4 py-2.5 text-paper">
+                  Barrels 3, 7 and 12, all filled in March 2024. Want their proof gallons?
+                </p>
+                <p className="ml-auto w-fit max-w-[18rem] rounded-[18px] rounded-br-sm bg-paper px-4 py-2.5 text-ink">FV-2, gravity 1.010, 82 degrees</p>
+                <p className="w-fit rounded-[18px] rounded-bl-sm bg-white/10 px-4 py-2.5 text-paper">
+                  Ready to log for FV-2. <span className="font-semibold text-spirit">Post</span>
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Solution */}
         <section aria-labelledby="solution-h" className="py-20 sm:py-28">
           <div className={WRAP}>

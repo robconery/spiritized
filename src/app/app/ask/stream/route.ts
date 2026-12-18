@@ -20,6 +20,7 @@ export async function POST(req: Request) {
   if (last.role !== "user" || !last.text.trim() || last.text.length > MAX_QUESTION) return Response.json({ error: "Ask a question of up to 2,000 characters." }, { status: 400 });
   const c = await contextForMember(m);
   const { model } = await wire().chatFor(m.org.id);
+  if (!model) return Response.json({ error: "Connect Claude or ChatGPT on Connect AI to use Ask." }, { status: 403 });
   const enc = new TextEncoder();
   const body = new ReadableStream<Uint8Array>({
     async start(ctrl) {

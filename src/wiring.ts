@@ -1,7 +1,7 @@
 import { drizzle } from "drizzle-orm/d1";
 import { createAuth, oauthProviders } from "./adapters/auth/auth";
 import { D1BillingSummary, D1SubscriptionLookup, D1SubscriptionWriter } from "./adapters/d1/billing";
-import { D1CodeThrottle, D1Users } from "./adapters/d1/users";
+import { D1CodeThrottle, D1TourLog, D1TourSeen, D1Users } from "./adapters/d1/users";
 import { mailer } from "./adapters/email/mailer";
 import { appEnv, appName, secret } from "./adapters/env";
 import { verifyStripeSignature } from "./adapters/stripe/signature";
@@ -21,15 +21,14 @@ import { CreateApiKey, RevokeApiKey } from "./core/access/commands";
 import * as oa from "./adapters/d1/oauth";
 import { ApproveClient, Disconnect, ExchangeCode, RefreshTokens, RegisterClient } from "./core/oauth/commands";
 import { FREE_PLAN, PLANS } from "./billing/plans";
-import { DeleteAccount, RemoveAvatar, RenameUser, SetAvatar } from "./core/account/commands";
+import { DeleteAccount, FinishTour, RemoveAvatar, RenameUser, SetAvatar } from "./core/account/commands";
 import { RequestSignInCode } from "./core/auth/commands";
 import { ClaudeChat } from "./adapters/ai/claude-chat";
-import { PracticeChat } from "./adapters/ai/practice-chat";
 import { OpenAiChat } from "./adapters/ai/openai-chat";
 import { ProviderKeyCheck } from "./adapters/ai/key-check";
 import { D1AiConnections, D1AiKeyWriter, D1AiSecrets } from "./adapters/d1/ai";
 import { AesSecretBox } from "./adapters/system/secret-box";
-import { type AiProvider, activeOf } from "./core/ai/model";
+import { type AiProvider, type AskSource, activeOf } from "./core/ai/model";
 import { ChooseAi, ConnectAi, DisconnectAi } from "./core/ai/commands";
 import type { ChatModel } from "./core/chat/ports";
 import { ApplyStripeEvent, OpenBillingPortal, StartCheckout } from "./core/billing/commands";
@@ -44,25 +43,24 @@ function priceIds(): Record<string, string> {
   return ids;
 }
 
-export type ChatSource = "company" | "app" | "practice" | "broken";
-
 /**
  * Strategy for Ask's model (D-028): the company's own connected account first, then the app's
- * ANTHROPIC_API_KEY if one is set, else the practice stand-in. A key that can't be opened
- * (the sealing secret changed) falls back to practice and says so.
+ * ANTHROPIC_API_KEY if one is set. With neither there is no model and no Ask (D-035). A key
+ * that can't be opened (the sealing secret changed) counts as broken: no model, and Connect
+ * AI asks for it again.
  */
-async function chatFor(secrets: D1AiSecrets, box: AesSecretBox, orgId: string): Promise<{ model: ChatModel; source: ChatSource; provider: AiProvider | null }> {
+async function chatFor(secrets: D1AiSecrets, box: AesSecretBox, orgId: string): Promise<{ model: ChatModel | null; source: AskSource; provider: AiProvider | null }> {
   const conn = activeOf(await secrets.forOrg(orgId));
   if (conn) {
     try {
       const key = await box.open(conn.sealed);
       return { model: conn.provider === "openai" ? new OpenAiChat(key) : new ClaudeChat(key), source: "company", provider: conn.provider };
     } catch {
-      return { model: new PracticeChat(), source: "broken", provider: conn.provider };
+      return { model: null, source: "broken", provider: conn.provider };
     }
   }
   const appKey = secret("ANTHROPIC_API_KEY");
-  return appKey ? { model: new ClaudeChat(appKey), source: "app", provider: "anthropic" } : { model: new PracticeChat(), source: "practice", provider: null };
+  return appKey ? { model: new ClaudeChat(appKey), source: "app", provider: "anthropic" } : { model: null, source: "off", provider: null };
 }
 
 /** Seals companies' AI keys. AI_KEY_SECRET if set, else the auth secret (rotating that one means reconnecting). */
@@ -120,6 +118,9 @@ export function wire() {
 
     // Account
     renameUser: new RenameUser(users),
+    // The first-run walkthrough (D-035)
+    finishTour: new FinishTour({ tours: new D1TourLog(db), clock: new SystemClock() }),
+    tourSeen: new D1TourSeen(db),
     setAvatar: new SetAvatar({ files, users, clock: new SystemClock() }),
     removeAvatar: new RemoveAvatar({ files, users }),
     deleteAccount: new DeleteAccount({ users, subscriptions: lookup, gateway, files }),

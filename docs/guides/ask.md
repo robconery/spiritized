@@ -23,7 +23,7 @@ There is no "Sign in with Claude/ChatGPT" button because neither provider offers
    Without it the keys are sealed with `BETTER_AUTH_SECRET`. Changing it later makes stored keys unreadable: Ask then asks an owner to reconnect.
 2. Optional: `ANTHROPIC_API_KEY` is an app-wide Claude key used for any company that hasn't connected its own.
 
-Order Ask uses: the company's key, then `ANTHROPIC_API_KEY`, then **practice mode**, which answers simple questions about tanks, barrels, drafts, the month, invoices and bottles by keyword and turns a typed or spoken reading into a card. The badge on Ask says which one is answering.
+Order Ask uses: the company's key, then `ANTHROPIC_API_KEY`. With neither, Ask does not appear at all: no nav item, no phone-bar button, `/app/ask` goes to Connect AI and the stream answers 403 (D-035). The badge on Ask says which one is answering.
 
 ## How it works
 
@@ -40,7 +40,7 @@ Order Ask uses: the company's key, then `ANTHROPIC_API_KEY`, then **practice mod
 |---|---|
 | Rules, instructions, starter questions | `src/core/chat/model.ts` |
 | The model port | `src/core/chat/ports.ts` |
-| Claude and ChatGPT adapters, key check, practice stand-in | `src/adapters/ai/` |
+| Claude and ChatGPT adapters, key check | `src/adapters/ai/` |
 | Connecting keys (rules, commands) | `src/core/ai/` |
 | Sealing keys, stored keys | `src/adapters/system/secret-box.ts`, `src/adapters/d1/ai.ts` |
 | Which model answers | `chatFor` in `src/wiring.ts` |

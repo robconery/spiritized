@@ -477,9 +477,8 @@ export async function connectAiAction(_p: FormState, form: FormData): Promise<Fo
   const m = await requireMember();
   const provider = str(form, "provider");
   if (!isProvider(provider)) return { ok: false, message: "Pick Claude or ChatGPT." };
-  const res = await act(() => wire().connectAi.execute({ who: m.who, provider, key: str(form, "key") }), `${AI_PROVIDERS[provider].name} is connected. Ask uses it now.`);
-  revalidatePath("/app/connect");
-  revalidatePath("/app/ask");
+  const res = await act(() => wire().connectAi.execute({ who: m.who, provider, key: str(form, "key") }), `${AI_PROVIDERS[provider].name} is connected. Ask is in your menu now.`);
+  revalidatePath("/app", "layout");
   return res;
 }
 
@@ -488,8 +487,7 @@ export async function disconnectAiAction(_p: FormState, form: FormData): Promise
   const provider = str(form, "provider");
   if (!isProvider(provider)) return { ok: false, message: "Pick Claude or ChatGPT." };
   const res = await act(() => wire().disconnectAi.execute({ who: m.who, provider }), `${AI_PROVIDERS[provider].name} is disconnected and its key deleted.`);
-  revalidatePath("/app/connect");
-  revalidatePath("/app/ask");
+  revalidatePath("/app", "layout");
   return res;
 }
 
@@ -498,7 +496,12 @@ export async function chooseAiAction(_p: FormState, form: FormData): Promise<For
   const provider = str(form, "provider");
   if (!isProvider(provider)) return { ok: false, message: "Pick Claude or ChatGPT." };
   const res = await act(() => wire().chooseAi.execute({ who: m.who, provider }), `Ask uses ${AI_PROVIDERS[provider].name} now.`);
-  revalidatePath("/app/connect");
-  revalidatePath("/app/ask");
+  revalidatePath("/app", "layout");
   return res;
+}
+
+/** The first-run walkthrough is done or skipped: don't open it by itself again (D-035). */
+export async function finishTourAction(): Promise<void> {
+  const user = await requireUser();
+  await wire().finishTour.execute({ userId: user.id });
 }

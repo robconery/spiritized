@@ -1,36 +1,41 @@
 import Link from "next/link";
+import { AiBanner, Guide } from "@/components/app/guide";
 import { AppNav, type NavItem } from "@/components/app/nav";
 import { Switcher } from "@/components/app/switcher";
 import { Logo, Mark } from "@/components/site/icons";
+import { CONTACT_EMAIL } from "@/components/site/site-footer";
 import { FACILITY_KINDS } from "@/core/plant/model";
 import { ROLES } from "@/core/tenancy/model";
 import { wire } from "@/wiring";
+import { aiStatus } from "../lib/ai";
 import { requireMember } from "../lib/company";
-import { switchCompanyAction, switchFacilityAction } from "./actions";
+import { finishTourAction, switchCompanyAction, switchFacilityAction } from "./actions";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const m = await requireMember();
   const app = wire();
-  const drafts = (await app.draftReader.forOrg(m.org.id)).filter((d) => d.status === "pending").length;
+  const [allDrafts, ai, toured] = await Promise.all([app.draftReader.forOrg(m.org.id), aiStatus(m), app.tourSeen.at(m.user.id)]);
+  const drafts = allDrafts.filter((d) => d.status === "pending").length;
   const items: NavItem[] = [
     { href: "/app", label: "Inbox", badge: drafts, icon: "inbox" },
     { href: "/app/floor", label: "Floor", icon: "floor" },
-    { href: "/app/ask", label: "Ask", icon: "ask" },
+    // Ask shows only when the company has AI behind it (D-035).
+    ...(ai.ask ? [{ href: "/app/ask", label: "Ask", icon: "ask" as const }] : []),
     { href: "/app/barrels", label: "Barrels", icon: "barrel" },
     ...(m.can("close") ? [{ href: "/app/close", label: "Month close", icon: "close" as const }] : []),
     ...(m.can("invoice") ? [{ href: "/app/invoices", label: "Invoices", icon: "invoice" as const }] : []),
     { href: "/app/ledger", label: "Ledger", icon: "ledger" },
     ...(m.can("setup") ? [{ href: "/app/setup", label: "Setup", icon: "setup" as const }] : []),
     { href: "/app/team", label: "Team", icon: "team" },
-    { href: "/app/connect", label: "Connect", icon: "connect" },
+    { href: "/app/connect", label: "Connect AI", icon: "connect" },
     ...(m.companies.length > 1 ? [{ href: "/app/books", label: "All companies", icon: "books" as const }] : []),
   ];
-  // Phone bar: Ask sits in the middle, under the thumb (D-026).
+  // Phone bar: Ask sits in the middle, under the thumb (D-026). With no AI yet, Connect AI takes its place (D-035).
   const mobile: NavItem[] = [
     items[0],
     items[1],
-    items[2],
-    items[3],
+    ai.ask ? { href: "/app/ask", label: "Ask", icon: "ask" } : { href: "/app/connect", label: "Add AI", icon: "connect" },
+    { href: "/app/barrels", label: "Barrels", icon: "barrel" },
     m.can("close") ? { href: "/app/close", label: "Close", icon: "close" } : m.can("invoice") ? { href: "/app/invoices", label: "Invoices", icon: "invoice" } : { href: "/app/ledger", label: "Ledger", icon: "ledger" },
   ];
   return (
@@ -94,9 +99,26 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </div>
         </aside>
         <main id="main" className="rise min-w-0">
+          {!ai.connected && <AiBanner appName={app.appName} />}
           {children}
         </main>
       </div>
+      <Guide
+        firstName={firstName(m.user.name)}
+        company={m.org.name}
+        sample={m.org.sample}
+        connected={ai.connected}
+        autoOpen={!toured}
+        email={CONTACT_EMAIL}
+        appName={app.appName}
+        finish={finishTourAction}
+      />
     </div>
   );
+}
+
+/** A first name to greet with, or null when the name is really an email or a handle. */
+function firstName(name: string | null | undefined) {
+  const first = name?.trim().split(/\s+/)[0] ?? "";
+  return first && !/[\d@]/.test(first) ? first : null;
 }

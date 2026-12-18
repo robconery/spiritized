@@ -34,3 +34,18 @@ export const keyHint = (key: string) => `…${key.slice(-4)}`;
 export function activeOf<T extends { active: boolean }>(conns: T[]): T | null {
   return conns.find((c) => c.active) ?? conns[0] ?? null;
 }
+
+/** Where Ask's model comes from (D-028). "off": no key anywhere; "broken": a stored key that can't be opened. */
+export type AskSource = "company" | "app" | "off" | "broken";
+
+/** Ask exists only when there is a model behind it (D-035). No key, no Ask anywhere on screen. */
+export const askIsOn = (source: AskSource) => source === "company" || source === "app";
+
+/**
+ * Whether this person has AI hooked up to Proofline (D-035): Ask running on the company's
+ * account, or their own assistant connected with the connector (a live sign-in, or an API
+ * key that has been used at least once). Until then Proofline keeps reminding them.
+ */
+export function hasAi(input: { ask: AskSource; grants: number; usedKeys: number }): boolean {
+  return askIsOn(input.ask) || input.grants > 0 || input.usedKeys > 0;
+}
