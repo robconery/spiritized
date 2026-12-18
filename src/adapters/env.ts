@@ -27,7 +27,7 @@ export function secret(name: Exclude<keyof AppEnv, "DB" | "FILES">): string | un
   return v ? v : undefined;
 }
 
-export const appName = () => secret("APP_NAME") ?? "Spiritized";
+export const appName = () => secret("APP_NAME") ?? "Proofline";
 
 /** True only under `bun run dev`. A production build can never turn on dev-only behaviour. */
 export const isDev = () => import.meta.env.DEV === true;

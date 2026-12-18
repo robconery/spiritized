@@ -6,7 +6,7 @@ import { sendSignInCode } from "./actions";
 
 type Step = { name: "email" } | { name: "code"; email: string };
 
-export function SignInForm({ providers }: { providers: { google: boolean } }) {
+export function SignInForm({ providers, next = "/app" }: { providers: { google: boolean }; next?: string }) {
   const [step, setStep] = useState<Step>({ name: "email" });
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -36,13 +36,13 @@ export function SignInForm({ providers }: { providers: { google: boolean } }) {
         setError(error.message ?? "That code didn't work. Check it, or ask for a new one.");
         return;
       }
-      window.location.assign("/app");
+      window.location.assign(next);
     });
 
   const social = (provider: "google") =>
     start(async () => {
       setError(null);
-      const { error } = await authClient.signIn.social({ provider, callbackURL: "/app", errorCallbackURL: "/sign-in" });
+      const { error } = await authClient.signIn.social({ provider, callbackURL: next, errorCallbackURL: `/sign-in?next=${encodeURIComponent(next)}` });
       if (error) setError(error.message ?? "That sign-in didn't work.");
     });
 

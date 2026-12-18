@@ -6,9 +6,10 @@ import { SignInForm } from "./sign-in-form";
 
 export const metadata = { title: "Sign in" };
 
-export default async function SignInPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  if (await getUser()) redirect("/app");
-  const { error } = await searchParams;
+export default async function SignInPage({ searchParams }: { searchParams: Promise<{ error?: string; next?: string }> }) {
+  const { error, next: raw } = await searchParams;
+  const next = raw && raw.startsWith("/") && !raw.startsWith("//") ? raw : "/app";
+  if (await getUser()) redirect(next);
   return (
     <main className="grid min-h-dvh place-items-center px-5 py-12">
       <div className="w-full max-w-sm">
@@ -23,7 +24,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
               That sign-in didn&apos;t work. Try again, or use your email.
             </p>
           )}
-          <SignInForm providers={wire().oauthProviders} />
+          <SignInForm providers={wire().oauthProviders} next={next} />
         </div>
       </div>
     </main>

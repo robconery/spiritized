@@ -4,7 +4,7 @@
 # when its keys are set. Never commit .dev.vars.
 
 # The name shown in the header, emails and Stripe checkout.
-APP_NAME=Spiritized
+APP_NAME=Proofline
 
 # ---- Sessions (required, any long random string) ----
 # Make one with:  openssl rand -base64 32
@@ -18,7 +18,7 @@ BETTER_AUTH_URL=http://localhost:5173
 # Key: https://resend.com/api-keys   Domain: https://resend.com/domains
 RESEND_API_KEY=
 # A sender on a domain you verified in Resend.
-MAIL_FROM=Spiritized <hello@example.com>
+MAIL_FROM=Proofline <hello@example.com>
 
 # ---- Sign in with Google (optional) ----
 # https://console.cloud.google.com/apis/credentials -> OAuth client ID (Web)

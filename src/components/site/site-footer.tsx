@@ -9,7 +9,7 @@ const LINKS = [
   { href: "/terms", label: "Terms" },
 ] as const;
 
-export const CONTACT_EMAIL = "hello@spiritized.example";
+export const CONTACT_EMAIL = "hello@proofline.example";
 
 /** The public pages' footer. */
 export function SiteFooter() {

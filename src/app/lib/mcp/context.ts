@@ -1,4 +1,5 @@
-import { bearer, hashKey, shouldTouch } from "@/core/access/model";
+import { KEY_PREFIX, hashKey, shouldTouch } from "@/core/access/model";
+import { ACCESS_PREFIX } from "@/core/oauth/model";
 import type { Actor } from "@/core/floor/commands";
 import { InvalidEntry } from "@/core/ledger/model";
 import type { Plant } from "@/core/plant/queries";
@@ -10,17 +11,26 @@ export type McpContext = { app: App; who: Actor; org: Org; plant: Plant; now: Da
 
 /** Turns the Authorization header into the person and company the key acts for, or null. */
 export async function authenticate(req: Request): Promise<McpContext | null> {
-  const token = bearer(req.headers.get("authorization"));
+  const token = /^Bearer\s+(\S+)$/i.exec(req.headers.get("authorization") ?? "")?.[1];
   if (!token) return null;
   const app = wire();
-  const key = await app.keyLookup.byHash(await hashKey(token));
-  if (!key) return null;
-  const [team, org, plant] = await Promise.all([app.teamList.forOrg(key.orgId), app.orgProfile.forOrg(key.orgId), app.plantReader.forOrg(key.orgId)]);
-  const member = team.members.find((m) => m.userId === key.userId);
-  if (!member || !org) return null; // removed from the company: the key stops working
   const now = app.now();
-  if (shouldTouch(key, now)) await app.keyWriter.touch(key.id, now);
-  return { app, org, plant, now, keyName: key.name, who: { orgId: org.id, userId: member.userId, name: member.name || member.email, role: member.role } };
+  let who: { orgId: string; userId: string; label: string } | null = null;
+  if (token.startsWith(KEY_PREFIX)) {
+    const key = await app.keyLookup.byHash(await hashKey(token));
+    if (!key) return null;
+    if (shouldTouch(key, now)) await app.keyWriter.touch(key.id, now);
+    who = { orgId: key.orgId, userId: key.userId, label: key.name };
+  } else if (token.startsWith(ACCESS_PREFIX)) {
+    const t = await app.tokenLookup.byHash(await hashKey(token));
+    if (!t || t.kind !== "access" || t.revokedAt || t.expiresAt < now) return null;
+    who = { orgId: t.orgId, userId: t.userId, label: "connected app" };
+  }
+  if (!who) return null;
+  const [team, org, plant] = await Promise.all([app.teamList.forOrg(who.orgId), app.orgProfile.forOrg(who.orgId), app.plantReader.forOrg(who.orgId)]);
+  const member = team.members.find((m) => m.userId === who.userId);
+  if (!member || !org) return null; // removed from the company: access stops
+  return { app, org, plant, now, keyName: who.label, who: { orgId: org.id, userId: member.userId, name: member.name || member.email, role: member.role } };
 }
 
 /** The facility a tool works on: the one named, else the distillery, else the first. */

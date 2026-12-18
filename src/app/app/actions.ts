@@ -463,3 +463,10 @@ export async function revokeKeyAction(_p: FormState, form: FormData): Promise<Fo
   revalidatePath("/app/connect");
   return res;
 }
+
+export async function disconnectAction(_p: FormState, form: FormData): Promise<FormState> {
+  const m = await requireMember();
+  const res = await act(() => wire().disconnect.execute({ who: m.who, grantId: str(form, "grantId") }), "Disconnected. It can't reach your distillery any more.");
+  revalidatePath("/app/connect");
+  return res;
+}

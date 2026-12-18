@@ -18,6 +18,8 @@ import { AcceptInvites, CreateCompany, InviteMember, RemoveMember, UpdateCompany
 import { ConsoleLogger, RandomIds, RandomSecrets, SystemClock } from "./adapters/system/system";
 import { D1KeyList, D1KeyLookup, D1KeyWriter } from "./adapters/d1/access";
 import { CreateApiKey, RevokeApiKey } from "./core/access/commands";
+import * as oa from "./adapters/d1/oauth";
+import { ApproveClient, Disconnect, ExchangeCode, RefreshTokens, RegisterClient } from "./core/oauth/commands";
 import { FREE_PLAN, PLANS } from "./billing/plans";
 import { DeleteAccount, RemoveAvatar, RenameUser, SetAvatar } from "./core/account/commands";
 import { RequestSignInCode } from "./core/auth/commands";
@@ -124,6 +126,15 @@ function distillery(db: ReturnType<typeof drizzle<Record<string, never>>>, log: 
     orgProfile,
     teamList: team,
     keyLookup: new D1KeyLookup(db),
+    secret: () => new RandomSecrets().next(),
+    clientLookup: new oa.D1ClientLookup(db),
+    tokenLookup: new oa.D1TokenLookup(db),
+    grantList: new oa.D1GrantList(db),
+    registerClient: new RegisterClient({ clients: new oa.D1ClientWriter(db), ids, clock }),
+    approveClient: new ApproveClient({ clients: new oa.D1ClientLookup(db), codes: new oa.D1CodeWriter(db), clock }),
+    exchangeCode: new ExchangeCode({ codes: new oa.D1CodeLookup(db), spend: new oa.D1CodeWriter(db), tokens: new oa.D1TokenWriter(db), ids, clock }),
+    refreshTokens: new RefreshTokens({ tokens: new oa.D1TokenLookup(db), writer: new oa.D1TokenWriter(db), clock }),
+    disconnect: new Disconnect({ grants: new oa.D1GrantList(db), writer: new oa.D1TokenWriter(db), clock }),
     keyList: new D1KeyList(db),
     keyWriter: new D1KeyWriter(db),
     createApiKey: new CreateApiKey({ keys: new D1KeyWriter(db), ids, secrets: new RandomSecrets(), clock }),

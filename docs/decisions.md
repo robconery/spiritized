@@ -130,3 +130,16 @@ Append-only. Newest at the bottom.
 **Why:** Rob asked for "a full MCP too" on Dec 17.
 **Alternatives:** OAuth 2.1 for claude.ai connectors (later; keys work in Claude Code and Desktop now). The MCP SDK's server (needs a Node HTTP transport).
 **Touches:** src/core/access/, src/app/lib/mcp/, src/app/mcp/route.ts, src/app/app/connect/, migrations/0002_api_keys.sql, docs/guides/mcp.md
+
+## D-022 · 2026-12-18 · feature
+**Status:** accepted
+**Decision:** The MCP server signs people in with OAuth 2.1 so Claude and ChatGPT connect by pasting the address and approving: protected resource metadata, authorization server metadata, dynamic client registration, authorization code with PKCE S256, rotating refresh tokens with reuse detection. The consent screen asks which company. Hand-written in core (`src/core/oauth`) rather than Better Auth's MCP plugin, because the grant must be tied to a company and role, not just a user. API keys stay for scripts.
+**Why:** Rob on Dec 18: "I want an oauth/login 'Click here to connect Claude'."
+**Alternatives:** Better Auth's MCP/OIDC plugin (user-scoped, no company choice). Client ID Metadata Documents (later, alongside registration).
+**Touches:** src/core/oauth/, src/adapters/d1/oauth.ts, src/app/oauth/, src/app/.well-known/, src/app/mcp/route.ts, src/app/app/connect/, migrations/0003_oauth.sql
+
+## D-023 · 2026-12-18 · spec
+**Status:** accepted
+**Decision:** The product is named Proofline (from names.md; trademark still unchecked). APP_NAME defaults to Proofline; the Worker, D1 database and R2 bucket are named proofline and proofline-files.
+**Why:** Rob picked it on Dec 18.
+**Touches:** src/adapters/env.ts, cloudflare.config.ts, .dev.vars.example

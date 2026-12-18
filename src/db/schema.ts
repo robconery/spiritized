@@ -374,3 +374,40 @@ export const apiKey = sqliteTable(
   },
   (t) => [index("api_key_org_idx").on(t.orgId)],
 );
+
+/** OAuth clients registered by MCP apps such as Claude and ChatGPT (D-022). */
+export const oauthClient = sqliteTable("oauth_client", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  redirectUris: text("redirect_uris", { mode: "json" }).$type<string[]>().notNull(),
+  createdAt: ts("created_at").notNull(),
+});
+
+/** Authorization codes, by hash. Single use, ten minutes. */
+export const oauthCode = sqliteTable("oauth_code", {
+  hash: text("hash").primaryKey(),
+  clientId: text("client_id").notNull().references(() => oauthClient.id, { onDelete: "cascade" }),
+  orgId: text("org_id").notNull().references(() => org.id, { onDelete: "cascade" }),
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  redirectUri: text("redirect_uri").notNull(),
+  challenge: text("challenge").notNull(),
+  expiresAt: ts("expires_at").notNull(),
+  usedAt: ts("used_at"),
+});
+
+/** Access and refresh tokens, by hash. */
+export const oauthToken = sqliteTable(
+  "oauth_token",
+  {
+    hash: text("hash").primaryKey(),
+    kind: text("kind", { enum: ["access", "refresh"] }).notNull(),
+    grantId: text("grant_id").notNull(),
+    clientId: text("client_id").notNull().references(() => oauthClient.id, { onDelete: "cascade" }),
+    orgId: text("org_id").notNull().references(() => org.id, { onDelete: "cascade" }),
+    userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+    expiresAt: ts("expires_at").notNull(),
+    createdAt: ts("created_at").notNull(),
+    revokedAt: ts("revoked_at"),
+  },
+  (t) => [index("oauth_token_grant_idx").on(t.grantId), index("oauth_token_org_idx").on(t.orgId)],
+);
