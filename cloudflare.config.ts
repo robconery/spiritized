@@ -8,7 +8,7 @@ export default defineConfig({
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-07",
     compatibilityFlags: ["nodejs_compat"],
-    // domains: ["app.example.com"],
+    domains: ["proofline.tools"],
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",

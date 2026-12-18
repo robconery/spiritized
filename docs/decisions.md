@@ -210,3 +210,9 @@ Append-only. Newest at the bottom.
 **Open:** Google redirect https://proofline.redfour.workers.dev/api/auth/callback/google must be added in Google Cloud; a custom domain later means updating BETTER_AUTH_URL, the Google redirect and the Stripe webhook URL; the footer still shows hello@proofline.example and the prices are still D-018 proposals.
 **Why:** Rob on Dec 18: "Configure Cloudflare. Go ahead and deploy it."
 **Touches:** Cloudflare, Stripe (Big Wave), Resend
+
+## D-034 · 2026-12-18 · deploy
+**Status:** accepted
+**Decision:** Proofline runs at https://proofline.tools (Rob's domain, a zone on the same Cloudflare account), set as the Worker's custom domain in `cloudflare.config.ts`. The workers.dev address is off. BETTER_AUTH_URL is https://proofline.tools and the Stripe webhook (we_1Uo7qT2AbNLy7HImJOypSV9a) now posts to https://proofline.tools/api/stripe/webhook. Google sign-in needs https://proofline.tools/api/auth/callback/google added in Google Cloud.
+**Why:** Rob on Dec 18: the domain is proofline.tools.
+**Touches:** cloudflare.config.ts, Worker secret BETTER_AUTH_URL, Stripe webhook
