@@ -8,6 +8,7 @@ import { InvalidEntry, barrelStates, holderContents } from "@/core/ledger/model"
 import type { FacilityKind, VesselKind } from "@/core/plant/model";
 import type { CustomerKind, InvoiceLine } from "@/core/sales/model";
 import type { Role } from "@/core/tenancy/model";
+import { AI_PROVIDERS, isProvider } from "@/core/ai/model";
 import { wire } from "@/wiring";
 import { COMPANY_COOKIE, FACILITY_COOKIE, requireMember } from "../lib/company";
 import { requireUser } from "../lib/session";
@@ -468,5 +469,36 @@ export async function disconnectAction(_p: FormState, form: FormData): Promise<F
   const m = await requireMember();
   const res = await act(() => wire().disconnect.execute({ who: m.who, grantId: str(form, "grantId") }), "Disconnected. It can't reach your distillery any more.");
   revalidatePath("/app/connect");
+  return res;
+}
+
+/** Connects the company's own Claude or ChatGPT account for Ask (D-028). */
+export async function connectAiAction(_p: FormState, form: FormData): Promise<FormState> {
+  const m = await requireMember();
+  const provider = str(form, "provider");
+  if (!isProvider(provider)) return { ok: false, message: "Pick Claude or ChatGPT." };
+  const res = await act(() => wire().connectAi.execute({ who: m.who, provider, key: str(form, "key") }), `${AI_PROVIDERS[provider].name} is connected. Ask uses it now.`);
+  revalidatePath("/app/connect");
+  revalidatePath("/app/ask");
+  return res;
+}
+
+export async function disconnectAiAction(_p: FormState, form: FormData): Promise<FormState> {
+  const m = await requireMember();
+  const provider = str(form, "provider");
+  if (!isProvider(provider)) return { ok: false, message: "Pick Claude or ChatGPT." };
+  const res = await act(() => wire().disconnectAi.execute({ who: m.who, provider }), `${AI_PROVIDERS[provider].name} is disconnected and its key deleted.`);
+  revalidatePath("/app/connect");
+  revalidatePath("/app/ask");
+  return res;
+}
+
+export async function chooseAiAction(_p: FormState, form: FormData): Promise<FormState> {
+  const m = await requireMember();
+  const provider = str(form, "provider");
+  if (!isProvider(provider)) return { ok: false, message: "Pick Claude or ChatGPT." };
+  const res = await act(() => wire().chooseAi.execute({ who: m.who, provider }), `Ask uses ${AI_PROVIDERS[provider].name} now.`);
+  revalidatePath("/app/connect");
+  revalidatePath("/app/ask");
   return res;
 }

@@ -26,9 +26,13 @@ MAIL_FROM=Proofline <hello@example.com>
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 
-# ---- Ask: chat with your distillery (Claude, optional) ----
-# Leave blank and Ask runs in practice mode: it answers simple questions about
-# tanks, barrels, drafts and the month by keyword. Key: https://platform.claude.com/settings/keys
+# ---- Ask: chat with your distillery (optional) ----
+# Each company connects its own Claude or ChatGPT key on the Connect page; those
+# keys are sealed with AI_KEY_SECRET (falls back to BETTER_AUTH_SECRET).
+# Make one with: openssl rand -base64 32
+AI_KEY_SECRET=
+# Optional app-wide Claude key for companies that haven't connected their own.
+# Blank: those companies get practice mode. https://platform.claude.com/settings/keys
 ANTHROPIC_API_KEY=
 
 # ---- Billing (Stripe, optional) ----

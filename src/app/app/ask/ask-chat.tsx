@@ -21,7 +21,9 @@ type SpeechCtor = new () => { lang: string; interimResults: boolean; continuous:
 const uid = () => Math.random().toString(36).slice(2, 11);
 
 /** Ask: the conversation, the question bar with its microphone, and the tap-to-post cards. */
-export function AskChat({ orgId, company, greeting, live, starters }: { orgId: string; company: string; greeting: string; live: boolean; starters: string[] }) {
+type AiState = { source: "company" | "app" | "practice" | "broken"; name: string | null; canConnect: boolean };
+
+export function AskChat({ orgId, company, greeting, ai, starters }: { orgId: string; company: string; greeting: string; ai: AiState; starters: string[] }) {
   const storeKey = `proofline-ask-${orgId}`;
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [draft, setDraft] = useState("");
@@ -207,12 +209,7 @@ export function AskChat({ orgId, company, greeting, live, starters }: { orgId: s
                 </li>
               ))}
             </ul>
-            {!live && (
-              <p className="mx-auto mt-6 inline-flex items-center gap-2 rounded-full bg-spirit/15 px-3 py-1.5 text-xs font-medium text-warn">
-                <span aria-hidden className="size-1.5 rounded-full bg-spirit" />
-                Practice mode until a Claude key is added
-              </p>
-            )}
+            <AiBadge ai={ai} />
           </div>
         </div>
       ) : (
@@ -293,6 +290,32 @@ export function AskChat({ orgId, company, greeting, live, starters }: { orgId: s
         <p className="mt-2 hidden text-center text-[11.5px] text-ink-4 sm:block">Answers come from your ledger. Nothing posts until you tap Post.</p>
       </form>
     </div>
+  );
+}
+
+/** Which AI answers, and the way to connect one when none is. */
+function AiBadge({ ai }: { ai: AiState }) {
+  if (ai.source === "company" || ai.source === "app")
+    return (
+      <p className="mt-6 inline-flex items-center gap-2 text-xs text-ink-3">
+        <span aria-hidden className="size-1.5 rounded-full bg-good" />
+        Answering with {ai.name}
+        {ai.source === "company" ? " on your company's account" : ""}
+      </p>
+    );
+  const text = ai.source === "broken" ? `Your ${ai.name ?? "AI"} key needs reconnecting.` : "Practice mode: simple questions only.";
+  return (
+    <p className="mx-auto mt-6 inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-full bg-spirit/15 px-3.5 py-1.5 text-xs font-medium text-warn">
+      <span aria-hidden className="size-1.5 rounded-full bg-spirit" />
+      {text}
+      {ai.canConnect ? (
+        <a href="/app/connect#built-in" className="font-semibold text-accent underline decoration-accent/30 underline-offset-2 hover:decoration-accent">
+          Connect Claude or ChatGPT
+        </a>
+      ) : (
+        <span>An owner can connect Claude or ChatGPT.</span>
+      )}
+    </p>
   );
 }
 

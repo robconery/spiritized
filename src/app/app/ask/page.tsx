@@ -1,4 +1,5 @@
 import { barrelStates } from "@/core/ledger/model";
+import { AI_PROVIDERS } from "@/core/ai/model";
 import { starterQuestions } from "@/core/chat/model";
 import { vesselStatuses } from "@/core/floor/model";
 import { wire } from "@/wiring";
@@ -26,6 +27,7 @@ export default async function AskPage() {
   });
   const hour = Number(i.now.toLocaleString("en-US", { hour: "numeric", hour12: false, timeZone: "Pacific/Honolulu" }));
   const greeting = hour < 5 ? "Late one" : hour < 12 ? "Morning" : hour < 17 ? "Afternoon" : "Evening";
+  const ai = await wire().chatFor(m.org.id);
   const first = m.who.name.trim().split(/\s+/)[0];
-  return <AskChat orgId={m.org.id} company={m.org.name} greeting={first && !/\d/.test(first) ? `${greeting}, ${first}.` : `${greeting}.`} live={wire().chatLive} starters={starters} />;
+  return <AskChat orgId={m.org.id} company={m.org.name} greeting={first && !/\d/.test(first) ? `${greeting}, ${first}.` : `${greeting}.`} ai={{ source: ai.source, name: ai.provider ? AI_PROVIDERS[ai.provider].name : null, canConnect: m.can("setup") }} starters={starters} />;
 }

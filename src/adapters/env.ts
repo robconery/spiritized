@@ -12,6 +12,7 @@ type AppEnv = {
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
   ANTHROPIC_API_KEY?: string;
+  AI_KEY_SECRET?: string;
   STRIPE_SECRET_KEY?: string;
   STRIPE_WEBHOOK_SECRET?: string;
   STRIPE_PRICE_FOUNDING_1?: string;

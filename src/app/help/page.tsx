@@ -17,7 +17,7 @@ const SECTIONS = [
   { id: "importing", title: "Importing data" },
   { id: "bookkeepers", title: "Bookkeepers" },
   { id: "ask", title: "Ask your distillery" },
-  { id: "connect", title: "Connect Claude or ChatGPT" },
+  { id: "connect", title: "Connect AI" },
   { id: "billing", title: "Billing" },
   { id: "your-data", title: "Your data" },
   { id: "faq", title: "FAQ" },
@@ -252,15 +252,20 @@ export default function HelpPage() {
             <b>Post</b>, it posts under your name, and <b>Undo</b> takes it back.
           </p>
 
-          <h2 id="connect">Connect Claude or ChatGPT</h2>
+          <h2 id="connect">Connect AI</h2>
           <p>
-            You can ask Claude or ChatGPT what&apos;s in a tank, log a reading or approve the month&apos;s drafts. In {appName}, open{" "}
-            <b>Connect</b> and copy your address. In Claude, go to Settings, then Connectors, add a custom connector and paste it. In ChatGPT, go to
-            Settings, then Apps &amp; Connectors, and create one with OAuth. Either one sends you to {appName} to sign in and pick your company.
+            There are two ways, both on the <b>Connect AI</b> page. <b>Built in:</b> an owner connects your company&apos;s own Claude or ChatGPT
+            account by pasting an API key once, and everyone in the company can use Ask. Questions bill to that account. {appName} checks the key
+            before saving it and stores it encrypted.
           </p>
           <p>
-            The assistant works as you, with your role. It can&apos;t file with TTB, pay anything or send email, and every entry it makes shows your
-            name in the ledger. Disconnect it any time from the Connect page.
+            <b>Bring your own:</b> any assistant that speaks MCP, such as Claude, ChatGPT, Grok or Muse, can connect with your {appName} address.
+            In Claude, go to Settings, then Connectors, add a custom connector and paste it. In ChatGPT, go to Settings, then Apps &amp; Connectors,
+            and create one with OAuth. It sends you to {appName} to sign in and pick your company, and runs on your assistant&apos;s own plan.
+          </p>
+          <p>
+            Either way the AI works as you, with your role. It can&apos;t file with TTB, pay anything or send email, and every entry it makes shows
+            your name in the ledger. Disconnect it any time from the Connect AI page.
           </p>
 
           <h2 id="billing">Billing</h2>

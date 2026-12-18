@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer, index, real } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, integer, index, real, primaryKey } from "drizzle-orm/sqlite-core";
 
 const ts = (name: string) => integer(name, { mode: "timestamp_ms" });
 
@@ -410,4 +410,19 @@ export const oauthToken = sqliteTable(
     revokedAt: ts("revoked_at"),
   },
   (t) => [index("oauth_token_grant_idx").on(t.grantId), index("oauth_token_org_idx").on(t.orgId)],
+);
+
+/** A company's own AI account for Ask (D-028): one row per provider, the key sealed with AES-GCM. */
+export const aiKey = sqliteTable(
+  "ai_key",
+  {
+    orgId: text("org_id").notNull().references(() => org.id, { onDelete: "cascade" }),
+    provider: text("provider").notNull(),
+    sealed: text("sealed").notNull(),
+    hint: text("hint").notNull(),
+    addedBy: text("added_by").notNull(),
+    addedAt: ts("added_at").notNull(),
+    active: integer("active", { mode: "boolean" }).notNull().default(false),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.provider] })],
 );

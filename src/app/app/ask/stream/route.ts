@@ -19,7 +19,7 @@ export async function POST(req: Request) {
   const last = parsed.data.lines[parsed.data.lines.length - 1];
   if (last.role !== "user" || !last.text.trim() || last.text.length > MAX_QUESTION) return Response.json({ error: "Ask a question of up to 2,000 characters." }, { status: 400 });
   const c = await contextForMember(m);
-  const model = wire().chatModel;
+  const { model } = await wire().chatFor(m.org.id);
   const enc = new TextEncoder();
   const body = new ReadableStream<Uint8Array>({
     async start(ctrl) {

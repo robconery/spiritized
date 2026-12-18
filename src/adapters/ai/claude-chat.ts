@@ -42,8 +42,8 @@ export class ClaudeChat implements ChatModel {
       const msg = await stream.finalMessage();
       return { blocks: msg.content.flatMap(fromBlock), stop: stopOf(msg.stop_reason), raw: msg.content };
     } catch (err) {
-      if (err instanceof Anthropic.AuthenticationError) throw new ChatUnavailable("The Claude key was refused. Check ANTHROPIC_API_KEY.");
-      if (err instanceof Anthropic.RateLimitError) throw new ChatUnavailable("Claude is busy for a moment. Try again in a few seconds.");
+      if (err instanceof Anthropic.AuthenticationError) throw new ChatUnavailable("Anthropic refused this Claude key. An owner can reconnect Claude on the Connect page.");
+      if (err instanceof Anthropic.RateLimitError) throw new ChatUnavailable("Claude is busy or the account is out of credit. Try again shortly.");
       if (err instanceof Anthropic.APIConnectionError) throw new ChatUnavailable("Couldn't reach Claude. Check the connection and ask again.");
       if (err instanceof Anthropic.APIError) throw new ChatUnavailable(`Claude couldn't answer (${err.status ?? "error"}). Ask again.`);
       throw err;

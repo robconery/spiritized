@@ -25,6 +25,12 @@ import { DeleteAccount, RemoveAvatar, RenameUser, SetAvatar } from "./core/accou
 import { RequestSignInCode } from "./core/auth/commands";
 import { ClaudeChat } from "./adapters/ai/claude-chat";
 import { PracticeChat } from "./adapters/ai/practice-chat";
+import { OpenAiChat } from "./adapters/ai/openai-chat";
+import { ProviderKeyCheck } from "./adapters/ai/key-check";
+import { D1AiConnections, D1AiKeyWriter, D1AiSecrets } from "./adapters/d1/ai";
+import { AesSecretBox } from "./adapters/system/secret-box";
+import { type AiProvider, activeOf } from "./core/ai/model";
+import { ChooseAi, ConnectAi, DisconnectAi } from "./core/ai/commands";
 import type { ChatModel } from "./core/chat/ports";
 import { ApplyStripeEvent, OpenBillingPortal, StartCheckout } from "./core/billing/commands";
 
@@ -38,10 +44,30 @@ function priceIds(): Record<string, string> {
   return ids;
 }
 
-/** Strategy: Claude when its key is set, the practice stand-in otherwise. */
-function chatModel(): ChatModel {
-  const key = secret("ANTHROPIC_API_KEY");
-  return key ? new ClaudeChat(key) : new PracticeChat();
+export type ChatSource = "company" | "app" | "practice" | "broken";
+
+/**
+ * Strategy for Ask's model (D-028): the company's own connected account first, then the app's
+ * ANTHROPIC_API_KEY if one is set, else the practice stand-in. A key that can't be opened
+ * (the sealing secret changed) falls back to practice and says so.
+ */
+async function chatFor(secrets: D1AiSecrets, box: AesSecretBox, orgId: string): Promise<{ model: ChatModel; source: ChatSource; provider: AiProvider | null }> {
+  const conn = activeOf(await secrets.forOrg(orgId));
+  if (conn) {
+    try {
+      const key = await box.open(conn.sealed);
+      return { model: conn.provider === "openai" ? new OpenAiChat(key) : new ClaudeChat(key), source: "company", provider: conn.provider };
+    } catch {
+      return { model: new PracticeChat(), source: "broken", provider: conn.provider };
+    }
+  }
+  const appKey = secret("ANTHROPIC_API_KEY");
+  return appKey ? { model: new ClaudeChat(appKey), source: "app", provider: "anthropic" } : { model: new PracticeChat(), source: "practice", provider: null };
+}
+
+/** Seals companies' AI keys. AI_KEY_SECRET if set, else the auth secret (rotating that one means reconnecting). */
+function keyBox() {
+  return new AesSecretBox(secret("AI_KEY_SECRET") ?? secret("BETTER_AUTH_SECRET") ?? "proofline-dev-only-key-secret");
 }
 
 /**
@@ -97,10 +123,6 @@ export function wire() {
     setAvatar: new SetAvatar({ files, users, clock: new SystemClock() }),
     removeAvatar: new RemoveAvatar({ files, users }),
     deleteAccount: new DeleteAccount({ users, subscriptions: lookup, gateway, files }),
-
-    // Ask: chat with your distillery (D-026). Claude when the key is set, practice mode otherwise.
-    chatLive: Boolean(secret("ANTHROPIC_API_KEY")),
-    chatModel: chatModel(),
 
     // Files (R2). Everything under public/ is served at /files/<path>.
     publicFiles: new R2PublicFiles(appEnv.FILES),
@@ -180,6 +202,14 @@ function distillery(db: ReturnType<typeof drizzle<Record<string, never>>>, log: 
     ids: () => ids.next(),
     recordEntry: record,
     reverseEntry: new ReverseEntry({ log: eventLog, ledger, periods, ids, clock }),
+
+    // Ask's AI accounts, one per company (D-028)
+    aiConnections: new D1AiConnections(db),
+    connectAi: new ConnectAi({ keys: new D1AiKeyWriter(db), list: new D1AiConnections(db), box: keyBox(), check: new ProviderKeyCheck(), clock }),
+    disconnectAi: new DisconnectAi({ keys: new D1AiKeyWriter(db), list: new D1AiConnections(db) }),
+    chooseAi: new ChooseAi({ keys: new D1AiKeyWriter(db), list: new D1AiConnections(db) }),
+    /** Query: the model Ask uses for this company, and where its key came from. */
+    chatFor: (orgId: string) => chatFor(new D1AiSecrets(db), keyBox(), orgId),
 
     // Agents
     runAgents: new RunAgents({
