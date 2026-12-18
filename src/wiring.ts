@@ -1,5 +1,6 @@
 import { drizzle } from "drizzle-orm/d1";
 import { createAuth, oauthProviders } from "./adapters/auth/auth";
+import { D1AdminReader, D1CompWriter, D1InviteLookup, D1InviteWriter } from "./adapters/d1/admin";
 import { D1BillingContacts, D1BillingSummary, D1SubscriptionLookup, D1SubscriptionWriter } from "./adapters/d1/billing";
 import { D1CodeThrottle, D1TourLog, D1TourSeen, D1Users } from "./adapters/d1/users";
 import { mailer } from "./adapters/email/mailer";
@@ -31,10 +32,13 @@ import { AesSecretBox } from "./adapters/system/secret-box";
 import { type AiProvider, type AskSource, activeOf } from "./core/ai/model";
 import { ChooseAi, ConnectAi, DisconnectAi } from "./core/ai/commands";
 import type { ChatModel } from "./core/chat/ports";
+import { AcceptAdminInvite, ChangeSize, ExtendTrial, InviteDistillery, SetComped } from "./core/admin/commands";
 import { ApplyStripeEvent, ConfirmCheckout, OpenBillingPortal, StartCheckout } from "./core/billing/commands";
 
 /** The admin emails, lower case. */
 const adminEmails = () => (secret("ADMIN_EMAILS") ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+/** True for an address in ADMIN_EMAILS. */
+const isAdmin = (email: string) => adminEmails().includes(email.trim().toLowerCase());
 
 /** Plan id -> Stripe price id, for every plan whose price secret is set. */
 function priceIds(): Record<string, string> {
@@ -132,11 +136,26 @@ export function wire() {
     /** Query: a company's subscription row, for what it may do (D-038). */
     subscriptionFor: (orgId: string) => lookup.forOrg(orgId),
     /** True for an email in ADMIN_EMAILS: Rob's own companies never pay (D-038). */
-    isAdminEmail: (email: string) => adminEmails().includes(email.trim().toLowerCase()),
+    isAdminEmail: isAdmin,
     startCheckout: new StartCheckout({ lookup, subscriptions, gateway, priceIds: prices }),
     openBillingPortal: new OpenBillingPortal({ lookup, gateway }),
     applyStripeEvent: stripeEvents,
     confirmCheckout: new ConfirmCheckout({ gateway, apply: stripeEvents }),
+
+    // Admin tools for Rob (D-039). Every command checks ADMIN_EMAILS itself.
+    adminReader: new D1AdminReader(db),
+    /** Query: the unused admin invite for an address, if any. */
+    openAdminInvite: (email: string) => new D1InviteLookup(db).openFor(email),
+    /** Query: the admin invite a company came from, if any. */
+    adminInviteFor: (orgId: string) => new D1InviteLookup(db).forOrg(orgId),
+    /** Plan price in cents a month, for revenue on the admin page. */
+    planPriceCents: (planId: string) => Math.round(Number((PLANS.find((p) => p.id === planId)?.price ?? "0").replace(/[^0-9.]/g, "")) * 100),
+    stripeCustomerUrl: (customerId: string) => `https://dashboard.stripe.com/customers/${encodeURIComponent(customerId)}`,
+    setComped: new SetComped({ isAdmin, comps: new D1CompWriter(db), log }),
+    inviteDistillery: new InviteDistillery({ isAdmin, invites: new D1InviteWriter(db), mailer: mailer(), ids: new RandomIds(), clock: new SystemClock(), appName: appName(), appUrl: secret("BETTER_AUTH_URL") ?? "http://localhost:5173" }),
+    acceptAdminInvite: new AcceptAdminInvite({ invites: new D1InviteWriter(db), clock: new SystemClock() }),
+    extendTrial: new ExtendTrial({ isAdmin, lookup, stripe: gateway, apply: stripeEvents, clock: new SystemClock() }),
+    changeSize: new ChangeSize({ isAdmin, lookup, stripe: gateway, apply: stripeEvents, priceIds: prices }),
 
     // Account
     renameUser: new RenameUser(users),

@@ -59,14 +59,19 @@ export async function switchFacilityAction(form: FormData) {
 export async function createCompanyAction(_p: FormState, form: FormData): Promise<FormState> {
   const user = await requireUser();
   let id = "";
+  let comped = false;
   const res = await act(async () => {
     const app = wire();
-    id = await app.createCompany.execute({ userId: user.id, name: str(form, "name"), facilityName: str(form, "facility"), registry: optStr(form, "registry"), location: optStr(form, "location"), comped: app.isAdminEmail(user.email) });
+    // An invite from Rob can make the company free for good (D-039); his own companies always are (D-038).
+    const invite = await app.openAdminInvite(user.email);
+    comped = app.isAdminEmail(user.email) || Boolean(invite?.comped);
+    id = await app.createCompany.execute({ userId: user.id, name: str(form, "name"), facilityName: str(form, "facility"), registry: optStr(form, "registry"), location: optStr(form, "location"), comped });
+    if (invite) await app.acceptAdminInvite.execute({ inviteId: invite.id, orgId: id });
   }, "Created.");
   if (!res?.ok) return res;
   (await cookies()).set(COMPANY_COOKIE, id, { path: "/", httpOnly: true, sameSite: "lax", maxAge: YEAR });
-  // A new distillery picks its size and starts the 7-day trial first (D-038); Rob's own skip it.
-  redirect(wire().isAdminEmail(user.email) ? "/app/setup?welcome=1" : "/subscribe?welcome=1");
+  // A new distillery picks its size and starts its trial first (D-038); free ones skip it.
+  redirect(comped ? "/app/setup?welcome=1" : "/subscribe?welcome=1");
 }
 
 export async function exploreSampleAction() {

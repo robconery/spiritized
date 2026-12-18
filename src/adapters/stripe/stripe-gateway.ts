@@ -62,6 +62,25 @@ export class StripeGateway implements PaymentGateway {
     return s.status === "complete" && s.subscription && typeof s.subscription === "object" ? s.subscription : null;
   }
 
+  async setTrialEnd(subscriptionId: string, end: Date) {
+    return this.call<Record<string, unknown>>("POST", `/subscriptions/${encodeURIComponent(subscriptionId)}`, {
+      trial_end: String(Math.floor(end.getTime() / 1000)),
+      proration_behavior: "none",
+    });
+  }
+
+  /** Swaps the one price on a subscription. The new price applies from the next bill, with no proration. */
+  async changePrice(subscriptionId: string, priceId: string) {
+    const sub = await this.call<{ items: { data: { id: string }[] } }>("GET", `/subscriptions/${encodeURIComponent(subscriptionId)}`);
+    const itemId = sub.items.data[0]?.id;
+    if (!itemId) throw new Error("That subscription has no item to change.");
+    return this.call<Record<string, unknown>>("POST", `/subscriptions/${encodeURIComponent(subscriptionId)}`, {
+      "items[0][id]": itemId,
+      "items[0][price]": priceId,
+      proration_behavior: "none",
+    });
+  }
+
   async portalUrl(input: { customerId: string; returnUrl: string }) {
     const s = await this.call<{ url: string }>("POST", "/billing_portal/sessions", {
       customer: input.customerId,

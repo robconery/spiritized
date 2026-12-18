@@ -18,7 +18,8 @@ export class StartCheckout {
   /** `gateway` is null when Stripe keys are missing. */
   constructor(private readonly d: { lookup: SubscriptionLookup; subscriptions: SubscriptionWriter; gateway: Checkout | null; priceIds: PriceIds }) {}
 
-  async execute(input: { who: Actor; company: string; email: string; name: string; planId: string; origin: string }): Promise<string> {
+  /** `trialDays` comes from an admin invite (D-039); otherwise the standard trial. */
+  async execute(input: { who: Actor; company: string; email: string; name: string; planId: string; origin: string; trialDays?: number }): Promise<string> {
     const { gateway, lookup, subscriptions, priceIds } = this.d;
     must(input.who, "billing");
     if (!gateway) throw new BillingOff();
@@ -33,7 +34,7 @@ export class StartCheckout {
       await subscriptions.link({ orgId: input.who.orgId, paidBy: input.who.userId, customerId });
     }
     // A company that already used its trial (cancelled, then came back) pays from day one.
-    const trialDays = existing?.stripeSubscriptionId ? 0 : TRIAL_DAYS;
+    const trialDays = existing?.stripeSubscriptionId ? 0 : (input.trialDays ?? TRIAL_DAYS);
     return gateway.embeddedCheckout({
       customerId,
       orgId: input.who.orgId,

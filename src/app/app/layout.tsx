@@ -79,6 +79,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <div className="ml-auto flex shrink-0 items-center gap-1">
             <TrialChip access={m.access} />
             <span className="hidden text-xs text-ink-3 md:inline">{ROLES[m.role].name}</span>
+            {app.isAdminEmail(m.user.email) && (
+              <Link href="/admin" className="btn-ghost hidden min-h-10 px-3 sm:inline-flex">
+                Admin
+              </Link>
+            )}
             <Link href="/help" aria-label="Help" className="btn-ghost size-11 px-0 sm:size-auto sm:min-h-10 sm:px-3">
               <svg aria-hidden viewBox="0 0 24 24" className="size-5 sm:hidden" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
                 <circle cx="12" cy="12" r="9" />

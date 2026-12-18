@@ -66,6 +66,16 @@ export class FakeGateway implements PaymentGateway {
   async checkoutSubscription(sessionId: string) {
     return this.sessions.get(sessionId) ?? null;
   }
+  trialEnds: { subscriptionId: string; end: Date }[] = [];
+  priceChanges: { subscriptionId: string; priceId: string }[] = [];
+  async setTrialEnd(subscriptionId: string, end: Date) {
+    this.trialEnds.push({ subscriptionId, end });
+    return { id: subscriptionId, customer: "cus_1", status: "trialing", trial_end: Math.floor(end.getTime() / 1000), items: { data: [{ price: { id: "price_pro" } }] } };
+  }
+  async changePrice(subscriptionId: string, priceId: string) {
+    this.priceChanges.push({ subscriptionId, priceId });
+    return { id: subscriptionId, customer: "cus_1", status: "active", items: { data: [{ price: { id: priceId } }] } };
+  }
   async portalUrl(input: { customerId: string }) {
     return `https://portal.test/${input.customerId}`;
   }

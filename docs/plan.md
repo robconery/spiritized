@@ -18,6 +18,10 @@ Needs: Rob's choices on price and name (placeholders until then; the friend is f
 - [x] P-005 · 7-day trial with the card at the start, embedded checkout, billing per company, read-only when lapsed · done (→ D-038)
   - Given a new distillery, when the owner picks a size and adds a card, then the trial starts and nothing is charged for 7 days.
   - Given a cancelled trial, when anyone logs work, then it is refused and everything stays readable.
+- [x] P-006 · Admin area for Rob: overview, comp, extend trial, change size, invites · done (→ D-039)
+  - Given an address outside ADMIN_EMAILS, when it opens /admin, then it gets a 404.
+  - Given an invite with a 30-day trial, when that address sets up a distillery and picks a size, then the trial runs 30 days.
+  - Given a free invite, when that address sets up a distillery, then the company is comped and skips checkout.
 - [x] P-004 · App name and placeholder product name in one place · done
   - Given the name changes, when one config value is edited, then every page shows the new name.
 

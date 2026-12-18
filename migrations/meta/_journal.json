@@ -57,6 +57,13 @@
       "when": 1797633292958,
       "tag": "0007_company_subscription",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1797635449328,
+      "tag": "0008_admin_invite",
+      "breakpoints": true
     }
   ]
 }

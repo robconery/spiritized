@@ -1,3 +1,4 @@
+import type { SubscriptionAdmin } from "../admin/ports";
 import type { SubscriptionRecord, SubscriptionSync } from "./model";
 
 /** What a command needs to know about a subscription before it acts. Reads only. */
@@ -42,4 +43,4 @@ export interface Cancellation {
 }
 
 /** Everything the payments adapter offers. Commands ask for the one part they use. */
-export type PaymentGateway = Checkout & BillingPortal & Cancellation;
+export type PaymentGateway = Checkout & BillingPortal & Cancellation & SubscriptionAdmin;

@@ -25,7 +25,9 @@ export default async function Subscribe({ searchParams }: { searchParams: Promis
   const chosen = SIZES.find((p) => p.id === wanted) ?? null;
   const lapsed = m.access.state === "lapsed";
   const publishableKey = app.billingReady ? app.stripePublishableKey : null;
-  const chargeOn = longDate(new Date(app.now().getTime() + TRIAL_DAYS * DAY));
+  // Rob's invite can give a longer trial (D-039).
+  const trialDays = (await app.adminInviteFor(m.org.id))?.trialDays ?? TRIAL_DAYS;
+  const chargeOn = longDate(new Date(app.now().getTime() + trialDays * DAY));
 
   return (
     <main id="main" className="mx-auto max-w-6xl px-5 py-10 sm:py-14">
@@ -37,7 +39,7 @@ export default async function Subscribe({ searchParams }: { searchParams: Promis
         <section aria-labelledby="h" className="min-w-0">
           {welcome && <p className="text-sm font-medium text-good">{m.org.name} is set up.</p>}
           <h1 id="h" className="mt-2 font-serif text-[34px] leading-[1.1] font-semibold tracking-[-0.02em] text-balance sm:text-[42px]">
-            {lapsed ? "Pick your size to keep logging" : `Try ${app.appName} free for ${TRIAL_DAYS} days`}
+            {lapsed ? "Pick your size to keep logging" : `Try ${app.appName} free for ${trialDays} days`}
           </h1>
           <p className="mt-3 max-w-md text-ink-2 text-pretty">
             {lapsed
@@ -84,7 +86,7 @@ export default async function Subscribe({ searchParams }: { searchParams: Promis
                 {(lapsed
                   ? ["Add your card. You're charged today, then monthly.", "Logging opens again straight away.", "Change size or cancel any time under Billing."]
                   : [
-                      `Add your card today. Nothing is charged for ${TRIAL_DAYS} days.`,
+                      `Add your card today. Nothing is charged for ${trialDays} days.`,
                       "We email you three days before the trial ends.",
                       `If you stay, the first charge is on ${chargeOn}. Cancel any time before that and you pay nothing.`,
                     ]

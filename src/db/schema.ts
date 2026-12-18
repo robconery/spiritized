@@ -130,6 +130,23 @@ export const invite = sqliteTable(
   (t) => [index("invite_email_idx").on(t.email), index("invite_org_idx").on(t.orgId)],
 );
 
+/** Rob's invitations to distillers: free for good, or a longer trial (D-039). */
+export const adminInvite = sqliteTable(
+  "admin_invite",
+  {
+    id: text("id").primaryKey(),
+    email: text("email").notNull(),
+    comped: integer("comped", { mode: "boolean" }).notNull().default(false),
+    trialDays: integer("trial_days").notNull().default(7),
+    note: text("note"),
+    invitedBy: text("invited_by").notNull(),
+    createdAt: ts("created_at").notNull(),
+    acceptedAt: ts("accepted_at"),
+    orgId: text("org_id"),
+  },
+  (t) => [index("admin_invite_email_idx").on(t.email), index("admin_invite_org_idx").on(t.orgId)],
+);
+
 /** A distillery (a TTB distilled spirits plant), a tasting room or a warehouse. */
 export const facility = sqliteTable(
   "facility",
