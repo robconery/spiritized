@@ -91,22 +91,17 @@ export function SiteFooter() {
       <div style={{ background: BW.black, color: BW.cream }}>
         <a
           href="https://bigwave.style"
-          className="group mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-6 sm:px-8"
+          className="group mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-5 px-5 py-8 sm:px-8"
           aria-label="A Big Wave property. Visit Big Wave Innovations"
         >
-          <span className="flex items-center gap-3.5">
-            <img src="/brand/bigwave.png" alt="" width={40} height={40} className="size-10 rounded-full bg-[#FBEFDC]" />
-            <span>
-              <span className="block text-[11px] font-medium tracking-[0.16em] uppercase opacity-70">A Big Wave property</span>
-              <span className="block text-lg leading-tight font-semibold" style={{ fontFamily: "'Fraunces Variable', Georgia, serif" }}>
-                Big Wave Innovations
+          <img src="/brand/big-wave-logo-reversed.webp" alt="" width={160} height={128} className="h-auto w-[150px] sm:w-[160px]" />
+          <span className="flex flex-col gap-1 sm:items-end sm:text-right">
+            <span className="text-[11px] font-medium tracking-[0.16em] uppercase opacity-70">A Big Wave property</span>
+            <span className="flex items-center gap-2 text-sm opacity-85 transition-opacity group-hover:opacity-100">
+              Bringing AI to Hawaii businesses
+              <span aria-hidden className="inline-block transition-transform group-hover:translate-x-0.5" style={{ color: BW.orange }}>
+                →
               </span>
-            </span>
-          </span>
-          <span className="flex items-center gap-2 text-sm opacity-80 transition-opacity group-hover:opacity-100">
-            Made on Oʻahu for businesses on every island
-            <span aria-hidden className="inline-block transition-transform group-hover:translate-x-0.5" style={{ color: BW.orange }}>
-              →
             </span>
           </span>
         </a>
