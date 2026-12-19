@@ -256,3 +256,10 @@ Append-only. Newest at the bottom.
 **Why:** Rob on Dec 18: "admin tools for me too. Invites upgrades and whatever makes sense".
 **Alternatives:** Doing it all in the Stripe dashboard and D1 by hand; promo codes for longer trials (no way to comp, and the invite would not show who signed up).
 **Touches:** src/core/admin/, src/adapters/d1/admin.ts, src/adapters/stripe/stripe-gateway.ts (setTrialEnd, changePrice), src/core/billing/ (PaymentGateway, StartCheckout trialDays), src/db/schema.ts, migrations/0008_admin_invite.sql, src/wiring.ts, src/app/admin/, src/app/lib/admin.ts, src/app/app/actions.ts, src/app/subscribe/, src/app/app/layout.tsx
+
+## D-040 · 2026-12-18 · feature
+**Status:** accepted
+**Decision:** Links to proofline.tools share with a card (`public/og.jpg`, 1200×630): dark still-house ground with the copper and amber glow, the logo, "Close your distillery's month in an afternoon." (afternoon in spirit amber), "TTB reports for US craft distilleries that you can trace line by line.", the four form numbers, "proofline.tools · 7 days free", and real screens from the sample distillery (the inbox in a browser window, the floor on a phone). Open Graph and Twitter `summary_large_image` tags are set once in the root layout with `metadataBase` from BETTER_AUTH_URL, so every page shares the same card and title; no fixed `og:url`, so a shared page keeps its own address. Four matching framed screenshots (inbox, reports, barrels, floor, 2400×1500) are for posts; they live in the shared OpenBot folder, and the sources to rebuild everything are in `docs/brand/share-card/`. While shooting, a phone-only 32px gap above the main content (an empty nav slot still taking a grid gap) was fixed in the app layout.
+**Why:** Rob on Dec 18: "a really sharp and beautiful social share card… and screenshots that look amazing".
+**Alternatives:** A per-page generated card (more moving parts for a site with one public page that matters); a text-only card without the product.
+**Touches:** public/og.jpg, src/app/layout.tsx, src/app/app/layout.tsx, docs/brand/share-card/

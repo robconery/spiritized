@@ -100,7 +100,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </div>
         </div>
       </header>
-      <div className="mx-auto grid max-w-[1320px] gap-8 px-4 py-6 sm:px-6 lg:grid-cols-[208px_minmax(0,1fr)] lg:py-8 print:block print:max-w-none print:p-0">
+      <div className="mx-auto grid max-w-[1320px] gap-0 px-4 py-6 sm:px-6 lg:grid-cols-[208px_minmax(0,1fr)] lg:gap-8 lg:py-8 print:block print:max-w-none print:p-0">
         <aside className="print:hidden">
           <div className="lg:sticky lg:top-24">
             <AppNav items={items} mobile={mobile} />
