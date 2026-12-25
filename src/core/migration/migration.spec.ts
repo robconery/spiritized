@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { monthReports } from "../reports/model";
 import { type BarrelState, barrelStates } from "../ledger/model";
 import type { Sku, Vessel } from "../plant/model";
-import { type FileKind, type FileToPlan, type Filed, type Fixes, type PlanContext, compare, countPlan, guessKind, guessMapping, guessType, openingChecks, parseDelimited, planFile, quantityOf, readDate, readNumber, replay, resultOf, toTable } from "./model";
+import { type FileKind, type FileToPlan, type Filed, type Fixes, type PlanContext, compare, countPlan, guessKind, guessMapping, guessType, openingChecks, parseDelimited, planFile, quantityOf, readDate, readNumber, replay, resultOf, untyped, toTable } from "./model";
 
 const vessels: Vessel[] = [
   { id: "v1", orgId: "o1", facilityId: "f1", name: "Proofing tank 1", kind: "proofing", capacityGal: 300 },
@@ -137,7 +138,19 @@ describe("replaying the last filed month", () => {
   });
 });
 
+describe("lines nobody typed from the filed reports", () => {
+  it("then a line with a number here is listed", () => expect(untyped({}, run().r).map((l) => l.key)).toContain("5110.11|I|22"));
+  it("then a line typed as zero isn't", () => expect(untyped({ "5110.11|I|22": 0 }, run().r).map((l) => l.key)).not.toContain("5110.11|I|22"));
+  it("then totals aren't asked for", () => expect(untyped({}, run().r).map((l) => l.key)).not.toContain("5110.11|I|24"));
+});
+
 describe("opening balances against what was filed", () => {
   const { r } = run();
   it("then a different closing line is caught", () => expect(openingChecks(FILED, r.reports).map((c) => c.matches)).toEqual([false, false, false]));
+  it("then a filed closing line with a known mistake gives way to the rebuilt one", () => {
+    const filed = { ...FILED, "5110.11|I|22": 0, "5110.11|I|23": 64.9 };
+    const wrong = run(MONTH, filed);
+    const next = monthReports(wrong.r.events, "f1", "2026-04");
+    expect(openingChecks(filed, next, wrong.checks)[0]).toMatchObject({ filed: 64.9, opening: 62.5, matches: true });
+  });
 });

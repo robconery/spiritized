@@ -24,6 +24,7 @@ import {
   replay,
   resultOf,
   toTable,
+  untyped,
 } from "./model";
 import type { ImportFileWriter, MigrationWriter, SheetReader } from "./ports";
 import type { ImportFiles, MigrationReader } from "./queries";
@@ -220,12 +221,15 @@ export class FinishSwitch {
     if (!m) throw new InvalidEntry("Say which month you filed last first.");
     const [files, plant, events] = await Promise.all([this.d.files.forMonth(orgId, input.facilityId, "replay", m.filedMonth), this.d.plant.forOrg(orgId), this.d.ledger.forOrg(orgId)]);
     const r = replay({ orgId, facilityId: input.facilityId, month: m.filedMonth, vessels: plant.vessels.filter((v) => v.facilityId === input.facilityId), skus: plant.skus, files });
-    const result = resultOf(compare(m.filed, r, m.causes));
+    const checks = compare(m.filed, r, m.causes);
+    const result = resultOf(checks);
     const reasons: string[] = [];
     if (!result.total) reasons.push("Type in the filed reports first.");
     else if (result.open) reasons.push(`${result.open} line${result.open === 1 ? " differs" : "s differ"} from the filed reports without a cause.`);
+    const gaps = untyped(m.filed, r).length;
+    if (result.total && gaps) reasons.push(`${gaps} line${gaps === 1 ? " has" : "s have"} a number in the rebuilt month and nothing typed from the filed reports. Type 0 for an empty box.`);
     const first = nextMonth(m.filedMonth);
-    const off = openingChecks(m.filed, monthReports(events, input.facilityId, first)).filter((c) => !c.matches);
+    const off = openingChecks(m.filed, monthReports(events, input.facilityId, first), checks).filter((c) => !c.matches);
     if (off.length) reasons.push(`Opening balances don't match what was filed: ${off.map((c) => c.label.toLowerCase()).join(", ")}.`);
     if (!m.oldReadOnlyAt) reasons.push(`Set ${m.oldSystem} to read-only first.`);
     if (reasons.length) throw new NotReadyToSwitch(reasons);

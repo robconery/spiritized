@@ -220,6 +220,18 @@ export default function HelpPage() {
           </Note>
 
           <h2 id="importing">Importing data</h2>
+          <h3>Moving from another system</h3>
+          <p>
+            Open <b>Setup</b> and choose <b>Switch from another system</b>. Upload an export or your own spreadsheet, as Excel or CSV. The columns can be
+            in any order; {appName} guesses which is which and you correct it.
+          </p>
+          <ol>
+            <li>Say which month you filed last, and bring in that month&apos;s barrels, tanks, bottles and transactions. They stay out of your ledger.</li>
+            <li>Type the numbers from the reports you filed. {appName} rebuilds the month and compares line by line. Each difference needs a cause.</li>
+            <li>Upload what is on hand on the first of the next month. Rows that conflict or can&apos;t be matched wait for you; the rest post when you say so.</li>
+            <li>Set the old system to read-only and finish the switch.</li>
+          </ol>
+          <p>An import can be undone as a whole. Every entry it made is reversed, and you get the file back to change.</p>
           <h3>POS sales</h3>
           <p>Import tasting-room and shop sales as a CSV file with this header row:</p>
           <p>

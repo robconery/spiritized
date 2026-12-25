@@ -19,11 +19,14 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
         <div className="mb-6 rounded-[14px] bg-char p-5 text-[#f4efe6]">
           <p className="font-serif text-xl font-semibold">{m.org.name} is ready.</p>
           <p className="mt-1 text-sm text-[#cbbfae]">
-            We added a distillery with four fermenters, a still and a receiver. Rename or add to them below, add your products, then print QR labels for the floor.
+            We added a distillery with four fermenters, a still and a receiver. Rename or add to them below, add your products, then <Link href="/app/switch" className="underline underline-offset-2">bring your barrels over</Link> and print QR labels for the floor.
           </p>
         </div>
       )}
       <PageHead title="Setup" sub="Your company, facilities, tanks and products.">
+        <Link href="/app/switch" className="btn-secondary">
+          Switch from another system
+        </Link>
         <Link href="/app/setup/labels" className="btn-secondary">
           Print QR labels
         </Link>

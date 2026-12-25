@@ -153,6 +153,20 @@ export function resultOf(checks: LineCheck[]): ReplayResult {
   return { matched: n("match"), explained: n("explained"), open, total: checks.length, done: checks.length > 0 && open === 0 };
 }
 
+export type GapLine = { key: string; form: ReportId; no: string; label: string; unit: string; replayed: number };
+
+/**
+ * Lines the month rebuilds with a number on them, where nothing was typed from the filed report.
+ * They have to be typed too (zero when the box was empty), or a real difference would stay hidden.
+ * Totals follow from their parts, and the excise return may cover more than this month.
+ */
+export function untyped(filed: Filed, r: Replay): GapLine[] {
+  return r.reports.reports
+    .filter((x) => x.id !== "5000.24")
+    .flatMap((x) => x.lines.map((l) => ({ key: lineKey(x.id, l.part, l.no), form: x.id, no: l.no, label: l.label, unit: l.unit, replayed: l.value })))
+    .filter((l) => l.replayed !== 0 && !(l.key in filed) && !TOTALS[l.key]);
+}
+
 /** The filed lines that carry forward: what the last filed month ended with is what the first month here opens with. */
 export const CARRIED = [
   { key: "5110.11|I|23", opens: "5110.11|I|1", label: "Spirits in storage (barrels)" },
@@ -160,14 +174,20 @@ export const CARRIED = [
   { key: "5110.28|II|46", opens: "5110.28|II|27", label: "Bottled goods in bond" },
 ] as const;
 
-export type OpeningCheck = { label: string; filed: number | null; opening: number; matches: boolean };
+export type OpeningCheck = { label: string; filed: number | null; opening: number; matches: boolean; /** What the month rebuilt to, when the filed line was wrong for a known reason. */ corrected: number | null };
 
-/** Opening balances here against the closing lines that were filed. */
-export function openingChecks(filed: Filed, first: MonthReports): OpeningCheck[] {
+/**
+ * Opening balances here against the closing lines that were filed. When a filed closing line was
+ * itself wrong and its cause is known, the rebuilt closing is the one to open with.
+ */
+export function openingChecks(filed: Filed, first: MonthReports, checks: LineCheck[] = []): OpeningCheck[] {
   return CARRIED.map((c) => {
     const [form, part, no] = c.opens.split("|");
     const opening = first.reports.find((r) => r.id === form)?.lines.find((l) => l.part === part && l.no === no)?.value ?? 0;
     const was = filed[c.key] ?? null;
-    return { label: c.label, filed: was, opening, matches: was !== null && near(was, opening, Number.isInteger(was) ? 0.5 : TOLERANCE) };
+    const line = checks.find((x) => x.key === c.key);
+    const corrected = line?.state === "explained" ? line.replayed : null;
+    const agrees = was !== null && near(was, opening, Number.isInteger(was) ? 0.5 : TOLERANCE);
+    return { label: c.label, filed: was, opening, matches: agrees || (corrected !== null && near(corrected, opening)), corrected };
   });
 }

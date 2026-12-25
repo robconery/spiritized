@@ -281,7 +281,7 @@ function planTransaction(row: PlanRow, read: Reader, file: FileToPlan, ctx: Plan
   row.title = word || row.title;
   if (!word) return stop(row, "unmatched", "It doesn't say what happened.");
   const type = file.types[word] ?? guessType(word);
-  if (!type) return stop(row, "unmatched", `Choose what "${word}" is in Proofline, above the list.`);
+  if (!type) return stop(row, "unmatched", `Choose what "${word}" means under "How the file is read".`);
   row.type = type;
   if (type === "ignore") {
     row.state = "skipped";

@@ -83,7 +83,7 @@ Needs: nothing. Status: todo
   - Given barrels, when the warehouse opens, then each shows age, location, last gauge and proof gallons, filterable.
 - [x] P-044 · ✨ "Turning 2 this month" barrel list · done
   - Given barrels filled about two years ago, when the warehouse opens that month, then they are listed. → D-006
-- [ ] P-043 · Barrel import from a spreadsheet · todo
+- [x] P-043 · Barrel import from a spreadsheet · done (D-043)
   - Given the friend's barrel spreadsheet, when imported, then each barrel lands as opening events and unmatched rows are listed.
 
 ## Sprint 6: Processing and bottling
@@ -99,7 +99,7 @@ Needs: nothing. Status: todo
 ## Sprint 7: Compliance engine and period close
 Goal: the friend closes a month and gets the four report drafts with traced lines. → F8, D-005
 Needs: a DSP compliance consultant for the mapping review before anyone files. Status: todo
-- [ ] P-060 · Form line mapping tables per form version (5110.40, 5110.11, 5110.28, 5000.24) · doing (simplified lines, D-013; consultant mapping still needed)
+- [ ] P-060 · Form line mapping tables per form version (5110.40, 5110.11, 5110.28, 5000.24) · doing (exact lines built, D-042; expert review pending)
   - Given golden event sets, when drafts compute, then every line equals the hand-checked value.
 - [x] P-061 · Period dashboard with live drafts; every line opens its events · done
   - Given an open period, when a line is clicked, then the events behind it are listed and sum to the line.
@@ -119,11 +119,11 @@ Needs: a DSP compliance consultant for the mapping review before anyone files. S
 ## Sprint 8: Migration and proof before cutover
 Goal: the friend's last filed month is reproduced from their data; they cut over. → F9
 Needs: the friend's Ekos exports and last filed reports (ask early; they decide whether the replay works). Status: todo
-- [ ] P-070 · Migration agent builds an import plan (matched, unmatched, conflicting) · todo
+- [x] P-070 · Migration agent builds an import plan (matched, unmatched, conflicting) · done (D-043; tested on made-up files, no real Ekos export seen yet)
   - Given the friend's files, when the agent runs, then every row is in one of the three lists.
-- [ ] P-071 · Replay the last filed month and diff against the filed reports · todo
+- [x] P-071 · Replay the last filed month and diff against the filed reports · done (D-043)
   - Given opening balances and that month's transactions, when replayed, then each line is compared and each difference has a cause.
-- [ ] P-072 · Cutover checklist at a month boundary · todo
+- [x] P-072 · Cutover checklist at a month boundary · done (D-043)
   - Given the diff is explained, when the owner starts cutover, then opening events post and the old system is marked read-only in the checklist.
 
 ## Sprint 9: Sales and distributors
