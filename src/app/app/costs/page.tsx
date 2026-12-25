@@ -28,7 +28,7 @@ export default async function Costs({ searchParams }: { searchParams: Promise<{ 
   const lately = book.batches.filter((b) => b.proofGallons > 0).slice(-10).reverse();
   const inBarrels = barrels.reduce((s, b) => s + (book.holding.get(b.id)?.cents ?? 0), 0);
   const aging = barrels.filter((b) => (book.holding.get(b.id)?.pg ?? 0) > 0.05);
-  const missing = new Set([...book.bottlings.slice(-12), ...lately, ...aging.map((b) => book.holding.get(b.id))].flatMap((c) => [...(c?.missing ?? [])]));
+  const missing = new Set([...book.bottlings.slice(-12), ...book.sold.slice(-40), ...lately, ...aging.map((b) => book.holding.get(b.id))].flatMap((c) => [...(c?.missing ?? [])]));
 
   if (!events.length)
     return (

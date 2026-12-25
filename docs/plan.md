@@ -210,3 +210,8 @@ Status: todo
 - [ ] P-140 · Beer production model and 5130.9 / beer excise mapping · todo
 - [ ] P-141 · Ekos import and proof before cutover for breweries · todo
 - [ ] P-142 · Brewery landing page from `landing-breweries.md` · todo
+
+## Found on Dec 25, 2026, not planned yet
+- [ ] P-150 · Clock times show in Hawaii time for every distillery; use each facility's own time zone · todo (days and TTB months follow the phone's calendar already, D-045)
+- [ ] P-151 · Try the offline floor on a real iPhone and Android · todo
+- [ ] P-152 · Delete a cancelled company's records after 12 months, as the privacy page says · todo (nothing is due before Dec 2027)

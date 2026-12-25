@@ -79,7 +79,7 @@ export default function HelpPage() {
           </p>
           <h3>The sample distillery</h3>
           <p>
-            Your first sign-in opens Sample Distilling Co., a made-up distillery with a month of work in it: barrels, still runs, sales and four agent
+            On your first sign-in you can open Sample Distilling Co., a made-up distillery with work in it: barrels, still runs, sales and agent
             drafts waiting. Approve, edit and reject freely. Nothing you do there touches a real distillery.
           </p>
           <h3>Set up your distillery</h3>
