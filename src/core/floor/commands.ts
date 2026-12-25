@@ -1,12 +1,13 @@
 import { isLocked, statusOf } from "../close/model";
 import type { PeriodReader } from "../close/queries";
-import { type LedgerEvent, type NewEvent, NotYours, PeriodClosed, monthLabel, monthOf, reversalOf } from "../ledger/model";
+import { type LedgerEvent, type NewEvent, NotYours, PeriodClosed, monthOf, reversalOf } from "../ledger/model";
 import type { EventLog } from "../ledger/ports";
 import type { LedgerReader } from "../ledger/queries";
 import type { PlantReader } from "../plant/queries";
 import type { Clock, IdGen } from "../shared/ports";
 import { type Role, must } from "../tenancy/model";
 import { InvalidEntry } from "../ledger/model";
+import { checkPostable } from "./model/entries";
 
 /** Who is acting, resolved on the server from the session and the membership. */
 /** Who is acting. `readOnly` is set when their company has no active plan (D-038). */
@@ -20,12 +21,7 @@ export class RecordEntry {
     must(input.who, "log");
     if (!input.events.length) return;
     const [periods, plant] = await Promise.all([this.d.periods.forOrg(input.who.orgId), this.d.plant.forOrg(input.who.orgId)]);
-    const facilities = new Set(plant.facilities.map((f) => f.id));
-    for (const e of input.events) {
-      if (!facilities.has(e.facilityId)) throw new InvalidEntry("That facility isn't part of this company.");
-      if (isLocked(statusOf(periods, e.facilityId, monthOf(e.happenedAt))))
-        throw new PeriodClosed(`${monthLabel(monthOf(e.happenedAt))} is closed. Date the entry in the open month; it posts as a prior-period adjustment.`);
-    }
+    checkPostable(input.events, plant, periods);
     const now = this.d.clock.now();
     const rows: LedgerEvent[] = input.events.map((e) => ({
       ...e,

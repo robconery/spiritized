@@ -1,5 +1,6 @@
 /** The physical plant: facilities, vessels, barrels, batches and products. */
-import { InvalidEntry } from "../ledger/model";
+import { mashEvent } from "../floor/model";
+import { InvalidEntry, type NewEvent } from "../ledger/model";
 
 export type FacilityKind = "dsp" | "tasting_room" | "warehouse";
 export type Facility = { id: string; orgId: string; name: string; kind: FacilityKind; registry: string | null; location: string | null };
@@ -37,4 +38,36 @@ export function barrelNumbers(prefix: string, start: number, count: number): str
 
 export function money(cents: number): string {
   return (cents / 100).toLocaleString("en-US", { style: "currency", currency: "USD" });
+}
+
+/** The next free batch code of a year: "26-014". */
+export function nextBatchCode(batches: Batch[], at: Date): string {
+  const year = at.getUTCFullYear() % 100;
+  const taken = new Set(batches.map((b) => b.code));
+  let seq = batches.filter((b) => b.code.startsWith(`${year}-`)).length + 1;
+  const code = () => `${year}-${String(seq).padStart(3, "0")}`;
+  while (taken.has(code())) seq++;
+  return code();
+}
+
+/** A mash started in a fermenter: the batch and its first ledger event. */
+export function newMash(i: {
+  id: string;
+  eventId: string;
+  plant: { vessels: Vessel[]; batches: Batch[] };
+  facilityId: string;
+  vesselId: string;
+  spirit: string;
+  recipe: string | null;
+  gallons: number;
+  gravity: number | null;
+  at: Date;
+  by: string;
+}): { batch: Batch; event: NewEvent } {
+  const vessel = i.plant.vessels.find((v) => v.id === i.vesselId && v.facilityId === i.facilityId);
+  if (!vessel) throw new InvalidEntry("Pick a fermenter at this facility.");
+  if (!i.spirit.trim()) throw new InvalidEntry("What are you making?");
+  const event = mashEvent({ id: i.eventId, facilityId: i.facilityId, at: i.at, batchId: i.id, vesselId: vessel.id, gallons: i.gallons, gravity: i.gravity, recipe: i.recipe });
+  const batch: Batch = { id: i.id, orgId: vessel.orgId, facilityId: i.facilityId, code: nextBatchCode(i.plant.batches, i.at), spirit: i.spirit.trim(), recipe: i.recipe?.trim() || null, vesselId: vessel.id, gallons: i.gallons, startedAt: i.at, createdBy: i.by };
+  return { batch, event };
 }

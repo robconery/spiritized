@@ -1,10 +1,11 @@
-import { mashEvent } from "../floor/model";
+import type { PeriodReader } from "../close/queries";
+import { batchIdOf, checkPostable } from "../floor/model/entries";
 import { InvalidEntry } from "../ledger/model";
 import type { EventLog } from "../ledger/ports";
 import type { Clock, IdGen } from "../shared/ports";
 import { type Role, must } from "../tenancy/model";
-import { type FacilityKind, type VesselKind, barrelNumbers, cleanName } from "./model";
-import type { CatalogWriter, PlantWriter } from "./ports";
+import { type FacilityKind, type VesselKind, barrelNumbers, cleanName, newMash } from "./model";
+import type { BatchLog, CatalogWriter, PlantWriter } from "./ports";
 import type { PlantReader } from "./queries";
 
 type Who = { orgId: string; userId: string; name: string; role: Role };
@@ -67,23 +68,18 @@ export class AddBarrels {
   }
 }
 
-/** Starts a mash in a fermenter: a batch and its first ledger entry. */
+/** Starts a mash in a fermenter: a batch and its first ledger entry. Refuses a closed month. */
 export class StartMash {
-  constructor(private readonly d: { catalog: CatalogWriter; log: EventLog; reader: PlantReader; ids: IdGen; clock: Clock }) {}
+  constructor(private readonly d: { batches: BatchLog; log: EventLog; reader: PlantReader; periods: PeriodReader; ids: IdGen; clock: Clock }) {}
   async execute(input: { who: Who; facilityId: string; vesselId: string; spirit: string; recipe: string | null; gallons: number; gravity: number | null; at: Date }): Promise<string> {
     must(input.who, "log");
-    const plant = await this.d.reader.forOrg(input.who.orgId);
-    const vessel = plant.vessels.find((v) => v.id === input.vesselId && v.facilityId === input.facilityId);
-    if (!vessel) throw new InvalidEntry("Pick a fermenter at this facility.");
-    if (!input.spirit.trim()) throw new InvalidEntry("What are you making?");
-    if (!(input.gallons > 0)) throw new InvalidEntry("How many gallons went into the fermenter?");
-    const year = input.at.getUTCFullYear() % 100;
-    const seq = plant.batches.filter((b) => b.code.startsWith(`${year}-`)).length + 1;
-    const code = `${year}-${String(seq).padStart(3, "0")}`;
-    const id = `m_${this.d.ids.next()}`;
-    await this.d.catalog.addBatch({ id, orgId: input.who.orgId, facilityId: input.facilityId, code, spirit: input.spirit.trim(), recipe: input.recipe?.trim() || null, vesselId: vessel.id, gallons: input.gallons, startedAt: input.at, createdBy: input.who.name });
-    const ev = mashEvent({ id: this.d.ids.next(), facilityId: input.facilityId, at: input.at, batchId: id, vesselId: vessel.id, gallons: input.gallons, gravity: input.gravity, recipe: input.recipe });
-    await this.d.log.append([{ ...ev, orgId: input.who.orgId, recordedAt: this.d.clock.now(), recordedBy: input.who.name, actor: "person", draftId: null }]);
+    const [plant, periods] = await Promise.all([this.d.reader.forOrg(input.who.orgId), this.d.periods.forOrg(input.who.orgId)]);
+    const id = batchIdOf(this.d.ids.next());
+    const { who, ...mash } = input;
+    const { batch, event } = newMash({ ...mash, id, eventId: this.d.ids.next(), plant, by: who.name });
+    checkPostable([event], plant, periods);
+    await this.d.batches.start([batch]);
+    await this.d.log.append([{ ...event, orgId: who.orgId, recordedAt: this.d.clock.now(), recordedBy: who.name, actor: "person", draftId: null }]);
     return id;
   }
 }

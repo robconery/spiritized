@@ -7,9 +7,13 @@ export interface PlantWriter {
   addBarrels(b: Barrel[]): Promise<void>;
 }
 
-/** Adds batches and products. */
+/** Adds products and moves barrels. */
 export interface CatalogWriter {
-  addBatch(b: Batch): Promise<void>;
   addSku(s: Sku): Promise<void>;
   moveBarrel(orgId: string, barrelId: string, rack: string): Promise<void>;
+}
+
+/** Records started batches. A batch whose id is already there is skipped (idempotent). */
+export interface BatchLog {
+  start(batches: Batch[]): Promise<void>;
 }
