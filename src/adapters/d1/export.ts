@@ -20,6 +20,9 @@ export const EXPORTED = {
   switch: s.migration,
   customers: s.customer,
   invoices: s.invoice,
+  orders: s.salesOrder,
+  "price-lists": s.priceList,
+  prices: s.costRate,
 } as const;
 
 /** Tables of a company that stay out, and why. */

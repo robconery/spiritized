@@ -8,7 +8,7 @@ const vessels: Vessel[] = [
   { id: "v1", orgId: "o1", facilityId: "f1", name: "Proofing tank 1", kind: "proofing", capacityGal: 300 },
   { id: "v2", orgId: "o1", facilityId: "f1", name: "Spirit receiver", kind: "receiver", capacityGal: 200 },
 ];
-const skus: Sku[] = [{ id: "s1", orgId: "o1", code: "BRB-750", name: "Kōloa Bourbon", sizeMl: 750, proof: 90, priceCents: 0 }];
+const skus: Sku[] = [{ id: "s1", orgId: "o1", code: "BRB-750", name: "Kōloa Bourbon", sizeMl: 750, proof: 90, priceCents: 0, casePack: 6 }];
 const file = (csv: string, kind?: FileKind, fixes: Fixes = {}): FileToPlan => {
   const table = toTable(parseDelimited(csv));
   const k = kind ?? guessKind(table.headers);

@@ -195,6 +195,9 @@ export class D1CatalogWriter implements CatalogWriter {
   async addSku(s: Sku) {
     await this.db.insert(t.sku).values({ ...s, createdAt: new Date() });
   }
+  async reprice(s: Pick<Sku, "id" | "orgId" | "priceCents" | "casePack">) {
+    await this.db.update(t.sku).set({ priceCents: s.priceCents, casePack: s.casePack }).where(and(eq(t.sku.orgId, s.orgId), eq(t.sku.id, s.id)));
+  }
   async moveBarrel(orgId: string, barrelId: string, rack: string) {
     await this.db.update(t.barrel).set({ rack }).where(and(eq(t.barrel.orgId, orgId), eq(t.barrel.id, barrelId)));
   }
@@ -302,6 +305,9 @@ export class D1SampleWriter implements SampleWriter {
       ...c.bills.map((b) => this.db.insert(t.supplierBill).values(b)),
       this.db.insert(t.customer).values(c.customers),
       ...c.invoices.map((i) => this.db.insert(t.invoice).values(i)),
+      ...c.orders.map((o) => this.db.insert(t.salesOrder).values(o)),
+      ...c.priceLists.map((l) => this.db.insert(t.priceList).values(l)),
+      ...chunks(c.rates.map((x) => ({ ...x, orgId: c.org.id })), 20).map((r) => this.db.insert(t.costRate).values(r)),
       ...chunks(c.periods, 8).map((r) => this.db.insert(t.period).values(r)),
     ];
     await this.db.batch(stmts as [never, ...never[]]);

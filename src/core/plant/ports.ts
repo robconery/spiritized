@@ -7,9 +7,11 @@ export interface PlantWriter {
   addBarrels(b: Barrel[]): Promise<void>;
 }
 
-/** Adds products and moves barrels. */
+/** Adds products, prices them and moves barrels. */
 export interface CatalogWriter {
   addSku(s: Sku): Promise<void>;
+  /** Changes a product's price and case size. */
+  reprice(s: Pick<Sku, "id" | "orgId" | "priceCents" | "casePack">): Promise<void>;
   moveBarrel(orgId: string, barrelId: string, rack: string): Promise<void>;
 }
 

@@ -24,7 +24,7 @@ export class AddCustomer {
   async execute(input: { who: Actor } & CustomerInput): Promise<string> {
     must(input.who, "invoice");
     const id = `c_${this.d.ids.next()}`;
-    await this.d.customers.add({ id, orgId: input.who.orgId, ...clean(input), createdAt: this.d.clock.now() });
+    await this.d.customers.add({ id, orgId: input.who.orgId, ...clean(input), priceListId: null, createdAt: this.d.clock.now() });
     return id;
   }
 }

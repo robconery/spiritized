@@ -102,7 +102,7 @@ export function InvoiceForm({
                       </option>
                     ))}
                   </select>
-                  {sku && sku.onHand !== null && <span className="mt-1 block text-xs text-ink-3">{sku.onHand} in stock</span>}
+                  {sku && sku.onHand !== null && <span className="mt-1 block text-xs text-ink-3">{sku.onHand} free to sell</span>}
                 </label>
                 <label className="col-span-2 md:col-span-1">
                   <span className="sr-only">Description for line {n + 1}</span>

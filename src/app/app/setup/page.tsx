@@ -3,7 +3,7 @@ import { ActionForm, Submit } from "@/components/app/action-form";
 import { Field, PageHead } from "@/components/app/fields";
 import { FACILITY_KINDS, VESSEL_KINDS, money } from "@/core/plant/model";
 import { requirePermission } from "../../lib/company";
-import { addFacilityAction, addSkuAction, addVesselAction, updateCompanyAction } from "../actions";
+import { addFacilityAction, addSkuAction, addVesselAction, repriceSkuAction, updateCompanyAction } from "../actions";
 
 export const metadata = { title: "Setup" };
 
@@ -138,14 +138,28 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
           {skus.length ? (
             <ul className="divide-y divide-line">
               {skus.map((s) => (
-                <li key={s.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                  <span className="min-w-0">
-                    <b className="block truncate font-medium">{s.name}</b>
-                    <span className="num text-xs text-ink-3">
-                      {s.code} · {s.sizeMl} ml · {s.proof} proof
-                    </span>
-                  </span>
-                  <span className="num shrink-0">{money(s.priceCents)}</span>
+                <li key={s.id} className="py-1 text-sm">
+                  <details>
+                    <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 hover:text-accent [&::-webkit-details-marker]:hidden">
+                      <span className="min-w-0">
+                        <b className="block truncate font-medium">{s.name}</b>
+                        <span className="num text-xs text-ink-3">
+                          {s.code} · {s.sizeMl} ml · {s.proof} proof · {s.casePack} a case
+                        </span>
+                      </span>
+                      <span className="num shrink-0">{money(s.priceCents)}</span>
+                    </summary>
+                    <ActionForm action={repriceSkuAction} keep className="grid grid-cols-[1fr_1fr_auto] items-end gap-3 pt-2 pb-3">
+                      <input type="hidden" name="id" value={s.id} />
+                      <Field label="Price ($)">
+                        <input name="price" inputMode="decimal" required defaultValue={(s.priceCents / 100).toFixed(2)} className="field num" />
+                      </Field>
+                      <Field label="Bottles in a case">
+                        <input name="casePack" inputMode="numeric" required defaultValue={s.casePack} className="field num" />
+                      </Field>
+                      <Submit className="btn-secondary">Save</Submit>
+                    </ActionForm>
+                  </details>
                 </li>
               ))}
             </ul>
@@ -169,6 +183,9 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
               </Field>
               <Field label="Wholesale price ($)">
                 <input name="price" inputMode="decimal" className="field num" />
+              </Field>
+              <Field label="Bottles in a case">
+                <input name="casePack" inputMode="numeric" defaultValue={6} className="field num" />
               </Field>
               <div className="col-span-2">
                 <Submit>Add product</Submit>

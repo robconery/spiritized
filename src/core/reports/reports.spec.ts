@@ -10,7 +10,7 @@ const ids = () => `e${++n}`;
 const day = (d: string) => new Date(`${d}T12:00:00Z`);
 const post = (events: NewEvent[]): LedgerEvent[] => events.map((e) => ({ ...e, orgId: "o1", recordedAt: e.happenedAt, recordedBy: "Grant", actor: "person", draftId: null }));
 const barrel = (id: string) => ({ id, number: id, facilityId: F, cooperage: null, sizeGal: 53, charLevel: null, rack: null });
-const sku = { id: "s1", orgId: "o1", code: "B", name: "Bourbon", sizeMl: 750, proof: 90, priceCents: 0 };
+const sku = { id: "s1", orgId: "o1", code: "B", name: "Bourbon", sizeMl: 750, proof: 90, priceCents: 0, casePack: 6 };
 
 /**
  * One hand-worked month, March 2026. Opening on March 1: barrel OLD, 50 WG at 120 (60.00 PG).

@@ -129,10 +129,10 @@ Needs: the friend's Ekos exports and last filed reports (ask early; they decide 
 ## Sprint 9: Sales and distributors
 Goal: orders, invoices and taxpaid removals. → F10
 Needs: nothing. Status: todo
-- [ ] P-080 · Customer accounts and price lists · doing (customers; no price lists)
-- [ ] P-081 · Orders reserve stock by lot, oldest first · todo
+- [x] P-080 · Customer accounts and price lists · done (D-046)
+- [x] P-081 · Orders reserve stock by lot, oldest first · done (D-046)
   - Given an order, when entered, then stock is reserved by lot, oldest first unless overridden.
-- [ ] P-082 · Delivery creates the invoice and the taxpaid removal · doing (issuing an invoice can post the taxpaid removal)
+- [x] P-082 · Delivery creates the invoice and the taxpaid removal · done (D-046)
   - Given a delivered order, when invoiced, then the removal appears on the excise draft.
 - [ ] P-083 · Distributor ordering portal · todo
   - Given a distributor, when they sign in, then they see only their products, prices and quantities.
@@ -157,7 +157,7 @@ Needs: a Square developer app. Status: todo
 ## Sprint 12: Costing, reports and the question box
 Goal: cost per case, margins and twenty standard reports. → F13
 Status: todo
-- [ ] P-110 · Cost per batch, barrel, blend and case; margin by SKU and channel · todo
+- [x] P-110 · Cost per batch, barrel, blend and case; margin by SKU and channel · done (D-046)
 - [ ] P-111 · Twenty standard reports with filters, saved views and CSV · todo
   - Given a year of data, when any report loads, then it renders in under 2 seconds.
 - [ ] P-112 · Question box answers with a table and the rows used · todo

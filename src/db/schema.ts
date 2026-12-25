@@ -230,6 +230,8 @@ export const sku = sqliteTable(
     sizeMl: integer("size_ml").notNull(),
     proof: real("proof").notNull(),
     priceCents: integer("price_cents").notNull(),
+    /** Bottles in a case. */
+    casePack: integer("case_pack").notNull().default(6),
     createdAt: ts("created_at").notNull(),
   },
   (t) => [index("sku_org_idx").on(t.orgId)],
@@ -401,6 +403,8 @@ export const customer = sqliteTable(
     phone: text("phone"),
     address: text("address"),
     terms: integer("terms_days").notNull().default(30),
+    /** The price list they buy from. Null: the products' own prices. */
+    priceListId: text("price_list_id"),
     createdAt: ts("created_at").notNull(),
   },
   (t) => [index("customer_org_idx").on(t.orgId)],
@@ -426,6 +430,52 @@ export const invoice = sqliteTable(
     paidOn: text("paid_on"),
   },
   (t) => [index("invoice_org_idx").on(t.orgId)],
+);
+
+/** An order from a customer. Its bottles are kept by lot until it is delivered or cancelled (D-046). */
+export const salesOrder = sqliteTable(
+  "sales_order",
+  {
+    id: text("id").primaryKey(),
+    orgId: text("org_id").notNull().references(() => org.id, { onDelete: "cascade" }),
+    facilityId: text("facility_id").notNull(),
+    number: integer("number").notNull(),
+    customerId: text("customer_id").notNull(),
+    orderedOn: text("ordered_on").notNull(),
+    wantedOn: text("wanted_on"),
+    status: text("status", { enum: ["open", "delivered", "cancelled"] }).notNull(),
+    lines: json<{ skuId: string; units: number; unitCents: number; lots: { lotId: string; units: number }[] }[]>("lines").notNull(),
+    notes: text("notes"),
+    createdBy: text("created_by").notNull(),
+    createdAt: ts("created_at").notNull(),
+    deliveredOn: text("delivered_on"),
+    invoiceId: text("invoice_id"),
+  },
+  (t) => [index("sales_order_org_idx").on(t.orgId)],
+);
+
+/** Prices per bottle, in cents by product, for a group of customers. */
+export const priceList = sqliteTable(
+  "price_list",
+  {
+    id: text("id").primaryKey(),
+    orgId: text("org_id").notNull().references(() => org.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    prices: json<Record<string, number>>("prices").notNull(),
+  },
+  (t) => [index("price_list_org_idx").on(t.orgId)],
+);
+
+/** What a company pays for grain, barrels, packaging and labor, from a month on (D-046). */
+export const costRate = sqliteTable(
+  "cost_rate",
+  {
+    orgId: text("org_id").notNull().references(() => org.id, { onDelete: "cascade" }),
+    key: text("key").notNull(),
+    from: text("from_month").notNull(),
+    dollars: real("dollars").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.key, t.from] })],
 );
 
 /** API keys for the MCP server. Only the hash is kept (D-021). */

@@ -25,7 +25,7 @@ export class FakeDistillery implements EventLog, LedgerReader, BatchLog {
     ],
     barrels: ["b1", "b2"].map((id) => ({ id, orgId: "o1", facilityId: "f1", number: id.toUpperCase(), cooperage: null, sizeGal: 53, charLevel: null, rack: null })),
     batches: [],
-    skus: [{ id: "s1", orgId: "o1", code: "BRB", name: "Bourbon", sizeMl: 750, proof: 90, priceCents: 5000 }],
+    skus: [{ id: "s1", orgId: "o1", code: "BRB", name: "Bourbon", sizeMl: 750, proof: 90, priceCents: 5000, casePack: 6 }],
   };
   async append(events: LedgerEvent[]) {
     if (this.failNextAppend) {

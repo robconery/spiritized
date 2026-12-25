@@ -15,6 +15,7 @@ const SECTIONS = [
   { id: "floor", title: "Logging work on the floor" },
   { id: "barrels", title: "Barrels and the warehouse" },
   { id: "closing", title: "Closing the month" },
+  { id: "orders", title: "Orders and costs" },
   { id: "importing", title: "Importing data" },
   { id: "bookkeepers", title: "Bookkeepers" },
   { id: "ask", title: "Ask your distillery" },
@@ -229,6 +230,23 @@ export default function HelpPage() {
             TTB operations reports are due by the 15th of the month after the month they cover. Report drafts must be reviewed before you file. The
             product does not file with TTB.
           </Note>
+
+          <h2 id="orders">Orders and costs</h2>
+          <h3>Orders</h3>
+          <p>
+            Enter an order from a distributor, a shop or a bar under <b>Orders</b>. Its bottles are kept from the oldest lot first, and you can pick another
+            lot. Print the pick list, and when the order is delivered, mark it: {appName} records the taxpaid removal and issues the invoice.
+          </p>
+          <p>
+            Under <b>Price lists</b> you set prices for a group of customers. A product you leave out sells at its own price from Setup.
+          </p>
+          <h3>Costs</h3>
+          <p>
+            <b>Costs</b> shows what each batch, barrel, bottle and case cost you, and your margin by product and kind of customer. Type what you pay for
+            grain, barrels, packaging and labor once, and change a price when it changes. If a price is missing, the page names it and marks the figures it
+            affects.
+          </p>
+          <p>Spirit lost to evaporation keeps its cost on what is left in the barrel, so older bottles show their true cost.</p>
 
           <h2 id="importing">Importing data</h2>
           <h3>Moving from another system</h3>

@@ -31,7 +31,7 @@ describe("given November's reports", () => {
 });
 
 describe("given a taxpaid removal of 12 bottles", () => {
-  const sku = { id: "s1", orgId: "o1", code: "BSW", name: "Barrel Select", sizeMl: 750, proof: 92, priceCents: 2400 };
+  const sku = { id: "s1", orgId: "o1", code: "BSW", name: "Barrel Select", sizeMl: 750, proof: 92, priceCents: 2400, casePack: 6 };
   const opening = stamp({ id: "e0", facilityId: "f1", type: "opening", happenedAt: new Date("2026-11-01"), fromAccount: "outside", toAccount: "processing", fromHolder: null, toHolder: "t1", wineGallons: 10, proof: 92, proofGallons: 9.2, batchId: null, skuId: null, units: 0, note: null, data: null, reverses: null });
   const removal = stamp(removalEvent({ id: "e1", facilityId: "f1", at: new Date("2026-11-20"), sku, units: 12, channel: "tasting room", note: null }));
 

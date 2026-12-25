@@ -6,6 +6,8 @@
  */
 import type { PosSale, SupplierBill } from "../agents/model";
 import type { Period } from "../close/model";
+import { type CostRate, OPENING, PROCESS, barrelKey, materialKey, packKey } from "../costs/model";
+import { type Order, type PriceList, freeUnits, lotsOf, priceFor, reserve } from "../orders/model";
 import { adjustmentEvent, bottleEvents, dumpEvents, fillEvents, gaugeEvent, mashEvent, openingEvent, readingEvent, removalEvent, stillRunEvents, toProcessingEvent } from "../floor/model";
 import { type LedgerEvent, type NewEvent, barrelStates, holderContents, monthOf, monthStart, nextMonth, prevMonth, proofGallons, round2 } from "../ledger/model";
 import type { Barrel, Batch, Facility, Sku, Vessel } from "../plant/model";
@@ -25,6 +27,9 @@ export type SampleCompany = {
   bills: SupplierBill[];
   customers: Customer[];
   invoices: Invoice[];
+  orders: Order[];
+  priceLists: PriceList[];
+  rates: CostRate[];
   periods: Period[];
 };
 
@@ -78,7 +83,7 @@ export function sampleCompany(i: { ids: () => string; now: Date; userId: string;
     rack: `Rack ${String.fromCharCode(65 + Math.floor(n / 10))}-${(n % 10) + 1}`,
   }));
 
-  const sku = (code: string, name: string, sizeMl: number, proof: number, price: number): Sku => ({ id: id("s"), orgId, code, name, sizeMl, proof, priceCents: price });
+  const sku = (code: string, name: string, sizeMl: number, proof: number, price: number): Sku => ({ id: id("s"), orgId, code, name, sizeMl, proof, priceCents: price, casePack: 6 });
   const select = sku("BSW-750", "Barrel Select Whiskey", 750, 92, 2400);
   const rum = sku("SLR-750", "Silver Rum", 750, 80, 1600);
   const cask = sku("CSW-375", "Cask Strength Whiskey", 375, 118, 2000);
@@ -108,10 +113,12 @@ export function sampleCompany(i: { ids: () => string; now: Date; userId: string;
   post(openingEvent({ id: i.ids(), facilityId: dsp, at: open, account: "processing", holderId: pt2.id, wineGallons: 60, proof: 80, data: { spirit: "Silver rum" } }), "Opening balance", "import");
 
   const customers: Customer[] = [
-    { id: id("c"), orgId, name: "Makai Spirits Distribution", kind: "distributor", email: "orders@makai-spirits.example", phone: null, address: "Sand Island Access Rd, Honolulu", terms: 30, createdAt: created },
-    { id: id("c"), orgId, name: "Pōhaku Bar & Grill", kind: "restaurant", email: "manager@pohaku.example", phone: null, address: "Kuhio Hwy, Kapaʻa", terms: 15, createdAt: created },
-    { id: id("c"), orgId, name: "North Shore Market", kind: "retailer", email: "buyer@northshoremarket.example", phone: null, address: "Kuhio Hwy, Hanalei", terms: 30, createdAt: created },
+    { id: id("c"), orgId, name: "Makai Spirits Distribution", kind: "distributor", email: "orders@makai-spirits.example", phone: null, address: "Sand Island Access Rd, Honolulu", terms: 30, priceListId: null, createdAt: created },
+    { id: id("c"), orgId, name: "Pōhaku Bar & Grill", kind: "restaurant", email: "manager@pohaku.example", phone: null, address: "Kuhio Hwy, Kapaʻa", terms: 15, priceListId: null, createdAt: created },
+    { id: id("c"), orgId, name: "North Shore Market", kind: "retailer", email: "buyer@northshoremarket.example", phone: null, address: "Kuhio Hwy, Hanalei", terms: 30, priceListId: null, createdAt: created },
   ];
+  const distributorList: PriceList = { id: id("pl"), orgId, name: "Distributors", prices: { [select.id]: 2200, [rum.id]: 1450 } };
+  customers[0].priceListId = distributorList.id;
   const invoices: Invoice[] = [];
   const pos: PosSale[] = [];
   let invoiceNo = 1040;
@@ -341,6 +348,17 @@ export function sampleCompany(i: { ids: () => string; now: Date; userId: string;
     paidOn: null,
   });
 
+  // One order waiting to be picked up, and what things cost, so cost per bottle works from the start.
+  const wanted = [{ sku: select, units: 24 }, { sku: rum, units: 36 }].map((w) => ({ ...w, units: Math.min(w.units, freeUnits(lotsOf(events, skus, []), dsp, w.sku.id)) })).filter((w) => w.units > 0);
+  const lots = lotsOf(events, skus, []);
+  const orders: Order[] = wanted.length
+    ? [{ id: id("o"), orgId, facilityId: dsp, number: 101, customerId: customers[0].id, orderedOn: i.now.toISOString().slice(0, 10), wantedOn: new Date(i.now.getTime() + 5 * 86_400_000).toISOString().slice(0, 10), status: "open", lines: wanted.map((w) => ({ skuId: w.sku.id, units: w.units, unitCents: priceFor(w.sku, distributorList), lots: reserve(lots, { facilityId: dsp, sku: w.sku, units: w.units }) })), notes: null, createdBy: "Vindi", createdAt: i.now, deliveredOn: null, invoiceId: null }]
+    : [];
+  const rates: CostRate[] = [
+    [materialKey("corn"), 0.42], [materialKey("rye"), 0.58], [materialKey("malt"), 0.69], [materialKey("molasses"), 3.1],
+    [barrelKey("new"), 285], [barrelKey("used"), 95], [PROCESS, 6.5], [OPENING, 18], [packKey(select.id), 3.4], [packKey(rum.id), 2.6], [packKey(cask.id), 3.1],
+  ].map(([key, dollars]) => ({ key: String(key), dollars: Number(dollars), from: firstMonth }));
+
   return {
     org: { id: orgId, name: "Sample Distilling Co.", sample: true, comped: false, ownerId: i.userId, invoicePrefix: "SDC", address: "Kaumualiʻi Hwy, Kauaʻi, Hawaii", createdAt: created },
     facilities: [
@@ -357,6 +375,9 @@ export function sampleCompany(i: { ids: () => string; now: Date; userId: string;
     bills,
     customers,
     invoices,
+    orders,
+    priceLists: [distributorList],
+    rates,
     periods,
   };
 }

@@ -11,6 +11,9 @@ import { StripeGateway } from "./adapters/stripe/stripe-gateway";
 import * as d1 from "./adapters/d1/distillery";
 import { AddSupplierBill, ApproveDraft, EditDraft, ImportPosSales, RejectDraft, RunAgents } from "./core/agents/commands";
 import { D1ImportFileWriter, D1ImportFiles, D1MigrationReader, D1MigrationWriter } from "./adapters/d1/migration";
+import { D1CostRateReader, D1CostRateWriter, D1OrderReader, D1OrderWriter, D1PriceListWriter } from "./adapters/d1/orders";
+import { SetCostRates } from "./core/costs/commands";
+import { AssignPriceList, CancelOrder, DeliverOrder, SaveOrder, SavePriceList } from "./core/orders/commands";
 import { D1RecordsReader } from "./adapters/d1/export";
 import { SpreadsheetReader } from "./adapters/system/spreadsheet";
 import { zip } from "./adapters/system/zip";
@@ -18,7 +21,7 @@ import { FinishSwitch, FixImportRow, MapImport, MarkOldReadOnly, PostImport, Rem
 import { CloseMonth, MarkFiled } from "./core/close/commands";
 import { RecordEntry, ReverseEntry } from "./core/floor/commands";
 import { PostFloorEntries } from "./core/floor/commands/post-entries";
-import { AddBarrels, AddFacility, AddSku, AddVessel, MoveBarrel, StartMash } from "./core/plant/commands";
+import { AddBarrels, AddFacility, AddSku, AddVessel, MoveBarrel, RepriceSku, StartMash } from "./core/plant/commands";
 import { SeedSample } from "./core/sample/commands";
 import { AddCustomer, ChangeCustomer, IssueInvoice, MarkInvoicePaid, SaveInvoice, VoidInvoice } from "./core/sales/commands";
 import { AcceptInvites, CreateCompany, InviteMember, RemoveMember, UpdateCompany } from "./core/tenancy/commands";
@@ -207,6 +210,9 @@ function distillery(db: ReturnType<typeof drizzle<Record<string, never>>>, log: 
   const companyWriter = new d1.D1CompanyWriter(db);
   const invoices = new d1.D1InvoiceWriter(db);
   const record = new RecordEntry({ log: eventLog, periods, plant, clock });
+  const orders = new D1OrderReader(db);
+  const orderWriter = new D1OrderWriter(db);
+  const priceLists = new D1PriceListWriter(db);
   const importFiles = new D1ImportFiles(db);
   const importWriter = new D1ImportFileWriter(db);
   const migrations = new D1MigrationReader(db);
@@ -308,6 +314,17 @@ function distillery(db: ReturnType<typeof drizzle<Record<string, never>>>, log: 
     // Close
     closeMonth: new CloseMonth({ ledger, plant, drafts, periods, writer: periodWriter, clock }),
     markFiled: new MarkFiled({ periods, writer: periodWriter, clock }),
+
+    // Orders, price lists and costs (D-046)
+    orderReader: orders,
+    costRates: new D1CostRateReader(db),
+    saveOrder: new SaveOrder({ orders, sales, plant, ledger, writer: orderWriter, ids, clock }),
+    cancelOrder: new CancelOrder({ orders, writer: orderWriter }),
+    deliverOrder: new DeliverOrder({ orders, sales, plant, ledger, writer: orderWriter, invoices, record, clock }),
+    savePriceList: new SavePriceList({ orders, plant, writer: priceLists, ids }),
+    assignPriceList: new AssignPriceList({ orders, sales, writer: priceLists }),
+    setCostRates: new SetCostRates({ plant, writer: new D1CostRateWriter(db) }),
+    repriceSku: new RepriceSku({ catalog, reader: plant }),
 
     // Sales
     addCustomer: new AddCustomer({ customers: new d1.D1CustomerWriter(db), ids, clock }),

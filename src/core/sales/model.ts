@@ -3,7 +3,7 @@ import { InvalidEntry } from "../ledger/model";
 
 export type CustomerKind = "distributor" | "retailer" | "restaurant" | "consumer";
 export const CUSTOMER_KINDS: Record<CustomerKind, string> = { distributor: "Distributor", retailer: "Retailer", restaurant: "Restaurant or bar", consumer: "Consumer" };
-export type Customer = { id: string; orgId: string; name: string; kind: CustomerKind; email: string | null; phone: string | null; address: string | null; terms: number; createdAt: Date };
+export type Customer = { id: string; orgId: string; name: string; kind: CustomerKind; email: string | null; phone: string | null; address: string | null; terms: number; /** The price list they buy from. */ priceListId: string | null; createdAt: Date };
 
 export type InvoiceLine = { skuId: string | null; description: string; qty: number; unitCents: number };
 export type InvoiceStatus = "draft" | "issued" | "paid" | "void";

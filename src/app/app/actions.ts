@@ -131,9 +131,16 @@ export async function addBarrelsAction(_p: FormState, form: FormData): Promise<F
 export async function addSkuAction(_p: FormState, form: FormData): Promise<FormState> {
   const m = await requireMember();
   const res = await act(
-    () => wire().addSku.execute({ who: m.who, code: str(form, "code"), name: str(form, "name"), sizeMl: numOf(form, "size"), proof: numOf(form, "proof"), priceCents: Math.round(numOf(form, "price") * 100) }),
+    () => wire().addSku.execute({ who: m.who, code: str(form, "code"), name: str(form, "name"), sizeMl: numOf(form, "size"), proof: numOf(form, "proof"), priceCents: Math.round(numOf(form, "price") * 100), casePack: optNum(form, "casePack") ?? 6 }),
     "Product added.",
   );
+  revalidatePath("/app", "layout");
+  return res;
+}
+
+export async function repriceSkuAction(_p: FormState, form: FormData): Promise<FormState> {
+  const m = await requireMember();
+  const res = await act(() => wire().repriceSku.execute({ who: m.who, id: str(form, "id"), priceCents: Math.round(numOf(form, "price") * 100), casePack: numOf(form, "casePack") }), "Saved.");
   revalidatePath("/app", "layout");
   return res;
 }

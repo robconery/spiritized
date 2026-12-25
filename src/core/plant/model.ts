@@ -8,7 +8,7 @@ export type VesselKind = "fermenter" | "still" | "receiver" | "feints" | "proofi
 export type Vessel = { id: string; orgId: string; facilityId: string; name: string; kind: VesselKind; capacityGal: number | null };
 export type Barrel = { id: string; orgId: string; facilityId: string; number: string; cooperage: string | null; sizeGal: number; charLevel: string | null; rack: string | null };
 export type Batch = { id: string; orgId: string; facilityId: string; code: string; spirit: string; recipe: string | null; vesselId: string | null; gallons: number; startedAt: Date; createdBy: string };
-export type Sku = { id: string; orgId: string; code: string; name: string; sizeMl: number; proof: number; priceCents: number };
+export type Sku = { id: string; orgId: string; code: string; name: string; sizeMl: number; proof: number; priceCents: number; /** Bottles in a case. */ casePack: number };
 
 export const FACILITY_KINDS: Record<FacilityKind, string> = { dsp: "Distillery (DSP)", tasting_room: "Tasting room", warehouse: "Bonded warehouse" };
 export const VESSEL_KINDS: Record<VesselKind, string> = {

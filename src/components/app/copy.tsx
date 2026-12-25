@@ -24,9 +24,9 @@ export function CopyValue({ value, label }: { value: string; label: string }) {
 }
 
 /** Opens the browser's print dialog. */
-export function PrintButton({ children = "Print" }: { children?: React.ReactNode }) {
+export function PrintButton({ children = "Print", className = "btn-primary" }: { children?: React.ReactNode; className?: string }) {
   return (
-    <button type="button" onClick={() => window.print()} className="btn-primary print:hidden">
+    <button type="button" onClick={() => window.print()} className={`${className} print:hidden`}>
       {children}
     </button>
   );

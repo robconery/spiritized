@@ -88,7 +88,7 @@ export class StartMash {
 /** Adds a product: what gets bottled, sold and invoiced. */
 export class AddSku {
   constructor(private readonly d: { catalog: CatalogWriter; reader: PlantReader; ids: IdGen }) {}
-  async execute(input: { who: Who; code: string; name: string; sizeMl: number; proof: number; priceCents: number }): Promise<string> {
+  async execute(input: { who: Who; code: string; name: string; sizeMl: number; proof: number; priceCents: number; casePack?: number }): Promise<string> {
     must(input.who, "setup");
     const plant = await this.d.reader.forOrg(input.who.orgId);
     const code = input.code.trim().toUpperCase();
@@ -97,10 +97,28 @@ export class AddSku {
     if (!(input.sizeMl > 0)) throw new InvalidEntry("Bottle size in mL, like 750.");
     if (!(input.proof > 0 && input.proof <= 200)) throw new InvalidEntry("Proof must be between 0 and 200.");
     if (!(input.priceCents >= 0)) throw new InvalidEntry("Price can't be negative.");
+    const casePack = cleanCasePack(input.casePack ?? 6);
     const id = `s_${this.d.ids.next()}`;
-    await this.d.catalog.addSku({ id, orgId: input.who.orgId, code, name: cleanName(input.name, "product"), sizeMl: input.sizeMl, proof: input.proof, priceCents: Math.round(input.priceCents) });
+    await this.d.catalog.addSku({ id, orgId: input.who.orgId, code, name: cleanName(input.name, "product"), sizeMl: input.sizeMl, proof: input.proof, priceCents: Math.round(input.priceCents), casePack });
     return id;
   }
+}
+
+/** Changes what a product sells for and how many bottles are in its case. */
+export class RepriceSku {
+  constructor(private readonly d: { catalog: CatalogWriter; reader: PlantReader }) {}
+  async execute(input: { who: Who; id: string; priceCents: number; casePack: number }): Promise<void> {
+    must(input.who, "setup");
+    const plant = await this.d.reader.forOrg(input.who.orgId);
+    if (!plant.skus.some((s) => s.id === input.id)) throw new InvalidEntry("That product wasn't found.");
+    if (!(input.priceCents >= 0)) throw new InvalidEntry("Price can't be negative.");
+    await this.d.catalog.reprice({ id: input.id, orgId: input.who.orgId, priceCents: Math.round(input.priceCents), casePack: cleanCasePack(input.casePack) });
+  }
+}
+
+function cleanCasePack(n: number): number {
+  if (!Number.isInteger(n) || n < 1 || n > 144) throw new InvalidEntry("Bottles in a case is a whole number, like 6 or 12.");
+  return n;
 }
 
 /** Moves a barrel to another rack. */

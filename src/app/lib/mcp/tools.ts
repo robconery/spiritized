@@ -8,12 +8,14 @@ import { describe, holderNames, workingMonth } from "@/core/agents/model";
 import { closeBlockers, closedReports, statusOf } from "@/core/close/model";
 import { bottleEvents, dumpEvents, fillEvents, gaugeEvent, happenedAt, historyOf, lossEvent, readingEvent, removalEvent, stillRunEvents, toProcessingEvent, vesselStatuses } from "@/core/floor/model";
 import { withReadings } from "@/core/floor/model/entries";
+import { bottleCost, costBook, invoiceSales, margins, monthlyCost, rateName } from "@/core/costs/model";
 import { gauge } from "@/core/gauging/model";
-import { ACCOUNT_LABELS, EVENT_TYPES, InvalidEntry, balances, barrelStates, caseGoods, casesHolder, dueDate, holderContents, label, monthOf, reversedIds, round2, type LedgerEvent } from "@/core/ledger/model";
+import { lotsOf, orderNumber, orderTotal } from "@/core/orders/model";
+import { ACCOUNT_LABELS, EVENT_TYPES, InvalidEntry, balances, barrelStates, caseGoods, casesHolder, dueDate, holderContents, label, monthOf, prevMonth, reversedIds, round2, type LedgerEvent } from "@/core/ledger/model";
 import { FACILITY_KINDS, VESSEL_KINDS, type FacilityKind, type VesselKind } from "@/core/plant/model";
 import { MAPPING, packetFields } from "@/core/reports/model";
 import { CUSTOMER_KINDS, type CustomerKind, invoiceNumber, invoiceTotal, isOverdue } from "@/core/sales/model";
-import { ROLES, type Role } from "@/core/tenancy/model";
+import { NotAllowed, ROLES, type Role, can } from "@/core/tenancy/model";
 import { barrelIdFor, facilityFor, type McpContext, skuFor, vesselFor } from "./context";
 
 type Tool = {
@@ -512,6 +514,89 @@ export const TOOLS: Tool[] = [
     run: async (c, a) => {
       const id = await c.app.addCustomer.execute({ who: c.who, name: a.name, kind: a.kind as CustomerKind, terms: a.termsDays, email: a.email ?? null, phone: a.phone ?? null, address: a.address ?? null });
       return { ok: true, customerId: id };
+    },
+  }),
+  tool({
+    name: "list_orders",
+    title: "List orders",
+    description: "Customer orders with their bottles, the lots kept for them, prices and status, plus how many bottles of each product are free to sell.",
+    input: z.object({ status: z.enum(["open", "delivered", "cancelled", "all"]).default("open") }),
+    readOnly: true,
+    run: async (c, a) => {
+      if (!can(c.who.role, "invoice")) throw new NotAllowed("invoice");
+      const [orders, customers, events] = await Promise.all([c.app.orderReader.orders(c.org.id), c.app.salesReader.customers(c.org.id), c.app.ledgerReader.forOrg(c.org.id)]);
+      const lots = lotsOf(events, c.plant.skus, orders);
+      const code = new Map(lots.map((l) => [l.id, l.code]));
+      const product = new Map(c.plant.skus.map((s) => [s.id, s.name]));
+      return {
+        orders: orders
+          .filter((o) => a.status === "all" || o.status === a.status)
+          .map((o) => ({ id: o.id, number: orderNumber(o.number), customer: customers.find((x) => x.id === o.customerId)?.name, status: o.status, orderedOn: o.orderedOn, wantedOn: o.wantedOn, total: orderTotal(o) / 100, lines: o.lines.map((l) => ({ product: product.get(l.skuId), bottles: l.units, price: l.unitCents / 100, lots: l.lots.map((x) => ({ lot: code.get(x.lotId), bottles: x.units })) })) })),
+        lots: lots.filter((l) => l.left > 0).map((l) => ({ lot: l.code, product: product.get(l.skuId), left: l.left, free: l.free })),
+      };
+    },
+  }),
+  tool({
+    name: "save_order",
+    title: "Write or change an order",
+    description: "Enters a customer's order and keeps its bottles by lot, oldest first unless a lot is named. The price comes from the customer's price list unless given. Records nothing in the ledger until deliver_order.",
+    input: z.object({
+      orderId: z.string().optional(),
+      customer: z.string().describe("Customer id or exact name"),
+      facility,
+      orderedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+      wantedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+      lines: z.array(z.object({ product: z.string(), bottles: z.number().int().positive(), price: z.number().nonnegative().optional().describe("Dollars per bottle"), lot: z.string().optional().describe("A lot code from list_orders") })).min(1),
+      notes: z.string().optional(),
+    }),
+    run: async (c, a) => {
+      const [orders, customers, events] = await Promise.all([c.app.orderReader.orders(c.org.id), c.app.salesReader.customers(c.org.id), c.app.ledgerReader.forOrg(c.org.id)]);
+      const cust = customers.find((x) => x.id === a.customer || x.name.toLowerCase() === a.customer.toLowerCase());
+      if (!cust) throw new InvalidEntry(`No customer called ${a.customer}. Add them with add_customer.`);
+      const lots = lotsOf(events, c.plant.skus, orders);
+      const lines = a.lines.map((l) => {
+        const lot = l.lot ? lots.find((x) => x.code === l.lot) : null;
+        if (l.lot && !lot) throw new InvalidEntry(`No lot called ${l.lot}.`);
+        return { skuId: skuFor(c, l.product).id, units: l.bottles, unitCents: l.price === undefined ? null : Math.round(l.price * 100), lotId: lot?.id ?? null };
+      });
+      const id = await c.app.saveOrder.execute({ who: c.who, id: a.orderId ?? null, facilityId: facilityFor(c, a.facility).id, customerId: cust.id, orderedOn: a.orderedOn ?? c.now.toISOString().slice(0, 10), wantedOn: a.wantedOn ?? null, lines, notes: a.notes ?? null });
+      return { ok: true, orderId: id, pickListUrl: `${c.app.appUrl.replace(/\/$/, "")}/app/orders/${id}` };
+    },
+  }),
+  tool({
+    name: "deliver_order",
+    title: "Mark an order delivered",
+    description: "Marks an open order delivered: its bottles post as removed taxpaid and an issued invoice is written. Ask before calling; it creates an excise liability.",
+    input: z.object({ orderId: z.string(), deliveredOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional() }),
+    run: async (c, a) => {
+      const invoiceId = await c.app.deliverOrder.execute({ who: c.who, id: a.orderId, deliveredOn: a.deliveredOn ?? c.now.toISOString().slice(0, 10) });
+      await after(c);
+      return { ok: true, invoiceId, printUrl: `${c.app.appUrl.replace(/\/$/, "")}/app/invoices/${invoiceId}` };
+    },
+  }),
+  tool({
+    name: "cost_of_goods",
+    title: "Cost of goods",
+    description: "Cost per bottle and per case for each product, margin by product and customer channel, and the last three months' cost of goods. `missing` names prices nobody has set, which make a figure too low.",
+    input: z.object({ since: z.string().regex(/^\d{4}-\d{2}$/).optional().describe("First month for the margins, e.g. 2026-01") }),
+    readOnly: true,
+    run: async (c, a) => {
+      if (!can(c.who.role, "close")) throw new NotAllowed("close");
+      const [events, rates, invoices, customers] = await Promise.all([c.app.ledgerReader.forOrg(c.org.id), c.app.costRates.forOrg(c.org.id), c.app.salesReader.invoices(c.org.id), c.app.salesReader.customers(c.org.id)]);
+      const { skus } = c.plant;
+      const book = costBook(events, rates);
+      const since = a.since ?? `${c.now.getUTCFullYear()}-01`;
+      const names = (m: Set<string>) => [...m].map((k) => (k.includes(" ") ? k : rateName(k, skus)));
+      const dollars = (cents: number) => Math.round(cents) / 100;
+      const month = monthOf(c.now);
+      return {
+        products: skus.map((s) => {
+          const x = bottleCost(book, s.id);
+          return { product: s.name, perBottle: x ? dollars(x.perBottle) : null, perCase: x ? dollars(x.perBottle * s.casePack) : null, bottlesPerCase: s.casePack, missing: x ? names(x.missing) : [] };
+        }),
+        margins: margins(invoiceSales(invoices, new Map(customers.map((x) => [x.id, x.kind]))).filter((s) => s.on.slice(0, 7) >= since), book, skus).map((r) => ({ product: skus.find((s) => s.id === r.skuId)?.name, channel: r.channel, bottles: r.units, sales: dollars(r.revenueCents), cost: dollars(r.costCents), excise: dollars(r.exciseCents), margin: dollars(r.marginCents), missing: names(r.missing) })),
+        months: [prevMonth(prevMonth(month)), prevMonth(month), month].map((x) => ({ month: x, facilities: c.plant.facilities.flatMap((f) => { const v = monthlyCost(book, f.id, x); return v ? [{ facility: f.name, costOfGoods: dollars(v.cogsCents), complete: v.complete }] : []; }) })),
+      };
     },
   }),
   tool({

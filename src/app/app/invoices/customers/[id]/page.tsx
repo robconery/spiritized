@@ -23,8 +23,11 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
     <div>
       <Link href="/app/invoices" className="text-sm text-ink-3 hover:text-accent">All invoices</Link>
       <PageHead title={c.name}>
-        <Link href={`/app/invoices/new?customer=${c.id}`} className="btn-primary">
-          New invoice for {c.name.split(" ")[0]}
+        <Link href={`/app/orders/new?customer=${c.id}`} className="btn-primary">
+          New order
+        </Link>
+        <Link href={`/app/invoices/new?customer=${c.id}`} className="btn-secondary">
+          New invoice
         </Link>
       </PageHead>
       <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
