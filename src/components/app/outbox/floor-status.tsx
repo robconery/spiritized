@@ -76,7 +76,7 @@ export function FloorStatus({ userId, orgId, renderedAt }: { userId: string; org
               </button>
             )}
           </div>
-          <p className="mt-1 text-sm text-paper/65">These aren&apos;t in the ledger. They stay on this phone until you decide.</p>
+          <p className="mt-1 text-sm text-paper/65">{look.length === 1 ? "It isn't in the ledger. It stays on this phone until you decide." : "They aren't in the ledger. They stay on this phone until you decide."}</p>
           <ul className="mt-3 divide-y divide-white/10">
             {look.map((e) => (
               <Look key={e.id} e={e} elsewhere={e.orgId !== orgId} />

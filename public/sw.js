@@ -65,7 +65,7 @@ async function keep(stamp, assets) {
     html = (await (await caches.match(FLOOR, { cacheName: PAGE }))?.text()) ?? "";
   }
   if (!html) return;
-  const { paths: wanted, complete } = await fetchAssets([...assetsIn(html), ...assets]);
+  const { paths: wanted, complete } = await fetchAssets([...assetsIn(html), ...assets, "/favicon.png"]);
   if (!complete) return;
   // Files from older versions of the app go.
   const cache = await caches.open(SHELL);
