@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer, index, real, primaryKey } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, integer, index, real, primaryKey, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 const ts = (name: string) => integer(name, { mode: "timestamp_ms" });
 
@@ -462,3 +462,170 @@ export const tour = sqliteTable("tour", {
     .references(() => user.id, { onDelete: "cascade" }),
   seenAt: ts("seen_at").notNull(),
 });
+
+// ---------- Square and QuickBooks connections (P-090 to P-092, P-100 to P-102) ----------
+
+/** An account a company connected with a sign-in. Tokens are sealed with AES-GCM. */
+export const connection = sqliteTable(
+  "connection",
+  {
+    orgId: text("org_id").notNull().references(() => org.id, { onDelete: "cascade" }),
+    provider: text("provider", { enum: ["square", "quickbooks"] }).notNull(),
+    /** sandbox or production. */
+    env: text("env").notNull(),
+    /** Square's merchant id or Intuit's company (realm) id. */
+    externalId: text("external_id").notNull(),
+    sealedAccess: text("sealed_access").notNull(),
+    sealedRefresh: text("sealed_refresh").notNull(),
+    expiresAt: ts("expires_at").notNull(),
+    refreshExpiresAt: ts("refresh_expires_at"),
+    broken: text("broken"),
+    connectedBy: text("connected_by").notNull(),
+    connectedAt: ts("connected_at").notNull(),
+    checkedAt: ts("checked_at"),
+    version: integer("version").notNull().default(1),
+    claim: text("claim"),
+    claimUntil: ts("claim_until"),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.provider] }), uniqueIndex("connection_external_idx").on(t.provider, t.env, t.externalId)],
+);
+
+/** A Square or QuickBooks sign-in someone started. Single use, ten minutes. */
+export const connectState = sqliteTable(
+  "connect_state",
+  {
+    hash: text("hash").primaryKey(),
+    provider: text("provider", { enum: ["square", "quickbooks"] }).notNull(),
+    orgId: text("org_id").notNull().references(() => org.id, { onDelete: "cascade" }),
+    userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+    expiresAt: ts("expires_at").notNull(),
+    usedBy: text("used_by"),
+  },
+  (t) => [index("connect_state_org_idx").on(t.orgId), index("connect_state_expires_idx").on(t.expiresAt)],
+);
+
+/** How a company's Square account maps to Proofline: its locations and what a sale takes stock from. */
+export const squareSetup = sqliteTable(
+  "square_setup",
+  {
+    orgId: text("org_id").notNull().references(() => org.id, { onDelete: "cascade" }),
+    merchantId: text("merchant_id").notNull(),
+    locations: json<{ id: string; name: string; timezone: string; active: boolean; facilityId: string | null }[]>("locations").notNull(),
+    /** shelf: sales come off tasting-room stock. bond: sales go to the Reconciler. */
+    mode: text("mode", { enum: ["shelf", "bond"] }),
+    startsOn: text("starts_on"),
+    confirmedAt: ts("confirmed_at"),
+    confirmedBy: text("confirmed_by"),
+    itemsReadAt: ts("items_read_at").notNull(),
+    pulledTo: ts("pulled_to"),
+    deepPulledTo: ts("deep_pulled_to"),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.merchantId] })],
+);
+
+/** One sellable thing on Square and what it takes out of stock. */
+export const squareItem = sqliteTable(
+  "square_item",
+  {
+    orgId: text("org_id").notNull().references(() => org.id, { onDelete: "cascade" }),
+    merchantId: text("merchant_id").notNull(),
+    variationId: text("variation_id").notNull(),
+    name: text("name").notNull(),
+    variation: text("variation").notNull(),
+    sku: text("sku"),
+    priceCents: integer("price_cents"),
+    /** Null until the owner decides. */
+    target: json<{ kind: "bottle"; skuId: string } | { kind: "pour"; skuId: string; ml: number } | { kind: "ignore" }>("target"),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.merchantId, t.variationId] })],
+);
+
+/** A Square order as last seen. Its stock rows are rewritten from it, so a repeat never counts twice. */
+export const squareOrder = sqliteTable(
+  "square_order",
+  {
+    orgId: text("org_id").notNull().references(() => org.id, { onDelete: "cascade" }),
+    orderId: text("order_id").notNull(),
+    version: integer("version").notNull(),
+    state: text("state").notNull(),
+    facilityId: text("facility_id").notNull(),
+    mode: text("mode", { enum: ["shelf", "bond"] }).notNull(),
+    soldOn: text("sold_on").notNull(),
+    bookedOn: text("booked_on").notNull(),
+    lines: json<{ uid: string; kind: "sale" | "return"; variationId: string | null; name: string; qty: number; target: { kind: "bottle"; skuId: string } | { kind: "pour"; skuId: string; ml: number } | { kind: "ignore" } | null }[]>("lines").notNull(),
+    /** Lines with no match yet. */
+    waiting: integer("waiting").notNull().default(0),
+    claim: text("claim").notNull(),
+    seenAt: ts("seen_at").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.orderId] }), index("square_order_waiting_idx").on(t.orgId, t.waiting)],
+);
+
+/**
+ * Tasting-room stock leaving the shelf: sales, pours, refunds and counts. Spirit here has its
+ * tax paid already, so these rows are apart from the ledger and never reach a TTB report.
+ * Bottles coming in are the taxpaid moves on the ledger.
+ */
+export const shelfMove = sqliteTable(
+  "shelf_move",
+  {
+    orgId: text("org_id").notNull().references(() => org.id, { onDelete: "cascade" }),
+    id: text("id").notNull(),
+    facilityId: text("facility_id").notNull(),
+    skuId: text("sku_id").notNull(),
+    kind: text("kind", { enum: ["sale", "refund", "pour", "bond_pour", "opened", "count"] }).notNull(),
+    units: integer("units").notNull().default(0),
+    ml: real("ml").notNull().default(0),
+    happenedOn: text("happened_on").notNull(),
+    orderId: text("order_id"),
+    note: text("note"),
+    recordedBy: text("recorded_by").notNull(),
+    createdAt: ts("created_at").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.id] }), index("shelf_move_sku_idx").on(t.orgId, t.facilityId, t.skuId), index("shelf_move_order_idx").on(t.orgId, t.orderId)],
+);
+
+/** A QuickBooks company's chart of accounts as last read, and the mapping the back office confirmed. */
+export const qboSetup = sqliteTable(
+  "qbo_setup",
+  {
+    orgId: text("org_id").notNull().references(() => org.id, { onDelete: "cascade" }),
+    realmId: text("realm_id").notNull(),
+    chart: json<{ id: string; name: string; type: string; subType: string | null }[]>("chart").notNull(),
+    /** Whether that company lets apps set invoice numbers. */
+    customNumbers: integer("custom_numbers", { mode: "boolean" }).notNull().default(false),
+    readAt: ts("read_at").notNull(),
+    mapping: json<Record<string, string>>("mapping"),
+    startsOn: text("starts_on"),
+    confirmedBy: text("confirmed_by"),
+    confirmedAt: ts("confirmed_at"),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.realmId] })],
+);
+
+/** What a Proofline entry became in QuickBooks, and how the last try went. */
+export const qboLink = sqliteTable(
+  "qbo_link",
+  {
+    orgId: text("org_id").notNull().references(() => org.id, { onDelete: "cascade" }),
+    realmId: text("realm_id").notNull(),
+    kind: text("kind", { enum: ["invoice", "bill", "cogs", "excise", "customer", "vendor", "item"] }).notNull(),
+    localId: text("local_id").notNull(),
+    qboId: text("qbo_id"),
+    syncToken: text("sync_token"),
+    /** What QuickBooks holds now, to tell when Proofline's side has changed. */
+    fingerprint: text("fingerprint"),
+    /** Intuit's requestid for the try in hand. Kept until QuickBooks gives a definite answer. */
+    requestId: text("request_id"),
+    attempts: integer("attempts").notNull().default(0),
+    nextTryAt: ts("next_try_at"),
+    failed: integer("failed", { mode: "boolean" }).notNull().default(false),
+    code: text("code"),
+    detail: text("detail"),
+    syncedAt: ts("synced_at"),
+    claim: text("claim"),
+    claimUntil: ts("claim_until"),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.realmId, t.kind, t.localId] })],
+);
+// ---------- end of Square and QuickBooks connections ----------

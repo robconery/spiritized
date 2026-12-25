@@ -1,11 +1,13 @@
-import { bindings, defineConfig, defineWorker } from "cf/config";
+import { bindings, defineConfig, defineWorker, triggers } from "cf/config";
 
 // Everything the Worker can reach. Change `name` before your first deploy;
 // it becomes the Worker name, and the D1 database and R2 bucket names start with it.
 export default defineConfig({
   worker: defineWorker({
     name: "proofline",
-    entrypoint: "vinext/server/fetch-handler",
+    // vinext's own handler plus the timer that catches up with Square and QuickBooks.
+    entrypoint: "./src/app/worker.ts",
+    triggers: [triggers.scheduled({ schedule: "*/5 * * * *" })],
     compatibilityDate: "2026-12-07",
     compatibilityFlags: ["nodejs_compat"],
     domains: ["proofline.tools"],
@@ -45,6 +47,16 @@ export default defineConfig({
       STRIPE_PRICE_FULL_2: bindings.secret(),
       STRIPE_PRICE_FULL_3: bindings.secret(),
       STRIPE_PRICE_FULL_4: bindings.secret(),
+      // ---- Square and QuickBooks connections. All seven must exist before a deploy; blank keeps that connection off. ----
+      // See docs/guides/square.md and docs/guides/quickbooks.md. *_ENV is sandbox or production.
+      SQUARE_ENV: bindings.secret(),
+      SQUARE_APP_ID: bindings.secret(),
+      SQUARE_APP_SECRET: bindings.secret(),
+      SQUARE_WEBHOOK_SIGNATURE_KEY: bindings.secret(),
+      QBO_ENV: bindings.secret(),
+      QBO_CLIENT_ID: bindings.secret(),
+      QBO_CLIENT_SECRET: bindings.secret(),
+      // ---- end of Square and QuickBooks connections ----
     },
   }),
 });

@@ -52,3 +52,16 @@ STRIPE_PRICE_FULL_1=
 STRIPE_PRICE_FULL_2=
 STRIPE_PRICE_FULL_3=
 STRIPE_PRICE_FULL_4=
+
+# ---- Square and QuickBooks connections (optional) ----
+# Leave blank and the Connections page says they aren't switched on yet.
+# Square: docs/guides/square.md. SQUARE_ENV is sandbox or production.
+SQUARE_ENV=
+SQUARE_APP_ID=
+SQUARE_APP_SECRET=
+SQUARE_WEBHOOK_SIGNATURE_KEY=
+# QuickBooks Online: docs/guides/quickbooks.md. QBO_ENV is sandbox or production.
+QBO_ENV=
+QBO_CLIENT_ID=
+QBO_CLIENT_SECRET=
+# ---- end of Square and QuickBooks connections ----

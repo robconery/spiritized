@@ -33,7 +33,7 @@ export class RunAgents {
     const i = await gather(this.d, input.orgId);
     const { add, supersede } = runAgents(i);
     const now = this.d.clock.now();
-    for (const id of supersede) await this.d.writer.decide(input.orgId, id, "superseded", "Close agent", now, "Newer work came in");
+    for (const id of supersede) await this.d.writer.decide(input.orgId, id, "superseded", "Proofline", now, "Newer work came in");
     if (!add.length) return;
     const rows = add.map((c) => ({ ...c, id: `d_${this.d.ids.next()}`, orgId: input.orgId, createdAt: now }));
     await this.d.writer.add(rows);

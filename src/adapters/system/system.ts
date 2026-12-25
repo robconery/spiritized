@@ -1,4 +1,5 @@
 import type { SecretGen } from "../../core/access/ports";
+import type { Pause } from "../../core/connections/ports";
 import type { Clock, IdGen, Logger } from "../../core/shared/ports";
 
 export class SystemClock implements Clock {
@@ -31,5 +32,11 @@ export class RandomSecrets implements SecretGen {
   next() {
     const b = crypto.getRandomValues(new Uint8Array(32));
     return btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+}
+
+export class TimerPause implements Pause {
+  wait(ms: number) {
+    return new Promise<void>((done) => setTimeout(done, ms));
   }
 }
