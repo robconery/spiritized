@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ActionForm, Submit } from "@/components/app/action-form";
+import { KeepForm } from "@/components/app/connect-client";
 import { Bottles, Notice } from "@/components/app/connect-ui";
 import { Empty, Field, PageHead, day } from "@/components/app/fields";
 import { caseGoods, casesHolder } from "@/core/ledger/model";
@@ -84,7 +85,7 @@ export default async function Shelf({ searchParams }: { searchParams: Promise<{ 
                         </span>
                       </summary>
                       {canLog && (
-                        <ActionForm action={countShelfAction} keep className="grid gap-3 border-t border-line bg-sunk/45 px-5 py-4 sm:grid-cols-[1fr_1fr_1.4fr_auto] sm:items-end sm:px-6">
+                        <KeepForm action={countShelfAction} submit="Save count" buttonClass="btn-secondary" className="grid gap-3 border-t border-line bg-sunk/45 px-5 py-4 sm:grid-cols-[1fr_1fr_1.4fr_auto] sm:items-end sm:px-6">
                           <input type="hidden" name="facilityId" value={l.facilityId} />
                           <input type="hidden" name="skuId" value={l.sku.id} />
                           <Field label="Sealed bottles">
@@ -96,8 +97,7 @@ export default async function Shelf({ searchParams }: { searchParams: Promise<{ 
                           <Field label="Why it differs">
                             <input name="note" placeholder="Broken, comped, miscounted" className="field" />
                           </Field>
-                          <Submit className="btn-secondary">Save count</Submit>
-                        </ActionForm>
+                        </KeepForm>
                       )}
                     </details>
                   </li>
@@ -155,7 +155,7 @@ export default async function Shelf({ searchParams }: { searchParams: Promise<{ 
                 Move to tasting room
               </h2>
               <p className="mt-1 text-[13px] leading-relaxed text-ink-3">This records the taxpaid removal from bond, so it counts toward the month&apos;s excise.</p>
-              <ActionForm key={app.ids()} action={moveToShelfAction} keep className="mt-4 space-y-3">
+              <KeepForm clear action={moveToShelfAction} submit="Move bottles" busy="Moving…" buttonClass="btn-primary w-full" className="mt-4 space-y-3">
                 <input type="hidden" name="id" value={app.ids()} />
                 <Field label="Product">
                   <select name="skuId" defaultValue={wanted} className="field">
@@ -200,10 +200,7 @@ export default async function Shelf({ searchParams }: { searchParams: Promise<{ 
                 ) : (
                   <input type="hidden" name="to" value={homes[0].id} />
                 )}
-                <Submit className="btn-primary w-full" pendingText="Moving…">
-                  Move bottles
-                </Submit>
-              </ActionForm>
+              </KeepForm>
             </section>
           ) : null}
           {canLog && !fromBond && homes.length > 0 && m.plant.skus.length > 0 && (

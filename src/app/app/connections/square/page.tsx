@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { ActionForm, Submit } from "@/components/app/action-form";
-import { ItemMatch, RunButton } from "@/components/app/connect-client";
+import { ItemMatch, KeepForm, RunButton } from "@/components/app/connect-client";
 import { ConnectCard, ConnectionFoot, NotSwitchedOn, Notice } from "@/components/app/connect-ui";
 import { Empty, Field, PageHead, day, time } from "@/components/app/fields";
 import { money } from "@/core/plant/model";
@@ -122,13 +121,13 @@ async function Live({ m, setup }: { m: MemberContext; setup: SquareSetup }) {
             {recent.map((o) => (
               <li key={o.orderId} className="flex items-start gap-4 border-t border-line px-5 py-3 text-sm sm:px-6">
                 <span className="num w-14 shrink-0 text-ink-3">{day(`${o.soldOn}T22:00:00Z`)}</span>
-                <span className="min-w-0 flex-1 space-y-0.5">
+                <span className="min-w-0 flex-1 space-y-1.5 sm:space-y-0.5">
                   {o.lines.map((l) => (
-                    <span key={`${l.kind}${l.uid}`} className="flex justify-between gap-3">
-                      <span className="min-w-0 break-words">
+                    <span key={`${l.kind}${l.uid}`} className="block sm:flex sm:justify-between sm:gap-3">
+                      <span className="block min-w-0">
                         <span className="num">{l.qty}</span> × {l.name}
                       </span>
-                      <span className="shrink-0 text-right text-ink-3">
+                      <span className="block text-[13px] text-ink-3 sm:shrink-0 sm:text-right sm:text-sm">
                         {o.state !== "COMPLETED" ? "voided" : !l.target ? <span className="font-medium text-warn">no match yet</span> : l.target.kind === "ignore" ? "ignored" : l.kind === "return" ? (l.target.kind === "bottle" ? "refunded, back in stock" : "refunded, already poured") : l.target.kind === "pour" ? `${Math.round(l.qty * l.target.ml)} mL ${name.get(l.target.skuId) ?? ""}` : (name.get(l.target.skuId) ?? "")}
                       </span>
                     </span>
@@ -157,6 +156,8 @@ async function Setup({ m, setup, live }: { m: MemberContext; setup: SquareSetup;
   const rooms = m.plant.facilities.filter((f) => f.kind === "tasting_room");
   const guess = mode === "shelf" ? (rooms.length === 1 ? rooms[0].id : m.facility?.id) : m.facility?.id;
   const active = setup.locations.filter((l) => l.active || l.facilityId);
+  // The one location, or the only one that calls itself a tasting room.
+  const likely = active.length === 1 ? active : active.filter((l) => /tasting|bar\b/i.test(l.name));
   const products = m.plant.skus.map((s) => ({ id: s.id, name: s.name, size: `${s.sizeMl} mL` }));
   const rows = items.map((i) => {
     const p = propose(i, m.plant.skus);
@@ -172,7 +173,7 @@ async function Setup({ m, setup, live }: { m: MemberContext; setup: SquareSetup;
   const today = app.now().toISOString().slice(0, 10);
 
   const form = (
-    <ActionForm action={confirmSquareAction} keep className="mt-5 space-y-6">
+    <KeepForm action={confirmSquareAction} submit={live ? "Save changes" : "Confirm and start counting"} buttonClass="btn-primary w-full sm:w-auto" note={live ? "Changes apply to sales from now on." : undefined} className="mt-5 space-y-6">
       <section aria-labelledby="where-h" className="card p-5 sm:p-6">
         <h3 id="where-h" className="font-serif text-lg font-semibold">
           Where the bottles come from
@@ -185,7 +186,7 @@ async function Setup({ m, setup, live }: { m: MemberContext; setup: SquareSetup;
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           {active.map((l) => (
             <Field key={l.id} label={`Square location: ${l.name}`} hint={l.timezone.replace(/_/g, " ")}>
-              <select name={`loc_${l.id}`} defaultValue={l.facilityId ?? (setup.confirmedAt || active.length > 1 ? "" : (guess ?? ""))} className="field">
+              <select name={`loc_${l.id}`} defaultValue={l.facilityId ?? (!setup.confirmedAt && likely.length === 1 && likely[0].id === l.id ? (guess ?? "") : "")} className="field">
                 <option value="">Don&apos;t count sales here</option>
                 {m.plant.facilities.map((f) => (
                   <option key={f.id} value={f.id}>
@@ -230,13 +231,7 @@ async function Setup({ m, setup, live }: { m: MemberContext; setup: SquareSetup;
             </details>
           ))}
       </section>
-      <div className="flex flex-wrap items-center gap-3">
-        <Submit className="btn-primary w-full sm:w-auto" pendingText="Saving…">
-          {live ? "Save changes" : "Confirm and start counting"}
-        </Submit>
-        {live && <p className="text-[13px] text-ink-3">Changes apply to sales from now on.</p>}
-      </div>
-    </ActionForm>
+    </KeepForm>
   );
 
   const reread = (

@@ -113,7 +113,7 @@ export function Bottles({ sealed, open, size }: { sealed: number; open: number; 
   const shown = Math.min(sealed, open > 0 ? 11 : 12);
   const level = Math.max(0, Math.min(1, open / size));
   return (
-    <span aria-hidden className="flex items-end gap-[3px]">
+    <span aria-hidden className="flex min-w-0 flex-wrap items-end gap-[3px]">
       {Array.from({ length: shown }, (_, n) => (
         <svg key={n} viewBox="0 0 24 40" className="h-9 w-[21px]">
           <path d={BOTTLE} className="fill-spirit stroke-spirit-2" strokeWidth={0.8} />

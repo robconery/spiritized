@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { ActionForm, Submit } from "@/components/app/action-form";
-import { RunButton } from "@/components/app/connect-client";
+import { KeepForm, RunButton } from "@/components/app/connect-client";
 import { ConnectCard, ConnectionFoot, NotSwitchedOn, Notice } from "@/components/app/connect-ui";
 import { Empty, Field, PageHead, day, dayYear } from "@/components/app/fields";
 import { money } from "@/core/plant/model";
@@ -196,7 +196,7 @@ function Mapping({ m, setup, live }: { m: MemberContext; setup: BooksSetup; live
     </RunButton>
   );
   const form = (
-    <ActionForm action={confirmMappingAction} keep className="card mt-5 p-5 sm:p-6">
+    <KeepForm action={confirmMappingAction} submit={live ? "Save changes" : "Confirm and start syncing"} buttonClass="btn-primary mt-6 w-full sm:w-auto" note={live ? "New accounts apply to entries sent from now on." : undefined} className="card mt-5 p-5 sm:p-6">
       <div className="divide-y divide-line">
         {KEYS.map((k) => {
           const a = ACCOUNT_KEYS[k];
@@ -225,11 +225,7 @@ function Mapping({ m, setup, live }: { m: MemberContext; setup: BooksSetup; live
         </Field>
         <p className="text-[13px] leading-relaxed text-ink-3 sm:pt-7">Pick the first day you haven&apos;t typed into QuickBooks yourself. Anything older stays out, so nothing shows up twice.</p>
       </div>
-      <Submit className="btn-primary mt-6 w-full sm:w-auto" pendingText="Saving…">
-        {live ? "Save changes" : "Confirm and start syncing"}
-      </Submit>
-      {live && <p className="mt-3 text-[13px] text-ink-3">New accounts apply to entries sent from now on.</p>}
-    </ActionForm>
+    </KeepForm>
   );
   const numbers = !setup.customNumbers && (
     <Notice tone="idle" title="QuickBooks picks its own invoice numbers for now">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { type FormEvent, useActionState, useEffect, useRef, useState, useTransition } from "react";
 import type { FormState } from "@/app/app/act";
 
 type Plain = () => Promise<FormState>;
@@ -34,6 +34,37 @@ export function RunButton({ action, children, busy, auto = false, className = "b
   );
 }
 
+type Posting = (prev: FormState, form: FormData) => Promise<FormState>;
+
+/** A form that keeps what was typed when the action says no, and with `clear` empties once it worked. React clears a form after its action, which would put a changed choice back without a word. */
+export function KeepForm({ action, children, className, submit, busy = "Saving…", buttonClass = "btn-primary", note, clear = false }: { action: Posting; children: React.ReactNode; className?: string; submit: string; busy?: string; buttonClass?: string; note?: string; clear?: boolean }) {
+  const [state, run, pending] = useActionState(action, null);
+  const [, start] = useTransition();
+  const ref = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (clear && state?.ok) ref.current?.reset();
+  }, [clear, state]);
+  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    if (!pending) start(() => run(form));
+  };
+  return (
+    <form ref={ref} action={run} onSubmit={onSubmit} className={className}>
+      {children}
+      <button type="submit" disabled={pending} aria-busy={pending} className={buttonClass}>
+        {pending ? busy : submit}
+      </button>
+      {note && <p className="col-span-full mt-3 text-[13px] text-ink-3">{note}</p>}
+      {state && (
+        <p role={state.ok ? "status" : "alert"} className={`col-span-full mt-3 rounded-lg px-3 py-2 text-sm ${state.ok ? "bg-good/10 text-good" : "bg-bad/10 text-bad"}`}>
+          {state.message}
+        </p>
+      )}
+    </form>
+  );
+}
+
 type Product = { id: string; name: string; size: string };
 
 /** One Square item: what it takes out of stock. The pour size shows only for a pour. */
@@ -41,7 +72,7 @@ export function ItemMatch({ id, name, price, why, value, ml, products }: { id: s
   const [pick, setPick] = useState(value);
   const changed = pick !== value;
   return (
-    <li className="grid gap-x-5 gap-y-2 py-3.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,300px)] sm:items-center">
+    <li className="grid gap-x-5 gap-y-2 py-3.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,370px)] sm:items-center">
       <div className="min-w-0">
         <p className="font-medium break-words">{name}</p>
         <p className="text-xs text-ink-3">
