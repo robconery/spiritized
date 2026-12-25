@@ -1,26 +1,17 @@
 import Link from "next/link";
 import { ActionForm, Submit } from "@/components/app/action-form";
 import { day, pg, time } from "@/components/app/fields";
-import { DarkField, Task, darkBtn, darkField } from "@/components/app/floor-ui";
+import { DarkField, Task, darkField } from "@/components/app/floor-ui";
+import { FloorStatus, WaitingEntries } from "@/components/app/outbox/floor-status";
+import { Unless, WaitingMashes } from "@/components/app/outbox/held";
+import { LogButton, OutboxForm, WhenField } from "@/components/app/outbox/outbox-form";
 import { StageArt, VESSEL_ART } from "@/components/app/stage-art";
 import { vesselStatuses, type VesselStatus } from "@/core/floor/model";
 import { ageLabel, barrelStates, caseGoods, casesHolder, label, reversedIds } from "@/core/ledger/model";
 import { VESSEL_KINDS } from "@/core/plant/model";
 import { requireMember } from "../../lib/company";
 import { loadCompany } from "../../lib/load";
-import {
-  bottleAction,
-  dumpAction,
-  fillAction,
-  lossAction,
-  readingAction,
-  regaugeAction,
-  removeTaxpaidAction,
-  reverseAction,
-  startMashAction,
-  stillRunAction,
-  toProcessingAction,
-} from "../actions";
+import { reverseAction } from "../actions";
 import { SpokenReading } from "./spoken-reading";
 
 export const metadata = { title: "Floor" };
@@ -49,11 +40,8 @@ export default async function Floor() {
   const totalAgingPg = aging.reduce((s, b) => s + b.proofGallons, 0);
   const dueGauge = aging.filter((b) => !b.lastGaugedAt || i.now.getTime() - b.lastGaugedAt.getTime() > 180 * 86_400_000).length;
   const hidden = <input type="hidden" name="facilityId" value={f.id} />;
-  const when = (
-    <DarkField label="When">
-      <input type="date" name="at" defaultValue={today} max={today} className={darkField} />
-    </DarkField>
-  );
+  const when = <WhenField today={today} />;
+  const owner = { userId: m.user.id, orgId: m.org.id };
 
   return (
     <div className="-mx-4 -my-6 min-h-[calc(100dvh-3.5rem)] bg-char px-4 py-6 text-paper shadow-[0_30px_60px_-30px_rgba(27,20,16,0.6)] sm:-mx-6 sm:px-6 lg:mx-0 lg:my-0 lg:rounded-[24px] lg:p-8">
@@ -70,6 +58,7 @@ export default async function Floor() {
           <button className="btn min-h-12 bg-white/10 px-5 text-paper hover:bg-white/15">Find</button>
         </form>
       </div>
+      <FloorStatus userId={m.user.id} orgId={m.org.id} renderedAt={i.now.toISOString()} />
 
       <section aria-labelledby="ferm" className="mt-6">
         <h2 id="ferm" className="lbl text-paper/50">
@@ -109,28 +98,30 @@ export default async function Floor() {
         <h2 id="log" className="font-serif text-xl font-semibold">
           Log work
         </h2>
-        <p className="mt-1 text-sm text-paper/60">Saves to the ledger as soon as you post it. You can undo your own entries below.</p>
+        <p className="mt-1 text-sm text-paper/60">It saves on this phone as you type, and sends when there is a connection. You can undo your own entries below.</p>
         <div className="mt-4 grid gap-3 xl:grid-cols-2">
           <Task id="reading" art="fermenter" title="Log a reading" sub="Gravity, temperature, pH. Type it or say it.">
-            <ActionForm action={readingAction} tone="dark" className="grid gap-3 sm:grid-cols-2">
+            <OutboxForm kind="reading" sent="Reading logged." owner={owner} className="grid gap-3 sm:grid-cols-2">
               {hidden}
               <SpokenReading fermenters={fermenters.map((v) => ({ id: v.id, name: v.name }))} fieldClass={darkField} />
               <div className="sm:col-span-2">
-                <Submit className={darkBtn}>Save reading</Submit>
+                <LogButton>Save reading</LogButton>
               </div>
-            </ActionForm>
+            </OutboxForm>
           </Task>
 
           <Task id="mash" art="mash-tun" title="Start a mash" sub="A new batch in a fermenter">
-            <ActionForm action={startMashAction} tone="dark" className="grid gap-3 sm:grid-cols-2">
+            <OutboxForm kind="mash" sent="Mash started." owner={owner} className="grid gap-3 sm:grid-cols-2">
               {hidden}
               <DarkField label="Fermenter">
                 <select name="vesselId" required className={darkField}>
                   {fermenters.map((v) => (
-                    <option key={v.id} value={v.id} disabled={Boolean(v.batch)}>
-                      {v.name}
-                      {v.batch ? ` (busy: ${v.batch.code})` : ""}
-                    </option>
+                    <Unless key={v.id} by="busy" id={v.id}>
+                      <option value={v.id} disabled={Boolean(v.batch)}>
+                        {v.name}
+                        {v.batch ? ` (busy: ${v.batch.code})` : ""}
+                      </option>
+                    </Unless>
                   ))}
                 </select>
               </DarkField>
@@ -148,13 +139,13 @@ export default async function Floor() {
               </DarkField>
               {when}
               <div className="sm:col-span-2">
-                <Submit className={darkBtn}>Start the mash</Submit>
+                <LogButton>Start the mash</LogButton>
               </div>
-            </ActionForm>
+            </OutboxForm>
           </Task>
 
           <Task id="still" art="still" title="Record a still run" sub="Heads, hearts and tails with proof gallons">
-            <ActionForm action={stillRunAction} tone="dark" className="grid gap-3">
+            <OutboxForm kind="still" sent="Still run recorded." owner={owner} className="grid gap-3">
               {hidden}
               <div className="grid gap-3 sm:grid-cols-2">
                 <DarkField label="Batch charged">
@@ -164,6 +155,7 @@ export default async function Floor() {
                         {b.code} · {b.spirit} ({b.days} days)
                       </option>
                     ))}
+                    <WaitingMashes />
                     <option value="">No batch (spirit run)</option>
                   </select>
                 </DarkField>
@@ -203,13 +195,13 @@ export default async function Floor() {
               <p className="text-xs text-paper/50">Proof gallons = wine gallons × proof ÷ 100. Enter true proof (corrected to 60°F).</p>
               {when}
               <div>
-                <Submit className={darkBtn}>Post the run</Submit>
+                <LogButton>Post the run</LogButton>
               </div>
-            </ActionForm>
+            </OutboxForm>
           </Task>
 
           <Task id="fill" art="barrel" title="Fill barrels" sub="Production to storage">
-            <ActionForm action={fillAction} tone="dark" className="grid gap-3 sm:grid-cols-2">
+            <OutboxForm kind="fill" sent="Barrels filled." owner={owner} className="grid gap-3 sm:grid-cols-2">
               {hidden}
               <DarkField label="From">
                 <select name="fromVesselId" className={darkField}>
@@ -235,24 +227,26 @@ export default async function Floor() {
                 <legend className="mb-1.5 text-sm font-medium text-paper/75">Empty barrels</legend>
                 <div className="grid max-h-52 grid-cols-2 gap-1.5 overflow-y-auto rounded-lg bg-black/20 p-2 sm:grid-cols-4">
                   {empty.map((b) => (
-                    <label key={b.id} className="flex min-h-11 items-center gap-2 rounded-md px-2 hover:bg-white/5">
-                      <input type="checkbox" name="barrelId" value={b.id} className="size-5 accent-[#a8481f]" />
-                      <span className="num text-sm">{b.number}</span>
-                      <span className="text-xs text-paper/45">{b.sizeGal}g</span>
-                    </label>
+                    <Unless key={b.id} by="filled" id={b.id}>
+                      <label className="flex min-h-12 items-center gap-2 rounded-md px-2 hover:bg-white/5">
+                        <input type="checkbox" name="barrelId" value={b.id} className="size-5 accent-[#a8481f]" />
+                        <span className="num text-sm">{b.number}</span>
+                        <span className="text-xs text-paper/60">{b.sizeGal}g</span>
+                      </label>
+                    </Unless>
                   ))}
                   {!empty.length && <p className="col-span-full p-2 text-sm text-paper/60">No empty barrels. Add some under Barrels.</p>}
                 </div>
               </fieldset>
               {when}
               <div className="sm:col-span-2">
-                <Submit className={darkBtn}>Fill</Submit>
+                <LogButton>Fill</LogButton>
               </div>
-            </ActionForm>
+            </OutboxForm>
           </Task>
 
           <Task id="regauge" art="barrel" title="Regauge a barrel" sub="The Warehouse agent checks it against book">
-            <ActionForm action={regaugeAction} tone="dark" className="grid gap-3 sm:grid-cols-2">
+            <OutboxForm kind="regauge" sent="Regauge logged. The Warehouse agent drafted the difference for the back office." owner={owner} className="grid gap-3 sm:grid-cols-2">
               <BarrelSelect barrels={aging} />
               <DarkField label="Wine gallons">
                 <input name="wg" type="number" step="0.01" min="0.1" required inputMode="decimal" className={`${darkField} num`} />
@@ -262,13 +256,13 @@ export default async function Floor() {
               </DarkField>
               {when}
               <div className="sm:col-span-2">
-                <Submit className={darkBtn}>Save the gauge</Submit>
+                <LogButton>Save the gauge</LogButton>
               </div>
-            </ActionForm>
+            </OutboxForm>
           </Task>
 
           <Task id="dump" art="barrel" title="Dump a barrel" sub="Storage to processing">
-            <ActionForm action={dumpAction} tone="dark" className="grid gap-3 sm:grid-cols-2">
+            <OutboxForm kind="dump" sent="Barrel dumped." owner={owner} className="grid gap-3 sm:grid-cols-2">
               <BarrelSelect barrels={aging} />
               <DarkField label="Into">
                 <select name="intoVesselId" className={darkField}>
@@ -287,13 +281,13 @@ export default async function Floor() {
               </DarkField>
               {when}
               <div className="sm:col-span-2">
-                <Submit className={darkBtn}>Dump</Submit>
+                <LogButton>Dump</LogButton>
               </div>
-            </ActionForm>
+            </OutboxForm>
           </Task>
 
           <Task id="toproc" art="spirit-safe" title="Move spirit to processing" sub="Unaged spirit, straight from a receiver">
-            <ActionForm action={toProcessingAction} tone="dark" className="grid gap-3 sm:grid-cols-2">
+            <OutboxForm kind="toproc" sent="Moved to processing." owner={owner} className="grid gap-3 sm:grid-cols-2">
               {hidden}
               <DarkField label="From">
                 <select name="fromVesselId" className={darkField}>
@@ -321,13 +315,13 @@ export default async function Floor() {
               </DarkField>
               {when}
               <div className="sm:col-span-2">
-                <Submit className={darkBtn}>Move</Submit>
+                <LogButton>Move</LogButton>
               </div>
-            </ActionForm>
+            </OutboxForm>
           </Task>
 
           <Task id="bottle" art="bottle" title="Record a bottling run" sub="Tank to case goods, still in bond">
-            <ActionForm action={bottleAction} tone="dark" className="grid gap-3 sm:grid-cols-2">
+            <OutboxForm kind="bottle" sent="Bottling run recorded." owner={owner} className="grid gap-3 sm:grid-cols-2">
               {hidden}
               <DarkField label="From tank">
                 <select name="fromVesselId" className={darkField}>
@@ -355,13 +349,13 @@ export default async function Floor() {
               </DarkField>
               {when}
               <div className="sm:col-span-2">
-                <Submit className={darkBtn}>Post the run</Submit>
+                <LogButton>Post the run</LogButton>
               </div>
-            </ActionForm>
+            </OutboxForm>
           </Task>
 
           <Task id="remove" art="bottle" title="Move bottles out of bond" sub="To the tasting room, a pickup, a sale">
-            <ActionForm action={removeTaxpaidAction} tone="dark" className="grid gap-3 sm:grid-cols-2">
+            <OutboxForm kind="remove" sent="Removal recorded." owner={owner} className="grid gap-3 sm:grid-cols-2">
               {hidden}
               <DarkField label="Product">
                 <select name="skuId" className={darkField}>
@@ -388,13 +382,13 @@ export default async function Floor() {
                 <input name="note" className={darkField} />
               </DarkField>
               <div className="sm:col-span-2">
-                <Submit className={darkBtn}>Record removal</Submit>
+                <LogButton>Record removal</LogButton>
               </div>
-            </ActionForm>
+            </OutboxForm>
           </Task>
 
           <Task id="loss" title="Record a loss" sub="A spill, a leak, breakage">
-            <ActionForm action={lossAction} tone="dark" className="grid gap-3 sm:grid-cols-2">
+            <OutboxForm kind="loss" sent="Loss recorded." owner={owner} className="grid gap-3 sm:grid-cols-2">
               {hidden}
               <DarkField label="From">
                 <select name="holderId" className={darkField}>
@@ -422,9 +416,9 @@ export default async function Floor() {
               </DarkField>
               {when}
               <div className="sm:col-span-2">
-                <Submit className={darkBtn}>Record loss</Submit>
+                <LogButton>Record loss</LogButton>
               </div>
-            </ActionForm>
+            </OutboxForm>
           </Task>
         </div>
         <datalist id="spirits">
@@ -438,6 +432,7 @@ export default async function Floor() {
         <h2 id="mine" className="font-serif text-xl font-semibold">
           Your recent entries
         </h2>
+        <WaitingEntries orgId={m.org.id} />
         {mine.length ? (
           <ul className="mt-3 divide-y divide-white/10 rounded-[14px] bg-white/[0.05] ring-1 ring-white/10">
             {mine.map((e) => (
@@ -452,7 +447,7 @@ export default async function Floor() {
                 ) : (
                   <ActionForm action={reverseAction} tone="dark">
                     <input type="hidden" name="eventId" value={e.id} />
-                    <Submit className="btn min-h-11 bg-white/10 px-4 text-paper hover:bg-white/15" pendingText="…">
+                    <Submit className="btn min-h-12 bg-white/10 px-4 text-paper hover:bg-white/15" pendingText="…">
                       Undo
                     </Submit>
                   </ActionForm>
@@ -480,9 +475,11 @@ function BarrelSelect({ barrels }: { barrels: { id: string; number: string; spir
     <DarkField label="Barrel">
       <select name="barrelId" required className={darkField}>
         {barrels.map((b) => (
-          <option key={b.id} value={b.id}>
-            {b.number} · {b.spirit ?? "Spirit"} · {pg(b.proofGallons, 1)} PG · {ageLabel(b.ageDays)}
-          </option>
+          <Unless key={b.id} by="dumped" id={b.id}>
+            <option value={b.id}>
+              {b.number} · {b.spirit ?? "Spirit"} · {pg(b.proofGallons, 1)} PG · {ageLabel(b.ageDays)}
+            </option>
+          </Unless>
         ))}
       </select>
     </DarkField>

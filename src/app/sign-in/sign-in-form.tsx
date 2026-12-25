@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { authClient } from "../lib/auth-client";
+import { forgetPages } from "../lib/device/pages";
 import { sendSignInCode } from "./actions";
 
 type Step = { name: "email" } | { name: "code"; email: string };
@@ -13,6 +14,9 @@ export function SignInForm({ providers, next = "/app" }: { providers: { google: 
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [pending, start] = useTransition();
+
+  // Nobody is signed in here, so no one's floor page stays on this phone.
+  useEffect(() => void forgetPages().catch(() => {}), []);
 
   const requestCode = (address: string) =>
     start(async () => {

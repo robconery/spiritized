@@ -127,7 +127,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           </Section>
 
           <Section title="Session">
-            <SignOutButton />
+            <SignOutButton userId={user.id} />
           </Section>
 
           <Section title="Delete account" hint="Permanent.">
