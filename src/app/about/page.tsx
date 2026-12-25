@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { DocPage, PROSE } from "@/components/site/doc-page";
 import { CONTACT_EMAIL } from "@/components/site/site-footer";
+import { MAPPING } from "@/core/reports/model";
 import { wire } from "@/wiring";
 
 export const metadata: Metadata = {
@@ -15,8 +16,10 @@ const PROMISES = [
   { title: "Agents never file, pay or send", body: "They write drafts. Nothing reaches TTB, Pay.gov, your bank or your customers from an agent." },
   { title: "A person approves everything", body: "Every draft waits for someone on your team to approve, edit or reject it. Nothing posts until then." },
   {
-    title: "The report mapping is reviewed",
-    body: "A compliance consultant who knows distilled spirits plants reviews how entries map to each report line before anyone files from it.",
+    title: "You know what an expert has checked",
+    body: MAPPING.reviewedBy
+      ? `${MAPPING.reviewedBy} reviewed how entries map to each report line.`
+      : "How entries map to each report line still has to be reviewed by a distilled spirits compliance expert. Every report says so until that is done.",
   },
 ] as const;
 

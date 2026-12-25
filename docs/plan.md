@@ -140,19 +140,19 @@ Needs: nothing. Status: todo
 ## Sprint 10: QuickBooks Online
 Goal: no retyping into QuickBooks. → F12
 Needs: an Intuit developer app. Status: todo
-- [ ] P-090 · Chart of accounts mapping, confirmed once · todo
-- [ ] P-091 · Invoices, receipts, cost of goods and excise accruals sync, idempotent · todo
+- [ ] P-090 · Chart of accounts mapping, confirmed once · doing (built and shipped switched off, D-047; needs the developer app and a sandbox run)
+- [ ] P-091 · Invoices, receipts, cost of goods and excise accruals sync, idempotent · doing (built and shipped switched off, D-047; needs the developer app and a sandbox run)
   - Given an entry sent twice, when QuickBooks receives it, then it appears once.
-- [ ] P-092 · Sync status screen with plain-word failures and fixes · todo
+- [ ] P-092 · Sync status screen with plain-word failures and fixes · doing (built and shipped switched off, D-047; needs the developer app and a sandbox run)
   - Given a failed sync, when the screen opens, then the reason and the fix are shown.
 
 ## Sprint 11: Tasting room on Square
 Goal: tasting-room sales deplete stock within minutes. → F11
 Needs: a Square developer app. Status: todo
-- [ ] P-100 · Self-serve Square connect with proposed item mapping · todo
-- [ ] P-101 · Sales deplete case goods or pours within 5 minutes · todo
+- [ ] P-100 · Self-serve Square connect with proposed item mapping · doing (built and shipped switched off, D-047; needs the developer app and a sandbox run)
+- [ ] P-101 · Sales deplete case goods or pours within 5 minutes · doing (built and shipped switched off, D-047; needs the developer app and a sandbox run)
   - Given a bottle sold on Square, when the sale arrives, then case goods fall within 5 minutes.
-- [ ] P-102 · Bond to tasting room move posts a taxpaid removal · todo
+- [ ] P-102 · Bond to tasting room move posts a taxpaid removal · doing (built and shipped switched off, D-047; needs the developer app and a sandbox run)
 
 ## Sprint 12: Costing, reports and the question box
 Goal: cost per case, margins and twenty standard reports. → F13

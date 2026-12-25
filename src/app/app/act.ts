@@ -7,11 +7,13 @@ import { NotAllowed, ReadOnlyCompany } from "@/core/tenancy/model";
 import { KeyNotFound } from "@/core/access/model";
 import { OAuthRefused } from "@/core/oauth/model";
 import { KeyRejected } from "@/core/ai/model";
+import { ConnectionRefused, NeedsReconnect, TryLater } from "@/core/connections/model";
+import { BooksRefused } from "@/core/quickbooks/model/sync";
 
 export type FormState = { ok: boolean; message: string; at?: number } | null;
 export type KeyState = (NonNullable<FormState> & { key?: string }) | null;
 
-const KNOWN = [InvalidEntry, PeriodClosed, NotYours, NotAllowed, ReadOnlyCompany, CannotClose, DraftNotPending, InvoiceLocked, KeyNotFound, OAuthRefused, KeyRejected, NotReadyToSwitch];
+const KNOWN = [InvalidEntry, PeriodClosed, NotYours, NotAllowed, ReadOnlyCompany, CannotClose, DraftNotPending, InvoiceLocked, KeyNotFound, OAuthRefused, KeyRejected, ConnectionRefused, NeedsReconnect, TryLater, BooksRefused, NotReadyToSwitch];
 
 /** Runs an action and turns a refusal from the core into a message for the form. Anything else is a real error. */
 export async function act(run: () => Promise<unknown>, done: string): Promise<FormState> {

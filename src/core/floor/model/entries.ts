@@ -9,6 +9,7 @@ import { type Gauge, gauge } from "../../gauging/model";
 import type { Batch } from "../../plant/model";
 import { newMash } from "../../plant/model";
 import type { Plant } from "../../plant/queries";
+import { shelfData } from "../../square/model/shelf";
 import { type Cut, materialsOf, bottleEvents, dumpEvents, fillEvents, gaugeEvent, happenedAt, lossEvent, readingEvent, removalEvent, stillRunEvents, toProcessingEvent } from "../model";
 
 export const ENTRY_KINDS = ["reading", "mash", "still", "fill", "regauge", "dump", "toproc", "bottle", "remove", "loss"] as const;
@@ -219,8 +220,10 @@ export function postingFor(entry: FloorEntry, who: { name: string }, book: Floor
       const tankId = vessel("fromVesselId");
       return post(bottleEvents({ ids, facilityId: facility(), at, fromVesselId: tankId, sku: product(), units: f.num("units", "Bottles"), tank: holderContents(events).get(tankId), lossProofGallons: f.optNum("loss", "Bottling loss") }));
     }
-    case "remove":
-      return post([removalEvent({ id, facilityId: facility(), at, sku: product(), units: f.num("units", "Bottles"), channel: f.text("channel") || "tasting room", note: f.opt("note") })]);
+    case "remove": {
+      const channel = f.text("channel") || "tasting room";
+      return post([removalEvent({ id, facilityId: facility(), at, sku: product(), units: f.num("units", "Bottles"), channel, note: f.opt("note"), data: shelfData(plant.facilities, facility(), channel) })]);
+    }
     case "loss": {
       const account = f.text("account") || "production";
       if (account !== "production" && account !== "storage" && account !== "processing") throw new InvalidEntry("Pick an account.");

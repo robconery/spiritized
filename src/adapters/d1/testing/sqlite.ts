@@ -26,12 +26,11 @@ export function testDb() {
   };
   const d1 = {
     prepare: (text: string) => prepare(text),
-    // Like D1: every statement runs, or none does.
+    // Like D1: every statement runs, or none does, and no other query gets in between.
     batch: async (statements: ReturnType<typeof prepare>[]) => {
       sqlite.exec("begin");
       try {
-        const out = [];
-        for (const s of statements) out.push(await s.all());
+        const out = statements.map((s) => ({ results: sqlite.prepare(s.text).all(...s.args), success: true, meta: {} }));
         sqlite.exec("commit");
         return out;
       } catch (err) {

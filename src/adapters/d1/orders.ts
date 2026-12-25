@@ -1,12 +1,14 @@
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
-import type { CostRate } from "../../core/costs/model";
+import { type CostRate, type Sale, costBook, monthlyCost } from "../../core/costs/model";
 import type { CostRateWriter } from "../../core/costs/ports";
-import type { CostRateReader } from "../../core/costs/queries";
+import type { CostRateReader, TillSales } from "../../core/costs/queries";
+import type { MonthlyCosts } from "../../core/quickbooks/ports";
 import type { Order, PriceList } from "../../core/orders/model";
 import type { OrderWriter, PriceListWriter } from "../../core/orders/ports";
 import type { OrderReader } from "../../core/orders/queries";
-import { costRate, customer, priceList, salesOrder } from "../../db/schema";
+import { costRate, customer, priceList, salesOrder, squareItem, squareOrder } from "../../db/schema";
+import { D1LedgerReader } from "./distillery";
 
 type Db = DrizzleD1Database;
 
@@ -67,5 +69,34 @@ export class D1CostRateWriter implements CostRateWriter {
         .insert(costRate)
         .values(rates.slice(i, i + 20).map((r) => ({ ...r, orgId })))
         .onConflictDoUpdate({ target: [costRate.orgId, costRate.key, costRate.from], set: { dollars: sql`excluded.dollars` } });
+  }
+}
+
+/** Query: bottles sold through Square, priced from the item each line was matched to. */
+export class D1TillSales implements TillSales {
+  constructor(private readonly db: Db) {}
+  async forOrg(orgId: string): Promise<Sale[]> {
+    const [orders, items] = await Promise.all([
+      this.db.select({ on: squareOrder.soldOn, lines: squareOrder.lines }).from(squareOrder).where(and(eq(squareOrder.orgId, orgId), eq(squareOrder.state, "COMPLETED"))),
+      this.db.select({ id: squareItem.variationId, cents: squareItem.priceCents }).from(squareItem).where(eq(squareItem.orgId, orgId)),
+    ]);
+    const price = new Map(items.map((i) => [i.id, i.cents]));
+    return orders.flatMap((o) =>
+      o.lines.flatMap((l): Sale[] => {
+        const cents = l.variationId ? price.get(l.variationId) : null;
+        if (l.target?.kind !== "bottle" || cents === null || cents === undefined) return [];
+        const units = l.kind === "return" ? -l.qty : l.qty;
+        return [{ skuId: l.target.skuId, channel: "Tasting room", units, cents: Math.round(units * cents), on: o.on, invoiceId: null }];
+      }),
+    );
+  }
+}
+
+/** Query: a month's cost of goods, for the books. */
+export class D1MonthlyCosts implements MonthlyCosts {
+  constructor(private readonly db: Db) {}
+  async forMonth(orgId: string, facilityId: string, month: string) {
+    const [events, rates] = await Promise.all([new D1LedgerReader(this.db).forOrg(orgId), new D1CostRateReader(this.db).forOrg(orgId)]);
+    return monthlyCost(costBook(events, rates), facilityId, month);
   }
 }

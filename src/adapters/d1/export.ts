@@ -23,6 +23,12 @@ export const EXPORTED = {
   orders: s.salesOrder,
   "price-lists": s.priceList,
   prices: s.costRate,
+  "square-setup": s.squareSetup,
+  "square-items": s.squareItem,
+  "square-orders": s.squareOrder,
+  "tasting-room-moves": s.shelfMove,
+  "quickbooks-setup": s.qboSetup,
+  "quickbooks-entries": s.qboLink,
 } as const;
 
 /** Tables of a company that stay out, and why. */
@@ -34,6 +40,8 @@ export const LEFT_OUT: Record<string, string> = {
   admin_invite: "Proofline's own list",
   api_key: "secret",
   ai_key: "secret",
+  connection: "secret",
+  connect_state: "secret",
   oauth_code: "secret",
   oauth_token: "secret",
 };

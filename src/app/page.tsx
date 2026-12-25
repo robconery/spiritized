@@ -7,6 +7,7 @@ import { Vessel } from "@/components/app/vessel";
 import { ProductPreview } from "@/components/site/product-preview";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
+import { MAPPING } from "@/core/reports/model";
 import { wire } from "@/wiring";
 
 export function generateMetadata(): Metadata {
@@ -58,7 +59,8 @@ const STEPS = [
   },
 ] as const;
 
-const FEATURES = [
+/** The feature list. A connection is only claimed once it is open to customers. */
+const featuresWith = (open: { square: boolean; quickbooks: boolean }) => [
   {
     title: "Log work on the floor from your phone, with no signal.",
     body: "Scan a barrel to fill, regauge or dump it. Log a still run and its cuts. It saves as you type.",
@@ -73,15 +75,18 @@ const FEATURES = [
   },
   {
     title: "Know where every barrel is and how old it is.",
-    body: "Fill date, entry proof, cooperage and rack location, scanned from a QR label.",
+    body: "Fill date, entry proof, cooperage and rack location, a scan of its QR label away.",
   },
   {
-    title: "Stop retyping into QuickBooks.",
-    body: "Invoices, receipts, cost of goods and excise accruals sync, and you see the state of each one.",
+    ...(open.quickbooks
+      ? { title: "Stop retyping into QuickBooks.", body: "Invoices, receipts, cost of goods and excise accruals sync, and you see the state of each one." }
+      : { title: "Know what each case costs you.", body: "Grain, barrels, labor and packaging follow the spirit into every bottle. The QuickBooks Online connection is built and opens once Intuit approves it." }),
   },
   {
     title: "Sell from one place.",
-    body: "Distributor orders, invoices, and tasting-room sales from Square depleting your case goods.",
+    body: open.square
+      ? "Distributor orders, invoices, and tasting-room sales from Square depleting your case goods."
+      : "Distributor orders keep their bottles by lot, and delivery writes the invoice. Tasting-room sales come in as a file today; the Square connection is built and not open yet.",
   },
   {
     title: "Switch without risk.",
@@ -95,28 +100,30 @@ const FEATURES = [
     title: "Keep your data no matter what.",
     body: "Export everything any time. Twelve months of read access if you leave.",
   },
-] as const;
+];
 
 const FAQ = [
   {
     q: "Spirits are harder than beer. Will the gauging be right?",
-    a: "It uses the TTB Gauging Manual tables, keeps every input on the entry, and a compliance consultant who knows distilled spirits plants reviews the report mapping before anyone files from it. You still review and file in Pay.gov.",
+    a: MAPPING.reviewedBy
+      ? `It uses the TTB Gauging Manual tables and keeps every reading on the entry. ${MAPPING.reviewedBy} reviewed which entries go on which report line. You still review and file in Pay.gov.`
+      : "It uses the TTB Gauging Manual tables and keeps every reading on the entry. A distilled spirits compliance expert still has to review which entries go on which report line, and every report says so until that is done. Check the numbers against yours before you file in Pay.gov.",
   },
   {
     q: "I have years of barrels in a spreadsheet. Do I retype them?",
-    a: "No. The import reads your spreadsheet or your current system's export and lands each barrel with its history. You review only the rows it can't match.",
+    a: "No. The import reads your spreadsheet or your current system's export and brings in each barrel with its number, fill date and entry proof. You look at the rows it can't match, then post the rest.",
   },
   {
     q: "Do I have to switch everything at once?",
     a: "You cut over at a month boundary, after your last filed reports are reproduced. Your old system stays readable until its term ends.",
   },
   {
-    q: "You're new. What happens to my records if you stop?",
-    a: "Full export any time, 12 months of read access after cancelling, a written wind-down commitment.",
+    q: "You're new. How do I get my records out?",
+    a: "Export everything from your account page whenever you like: spreadsheets, and one file with every record as it is stored. After you cancel, you can still read and export for 12 months.",
   },
   {
     q: "Does it work in my state?",
-    a: "Federal reports are covered. State reports differ; the first templates are built for the states founding distilleries file in.",
+    a: "The federal reports are the same in every state, and those are built. State reports aren't in Proofline yet. Everything you'd need to fill one in is in the ledger and the export.",
   },
 ] as const;
 
@@ -177,6 +184,7 @@ export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const app = wire();
+  const features = featuresWith({ square: app.connectionEnv.square === "production", quickbooks: app.connectionEnv.quickbooks === "production" });
   const { appName } = app;
   const { left, total } = await app.foundingOffer();
   const founding = left > 0;
@@ -353,7 +361,7 @@ export default async function Home() {
               Stock, barrels, proof gallons, costs and tax all come from it, and you can open any number to see where it came from.
             </p>
             <ul className="mt-14 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-              {FEATURES.map((f) => (
+              {features.map((f) => (
                 <li key={f.title} className="group border-t border-line-2 pt-5 transition-colors hover:border-accent">
                   <h3 className="font-semibold text-ink">{f.title}</h3>
                   <p className="mt-2 text-[15px] leading-relaxed text-ink-2">{f.body}</p>

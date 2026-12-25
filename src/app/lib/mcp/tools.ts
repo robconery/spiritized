@@ -15,6 +15,7 @@ import { ACCOUNT_LABELS, EVENT_TYPES, InvalidEntry, balances, barrelStates, case
 import { FACILITY_KINDS, VESSEL_KINDS, type FacilityKind, type VesselKind } from "@/core/plant/model";
 import { MAPPING, packetFields } from "@/core/reports/model";
 import { CUSTOMER_KINDS, type CustomerKind, invoiceNumber, invoiceTotal, isOverdue } from "@/core/sales/model";
+import { shelfData } from "@/core/square/model/shelf";
 import { NotAllowed, ROLES, type Role, can } from "@/core/tenancy/model";
 import { barrelIdFor, facilityFor, type McpContext, skuFor, vesselFor } from "./context";
 
@@ -402,7 +403,7 @@ export const TOOLS: Tool[] = [
     run: async (c, a) => {
       const f = facilityFor(c, a.facility);
       const sku = skuFor(c, a.product);
-      await c.app.recordEntry.execute({ who: c.who, events: [removalEvent({ id: c.app.ids(), facilityId: f.id, at: happenedAt(a.at, c.now), sku, units: a.bottles, channel: a.channel, note: a.note ?? null })] });
+      await c.app.recordEntry.execute({ who: c.who, events: [removalEvent({ id: c.app.ids(), facilityId: f.id, at: happenedAt(a.at, c.now), sku, units: a.bottles, channel: a.channel, note: a.note ?? null, data: shelfData(c.plant.facilities, f.id, a.channel) })] });
       await after(c);
       return { ok: true, message: `${a.bottles} bottles of ${sku.name} removed taxpaid.` };
     },

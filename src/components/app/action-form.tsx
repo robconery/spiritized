@@ -1,12 +1,17 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { createContext, startTransition, useActionState, useContext, useEffect, useRef } from "react";
 import { useFormStatus } from "react-dom";
 import type { FormState } from "@/app/app/act";
 
 type Action = (prev: FormState, form: FormData) => Promise<FormState>;
+const Pending = createContext(false);
 
-/** A form posting to a server action, with the action's message shown under it. Resets on success unless told not to. */
+/**
+ * A form posting to a server action, with the action's message shown under it. Resets on success
+ * unless told not to. A refusal leaves what was typed: React empties a form after its action, so
+ * this one sends the action itself.
+ */
 export function ActionForm({
   action,
   children,
@@ -22,7 +27,7 @@ export function ActionForm({
   tone?: "light" | "dark";
   onDone?: () => void;
 }) {
-  const [state, run] = useActionState(action, null);
+  const [state, run, pending] = useActionState(action, null);
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (state?.ok) {
@@ -30,9 +35,15 @@ export function ActionForm({
       onDone?.();
     }
   }, [state, keep, onDone]);
+  const send = (e: React.SyntheticEvent<HTMLFormElement, SubmitEvent>) => {
+    e.preventDefault();
+    if (pending) return;
+    const form = new FormData(e.currentTarget, e.nativeEvent.submitter);
+    startTransition(() => run(form));
+  };
   return (
-    <form ref={ref} action={run} className={className}>
-      {children}
+    <form ref={ref} action={run} onSubmit={send} className={className}>
+      <Pending value={pending}>{children}</Pending>
       {state && (
         <p
           role={state.ok ? "status" : "alert"}
@@ -49,7 +60,8 @@ export function ActionForm({
 
 /** A submit button that shows it is working. */
 export function Submit({ children, className = "btn-primary", pendingText }: { children: React.ReactNode; className?: string; pendingText?: string }) {
-  const { pending } = useFormStatus();
+  const status = useFormStatus();
+  const pending = useContext(Pending) || status.pending;
   return (
     <button type="submit" disabled={pending} className={className} aria-busy={pending}>
       {pending ? (pendingText ?? "Saving…") : children}

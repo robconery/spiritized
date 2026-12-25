@@ -51,6 +51,12 @@ export default async function Floor() {
           <p className="lbl text-paper/50">Floor · {f.name}</p>
           <h1 className="mt-1 font-serif text-[36px] leading-tight font-semibold">What&apos;s where</h1>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+        {m.plant.facilities.some((x) => x.kind === "tasting_room") && (
+          <Link href="/app/connections/square/shelf" className="btn min-h-12 bg-white/10 px-5 text-paper hover:bg-white/15">
+            Tasting room
+          </Link>
+        )}
         <form action="/app/barrels" className="flex gap-2">
           <label htmlFor="find" className="sr-only">
             Find a barrel
@@ -58,6 +64,7 @@ export default async function Floor() {
           <input id="find" name="q" placeholder="Barrel number" className={`${darkField} w-40`} />
           <button className="btn min-h-12 bg-white/10 px-5 text-paper hover:bg-white/15">Find</button>
         </form>
+        </div>
       </div>
       <FloorStatus userId={m.user.id} orgId={m.org.id} renderedAt={i.now.toISOString()} />
 

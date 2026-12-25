@@ -47,7 +47,20 @@ export default function PrivacyPage() {
           <li>
             <strong>Google</strong>, only if you choose to sign in with Google.
           </li>
+          <li>
+            <strong>Square</strong> and <strong>Intuit</strong> (QuickBooks), only if you connect them. {appName} reads your sales from Square and sends
+            invoices, bills and month-end entries to QuickBooks.
+          </li>
+          <li>
+            <strong>Anthropic</strong> or <strong>OpenAI</strong>, only if you connect Claude or ChatGPT. They see what your assistant looks up.
+          </li>
         </ul>
+
+        <h2>On your phone</h2>
+        <p>
+          The floor page keeps a copy of itself, half-typed forms and unsent entries on the phone, so it works with no signal. Signing out removes the page
+          and the half-typed forms. Entries you haven&apos;t sent yet stay until you send or discard them.
+        </p>
 
         <h2>Export and retention</h2>
         <p>You can export all of your data at any time.</p>

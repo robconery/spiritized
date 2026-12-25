@@ -185,17 +185,23 @@ export function holderNames(plant: Plant): Map<string, string> {
 }
 
 /**
- * Runs every agent and returns the drafts that don't exist yet, plus the ids of
- * pending close drafts that newer work has made stale.
+ * Runs every agent and returns the drafts that don't exist yet, plus the ids of pending
+ * drafts that newer work has made stale: close drafts, and removals whose sales have moved on.
  */
 export function runAgents(i: AgentInputs): { add: Candidate[]; supersede: string[] } {
-  const known = new Set(i.drafts.map((d) => d.key));
+  // A refund can bring sales back to an earlier count, so a removal that went stale may be drafted again.
+  const known = new Set(i.drafts.filter((d) => !(d.agent === "reconciler" && d.status === "superseded")).map((d) => d.key));
   const fresh: Candidate[] = [];
   const dsps = i.plant.facilities.filter((f) => f.kind === "dsp");
   const lockedMonth = (c: Candidate) => isLocked(statusOf(i.periods, c.facilityId, c.month));
+  const staleRemovals: string[] = [];
   for (const f of dsps) {
     const month = workingMonth(i.events, i.periods, f.id, i.now);
-    fresh.push(...reconcile(i, f.id, month));
+    const now = reconcile(i, f.id, month);
+    fresh.push(...now);
+    // Each new sale makes a new draft for the whole gap. Approving an older one as well would remove the bottles twice.
+    const current = new Set(now.map((c) => c.key));
+    staleRemovals.push(...i.drafts.filter((d) => d.status === "pending" && d.agent === "reconciler" && d.facilityId === f.id && d.month === month && !current.has(d.key)).map((d) => d.id));
   }
   fresh.push(...capture(i), ...warehouse(i));
   const add = fresh.filter((c) => !known.has(c.key) && !lockedMonth(c));
@@ -209,7 +215,7 @@ export function runAgents(i: AgentInputs): { add: Candidate[]; supersede: string
     .filter((d) => d.status === "pending" && d.agent === "close")
     .filter((d) => newCloseKeys.has(`${d.facilityId}:${d.month}`) || add.some((c) => c.agent !== "close" && c.facilityId === d.facilityId && c.month <= d.month))
     .map((d) => d.id);
-  return { add, supersede };
+  return { add, supersede: [...staleRemovals, ...supersede] };
 }
 
 // ---------- what a draft shows ----------

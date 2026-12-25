@@ -11,7 +11,7 @@ import { StripeGateway } from "./adapters/stripe/stripe-gateway";
 import * as d1 from "./adapters/d1/distillery";
 import { AddSupplierBill, ApproveDraft, EditDraft, ImportPosSales, RejectDraft, RunAgents } from "./core/agents/commands";
 import { D1ImportFileWriter, D1ImportFiles, D1MigrationReader, D1MigrationWriter } from "./adapters/d1/migration";
-import { D1CostRateReader, D1CostRateWriter, D1OrderReader, D1OrderWriter, D1PriceListWriter } from "./adapters/d1/orders";
+import { D1CostRateReader, D1CostRateWriter, D1MonthlyCosts, D1OrderReader, D1OrderWriter, D1PriceListWriter, D1TillSales } from "./adapters/d1/orders";
 import { SetCostRates } from "./core/costs/commands";
 import { AssignPriceList, CancelOrder, DeliverOrder, SaveOrder, SavePriceList } from "./core/orders/commands";
 import { D1RecordsReader } from "./adapters/d1/export";
@@ -44,6 +44,22 @@ import type { ChatModel } from "./core/chat/ports";
 import { AcceptAdminInvite, ChangeSize, ExtendTrial, InviteDistillery, SetComped } from "./core/admin/commands";
 import { foundingOffer } from "./core/billing/model";
 import { ApplyStripeEvent, ConfirmCheckout, OpenBillingPortal, StartCheckout } from "./core/billing/commands";
+// ---- Square and QuickBooks connections ----
+import { CheckConnections, DisconnectAccount, FinishConnect, OpenAccess, StartConnect } from "./core/connections/commands";
+import type { Provider } from "./core/connections/model";
+import type { SignInLink, TokenDesk } from "./core/connections/ports";
+import { BookOrders, ConfirmSquare, CountShelf, MoveToShelf, PullSales, ReadSquareCatalog, TakeSquareEvent } from "./core/square/commands";
+import { ConfirmMapping, ReadChart, RetryEntry, SyncBooks } from "./core/quickbooks/commands";
+import type { MonthlyCosts } from "./core/quickbooks/ports";
+import * as cx from "./adapters/d1/connections";
+import * as sq from "./adapters/d1/square";
+import * as qb from "./adapters/d1/quickbooks";
+import { QuickBooksApi, QuickBooksOAuth } from "./adapters/quickbooks/quickbooks";
+import { verifySquareSignature } from "./adapters/square/signature";
+import { SquareApi, SquareOAuth } from "./adapters/square/square";
+import { TimerPause } from "./adapters/system/system";
+import { accessFor } from "./core/billing/model";
+// ---- end of Square and QuickBooks connections ----
 
 /** The admin emails, lower case. */
 const adminEmails = () => (secret("ADMIN_EMAILS") ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
@@ -219,7 +235,20 @@ function distillery(db: ReturnType<typeof drizzle<Record<string, never>>>, log: 
   const migrationWriter = new D1MigrationWriter(db);
   const reverse = new ReverseEntry({ log: eventLog, ledger, periods, ids, clock });
   const reads = { ledger, plant, inputs, drafts, periods, clock };
+  const agents = new RunAgents({
+    ...reads,
+    writer: draftWriter,
+    ids,
+    mailer: mailer(),
+    team,
+    log,
+    appUrl: secret("BETTER_AUTH_URL") ?? "http://localhost:5173",
+    company: async (orgId) => (await orgProfile.forOrg(orgId))?.name ?? "Your distillery",
+  });
   return {
+    // Square and QuickBooks (P-090 to P-092, P-100 to P-102)
+    ...connections(db, log, { record, agents }),
+
     // Queries
     myCompanies: companies,
     orgProfile,
@@ -295,16 +324,7 @@ function distillery(db: ReturnType<typeof drizzle<Record<string, never>>>, log: 
     chatFor: (orgId: string) => chatFor(new D1AiSecrets(db), keyBox(), orgId),
 
     // Agents
-    runAgents: new RunAgents({
-      ...reads,
-      writer: draftWriter,
-      ids,
-      mailer: mailer(),
-      team,
-      log,
-      appUrl: secret("BETTER_AUTH_URL") ?? "http://localhost:5173",
-      company: async (orgId) => (await orgProfile.forOrg(orgId))?.name ?? "Your distillery",
-    }),
+    runAgents: agents,
     approveDraft: new ApproveDraft({ ...reads, writer: draftWriter, record, periodWriter, ids }),
     rejectDraft: new RejectDraft({ drafts, writer: draftWriter, clock }),
     editDraft: new EditDraft({ ...reads, writer: draftWriter }),
@@ -318,6 +338,7 @@ function distillery(db: ReturnType<typeof drizzle<Record<string, never>>>, log: 
     // Orders, price lists and costs (D-046)
     orderReader: orders,
     costRates: new D1CostRateReader(db),
+    tillSales: new D1TillSales(db),
     saveOrder: new SaveOrder({ orders, sales, plant, ledger, writer: orderWriter, ids, clock }),
     cancelOrder: new CancelOrder({ orders, writer: orderWriter }),
     deliverOrder: new DeliverOrder({ orders, sales, plant, ledger, writer: orderWriter, invoices, record, clock }),
@@ -335,3 +356,98 @@ function distillery(db: ReturnType<typeof drizzle<Record<string, never>>>, log: 
     voidInvoice: new VoidInvoice({ invoices, sales, ledger, log: eventLog, ids, clock }),
   };
 }
+
+// ---- Square and QuickBooks connections ----
+const envOf = (v: string | undefined): "sandbox" | "production" | null => (v === "sandbox" || v === "production" ? v : null);
+
+/** Square and QuickBooks: each is off until its secrets are set, and every page says so plainly. */
+function connections(db: ReturnType<typeof drizzle<Record<string, never>>>, log: ConsoleLogger, shared: { record: RecordEntry; agents: RunAgents }) {
+  const clock = new SystemClock();
+  const ids = new RandomIds();
+  const box = keyBox();
+  const appUrl = (secret("BETTER_AUTH_URL") ?? "http://localhost:5173").replace(/\/$/, "");
+  const lookup = new cx.D1Connections(db);
+  const writer = new cx.D1ConnectionWriter(db);
+  const states = new cx.D1StateWriter(db);
+  const stateLookup = new cx.D1States(db);
+  const orgProfile = new d1.D1OrgProfile(db);
+  const ledger = new d1.D1LedgerReader(db);
+  const plant = new d1.D1PlantReader(db);
+  const periods = new d1.D1PeriodReader(db);
+  const subscriptions = new D1SubscriptionLookup(db);
+  /** Syncing is work, so it stops for a company whose plan lapsed (D-038) and catches up when it's back. */
+  const writable = async (orgId: string) => {
+    const [org, sub] = await Promise.all([orgProfile.forOrg(orgId), subscriptions.forOrg(orgId)]);
+    return org !== null && accessFor(org, sub, clock.now()).writable;
+  };
+
+  const [squareEnv, appId, appSecret] = [envOf(secret("SQUARE_ENV")), secret("SQUARE_APP_ID"), secret("SQUARE_APP_SECRET")];
+  const [qboEnv, clientId, clientSecret] = [envOf(secret("QBO_ENV")), secret("QBO_CLIENT_ID"), secret("QBO_CLIENT_SECRET")];
+  const desks: Partial<Record<Provider, { env: string; desk: TokenDesk & SignInLink }>> = {
+    ...(squareEnv && appId && appSecret ? { square: { env: squareEnv, desk: new SquareOAuth({ env: squareEnv, appId, appSecret, redirectUrl: `${appUrl}/api/square/callback` }) } } : {}),
+    ...(qboEnv && clientId && clientSecret ? { quickbooks: { env: qboEnv, desk: new QuickBooksOAuth({ clientId, clientSecret, redirectUrl: `${appUrl}/api/quickbooks/callback`, now: () => clock.now() }) } } : {}),
+  };
+  const access = new OpenAccess({ desks, lookup, writer, lease: new cx.D1RefreshLease(db), box, ids, clock, pause: new TimerPause() });
+
+  // Square
+  const squareApi = new SquareApi(squareEnv ?? "sandbox");
+  const setups = new sq.D1SquareSetup(db);
+  const setupWriter = new sq.D1SquareSetupWriter(db);
+  const booked = new sq.D1BookedOrders(db);
+  const shelfReader = new sq.D1Shelf(db);
+  const shelfWriter = new sq.D1ShelfWriter(db);
+  const catalog = new ReadSquareCatalog({ access, connections: lookup, catalog: squareApi, setups, writer: setupWriter, clock });
+  const booker = new BookOrders({ booked, book: new sq.D1OrderBook(db), shelf: shelfWriter, shelfReader, setups, plant, periods, agents: shared.agents, ids, clock });
+  const pull = new PullSales({ access, connections: lookup, sales: squareApi, setups, writer: setupWriter, booker, catalog, writable, clock });
+
+  // QuickBooks
+  const qboApi = new QuickBooksApi(qboEnv ?? "sandbox", log);
+  const books = new qb.D1BooksSetup(db);
+  const booksWriter = new qb.D1BooksSetupWriter(db);
+  const links = new qb.D1Links(db);
+  const notes = new qb.D1LinkNotes(db);
+  // The costing side replaces this Null Object with the real month's cost of goods.
+  const monthlyCosts: MonthlyCosts = new D1MonthlyCosts(db);
+  const sync = new SyncBooks({ access, connections: lookup, setups: books, links, claims: new qb.D1LinkClaims(db), notes, parties: qboApi, entries: qboApi, costs: monthlyCosts, sales: new d1.D1SalesReader(db), drafts: new d1.D1DraftReader(db), inputs: new d1.D1InputsReader(db), ledger, periods, plant, profile: orgProfile, writable, ids, clock });
+
+  return {
+    /** Which connections their secrets switch on, and against which environment. */
+    connectionEnv: { square: desks.square?.env ?? null, quickbooks: desks.quickbooks?.env ?? null },
+    connectionLookup: lookup,
+    startConnect: new StartConnect({ desks, states, secrets: new RandomSecrets(), clock }),
+    finishConnect: new FinishConnect({ desks, states, stateLookup, companies: new d1.D1MyCompanies(db), lookup, writer, box, ids, clock, log }),
+    disconnectAccount: new DisconnectAccount({ desks, lookup, writer, box, log }),
+    /** The timer's work, every five minutes. */
+    checkConnections: new CheckConnections({
+      envs: { ...(desks.square ? { square: desks.square.env } : {}), ...(desks.quickbooks ? { quickbooks: desks.quickbooks.env } : {}) },
+      lookup,
+      checks: writer,
+      jobs: { square: (orgId) => pull.execute({ orgId, by: null }), quickbooks: (orgId) => sync.execute({ orgId, by: null }) },
+      clock,
+      log,
+    }),
+
+    // Square
+    /** True when Square signed this body for our webhook address. */
+    verifySquareSignature: (body: string, header: string | null) => verifySquareSignature({ body, header, key: secret("SQUARE_WEBHOOK_SIGNATURE_KEY") ?? "", url: `${appUrl}/api/square/webhook` }),
+    squareSetup: setups,
+    squareOrders: booked,
+    readSquareCatalog: catalog,
+    confirmSquare: new ConfirmSquare({ connections: lookup, setups, writer: setupWriter, plant, booker, clock }),
+    pullSales: pull,
+    takeSquareEvent: new TakeSquareEvent({ env: squareEnv ?? "", access, connections: lookup, connectionWriter: writer, sales: squareApi, setups, booker, pull, writable }),
+    shelfReader,
+    moveToShelf: new MoveToShelf({ record: shared.record, plant, ledger }),
+    countShelf: new CountShelf({ shelf: shelfReader, writer: shelfWriter, ledger, plant, ids, clock }),
+
+    // QuickBooks
+    booksSetup: books,
+    bookLinks: links,
+    monthlyCosts,
+    readChart: new ReadChart({ access, connections: lookup, chart: qboApi, writer: booksWriter, clock }),
+    confirmMapping: new ConfirmMapping({ connections: lookup, setups: books, writer: booksWriter, clock }),
+    retryEntry: new RetryEntry({ connections: lookup, links, notes }),
+    syncBooks: sync,
+  };
+}
+// ---- end of Square and QuickBooks connections ----

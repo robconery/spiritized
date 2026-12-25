@@ -14,14 +14,14 @@ export default async function Costs({ searchParams }: { searchParams: Promise<{ 
   const m = await requirePermission("close");
   const sp = await searchParams;
   const app = wire();
-  const [events, rates, invoices, customers] = await Promise.all([app.ledgerReader.forOrg(m.org.id), app.costRates.forOrg(m.org.id), app.salesReader.invoices(m.org.id), app.salesReader.customers(m.org.id)]);
+  const [events, rates, invoices, customers, till] = await Promise.all([app.ledgerReader.forOrg(m.org.id), app.costRates.forOrg(m.org.id), app.salesReader.invoices(m.org.id), app.salesReader.customers(m.org.id), app.tillSales.forOrg(m.org.id)]);
   const { skus, batches, barrels } = m.plant;
   const month = monthOf(app.now());
   const months = [...new Set(events.map((e) => monthOf(e.happenedAt)))].sort();
   const first = months[0] ?? month;
   const from = sp.from && months.includes(sp.from) ? sp.from : `${month.slice(0, 4)}-01` > first ? `${month.slice(0, 4)}-01` : first;
   const book = costBook(events, rates);
-  const rows = margins(invoiceSales(invoices, new Map(customers.map((c) => [c.id, c.kind]))).filter((s) => s.on.slice(0, 7) >= from), book, skus);
+  const rows = margins([...invoiceSales(invoices, new Map(customers.map((c) => [c.id, c.kind]))), ...till].filter((s) => s.on.slice(0, 7) >= from), book, skus);
   const name = new Map(skus.map((s) => [s.id, s.name]));
   const facilityId = m.facility?.id ?? "";
   const cogs = [prevMonth(prevMonth(month)), prevMonth(month), month].map((x) => ({ month: x, cost: monthlyCost(book, facilityId, x) }));
@@ -69,7 +69,7 @@ export default async function Costs({ searchParams }: { searchParams: Promise<{ 
             </Table>
           </Panel>
 
-          <Panel title="Margin by product and channel" note="Invoiced bottles, less what they cost and their federal excise at the reduced rate.">
+          <Panel title="Margin by product and channel" note="Invoiced bottles, and bottles sold on Square at their listed price, less what they cost and their federal excise at the reduced rate.">
             <form className="mb-3 flex flex-wrap items-end gap-2">
               <Field label="Since">
                 <select name="from" defaultValue={from} className="field w-44">
@@ -102,7 +102,7 @@ export default async function Costs({ searchParams }: { searchParams: Promise<{ 
                 ))}
               </Table>
             ) : (
-              <p className="text-sm text-ink-2">No bottles invoiced since {monthLabel(from)}.</p>
+              <p className="text-sm text-ink-2">No bottles sold since {monthLabel(from)}.</p>
             )}
           </Panel>
 

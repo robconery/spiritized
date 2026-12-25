@@ -304,3 +304,16 @@ Append-only. Newest at the bottom.
 **Why:** Rob on Dec 25: "I'd rather add the unbuilt stuff." The home page promises distributor orders and cost of goods (P-080 to P-082, P-110).
 **Alternatives:** Reading prices off supplier invoices (units and names differ per supplier; a person still has to match them). Expensing losses in the month (hides the angels' share from the bottle price).
 **Touches:** src/core/orders/, src/core/costs/, src/adapters/d1/orders.ts, src/db/schema.ts, migrations/0011, src/app/app/orders/, src/app/app/costs/, src/app/app/setup/page.tsx, src/core/sample/model.ts, src/app/lib/mcp/tools.ts
+
+## D-047 · 2026-12-25 · feature
+**Status:** accepted
+**Decision:** Square and QuickBooks Online connections are built and live in the "Not switched on yet" state: `/app/connections`, with sign-in, matching confirmed by a person, sync every five minutes and a status for each entry. They open when Rob's developer apps exist and seven secrets are set (`docs/guides/square.md`, `docs/guides/quickbooks.md`). Sales on Square come off tasting-room stock, which is apart from the ledger because its tax is paid; a move from bond to the tasting room posts the taxpaid removal. A company that sells straight from bond gets a Reconciler draft instead. QuickBooks gets invoices, bills, and for closed months cost of goods (from D-046) and excise; payments aren't synced. Tokens are sealed with AES-GCM and refreshed in one place (`src/core/connections`). Forms across the app now keep what was typed when a save is refused.
+**Why:** Rob on Dec 25: "I'd rather add the unbuilt stuff." Neither service has a developer app yet, so nothing has run against a real account.
+**Alternatives:** Waiting for credentials before building. Syncing payments (not asked for; QuickBooks is where money arrives).
+**Touches:** src/core/{connections,square,quickbooks}/, src/adapters/{square,quickbooks}/, src/adapters/d1/{connections,square,quickbooks}.ts, src/app/app/connections/, src/app/api/{square,quickbooks}/, src/app/worker.ts, src/db/schema.ts, migrations/0012, cloudflare.config.ts, src/components/app/action-form.tsx
+
+## D-048 · 2026-12-25 · copy
+**Status:** accepted
+**Decision:** The public pages only claim what works. Square and QuickBooks are described as built and not open until the production secrets are set, and the copy switches by itself then. The expert review is described as still to come until `reviewedBy` names a person. The "written wind-down commitment" and the state report templates came off the home page, because neither exists.
+**Why:** Job from Ducks on Dec 25, "make the site true".
+**Touches:** src/app/{page,about,privacy,help}

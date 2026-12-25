@@ -281,6 +281,12 @@ export default function HelpPage() {
             </li>
           </ul>
           <p>Reconciler compares the imported sales with your case goods removals and drafts any difference.</p>
+          <h3>Square and QuickBooks</h3>
+          <p>
+            <b>Connections</b> shows whether each one is open. Once it is, the owner connects the account there and {appName} asks you to confirm which
+            Square item is which product, or which QuickBooks account takes which entry, before anything moves. Bottles in the tasting room are counted on
+            the <b>Tasting room</b> page with or without Square.
+          </p>
           <h3>Supplier invoices</h3>
           <p>
             Enter a supplier invoice by typing its lines: item, quantity, unit price. Capture turns it into a receipt draft for you to approve.

@@ -25,6 +25,15 @@ type AppEnv = {
   STRIPE_PRICE_FULL_2?: string;
   STRIPE_PRICE_FULL_3?: string;
   STRIPE_PRICE_FULL_4?: string;
+  // ---- Square and QuickBooks connections ----
+  SQUARE_ENV?: string;
+  SQUARE_APP_ID?: string;
+  SQUARE_APP_SECRET?: string;
+  SQUARE_WEBHOOK_SIGNATURE_KEY?: string;
+  QBO_ENV?: string;
+  QBO_CLIENT_ID?: string;
+  QBO_CLIENT_SECRET?: string;
+  // ---- end of Square and QuickBooks connections ----
 };
 
 export const appEnv = env as unknown as AppEnv;
