@@ -272,8 +272,9 @@ export function barrelStates(barrels: BarrelInfo[], events: LedgerEvent[], now: 
       status: aging ? "aging" : "empty",
       spirit: aging ? ((lastFill?.data?.spirit as string | undefined) ?? null) : null,
       filledAt,
-      entryProof: aging && lastFill ? lastFill.proof : null,
-      entryProofGallons: aging && lastFill ? lastFill.proofGallons : 0,
+      // An imported barrel opens with what is in it now and carries its entry gauge along.
+      entryProof: aging && lastFill ? ((lastFill.data?.entryProof as number | undefined) ?? lastFill.proof) : null,
+      entryProofGallons: aging && lastFill ? ((lastFill.data?.entryProofGallons as number | undefined) ?? lastFill.proofGallons) : 0,
       wineGallons: c?.wineGallons ?? 0,
       proofGallons: pg,
       proof: contentsProof(c),

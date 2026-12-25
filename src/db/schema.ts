@@ -347,6 +347,48 @@ export const supplierBill = sqliteTable(
   (t) => [index("bill_org_idx").on(t.orgId)],
 );
 
+/** A spreadsheet uploaded for a move from another system (D-043). The rows stay as they were in the file. */
+export const importFile = sqliteTable(
+  "import_file",
+  {
+    id: text("id").primaryKey(),
+    orgId: text("org_id").notNull().references(() => org.id, { onDelete: "cascade" }),
+    facilityId: text("facility_id").notNull(),
+    purpose: text("purpose", { enum: ["replay", "opening"] }).notNull(),
+    month: text("month").notNull(),
+    name: text("name").notNull(),
+    kind: text("kind", { enum: ["barrels", "stock", "transactions"] }).notNull(),
+    table: json<{ headers: string[]; rows: string[][] }>("rows").notNull(),
+    rowCount: integer("row_count").notNull(),
+    mapping: json<Record<string, number>>("mapping").notNull(),
+    types: json<Record<string, string>>("types").notNull(),
+    fixes: json<Record<string, unknown>>("fixes").notNull(),
+    uploadedBy: text("uploaded_by").notNull(),
+    uploadedAt: ts("uploaded_at").notNull(),
+    postedAt: ts("posted_at"),
+    postedBy: text("posted_by"),
+  },
+  (t) => [index("import_file_org_idx").on(t.orgId, t.facilityId)],
+);
+
+/** One facility's move from its old system: the reports it filed last, the causes of differences, and the switch (D-043). */
+export const migration = sqliteTable(
+  "migration",
+  {
+    orgId: text("org_id").notNull().references(() => org.id, { onDelete: "cascade" }),
+    facilityId: text("facility_id").notNull(),
+    oldSystem: text("old_system").notNull(),
+    filedMonth: text("filed_month").notNull(),
+    filed: json<Record<string, number>>("filed").notNull(),
+    causes: json<Record<string, string>>("causes").notNull(),
+    oldReadOnlyAt: ts("old_read_only_at"),
+    oldReadOnlyBy: text("old_read_only_by"),
+    switchedAt: ts("switched_at"),
+    switchedBy: text("switched_by"),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.facilityId] })],
+);
+
 /** Someone the company invoices: a distributor, a retailer, a restaurant. */
 export const customer = sqliteTable(
   "customer",

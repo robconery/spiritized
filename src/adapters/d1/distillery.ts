@@ -177,7 +177,7 @@ export class D1PlantWriter implements PlantWriter {
   }
   async addBarrels(b: Barrel[]) {
     const now = new Date();
-    if (b.length) await this.db.batch(chunks(b, 8).map((rows) => this.db.insert(t.barrel).values(rows.map((x) => ({ ...x, createdAt: now })))) as [never, ...never[]]);
+    if (b.length) await this.db.batch(chunks(b, 8).map((rows) => this.db.insert(t.barrel).values(rows.map((x) => ({ ...x, createdAt: now }))).onConflictDoNothing()) as [never, ...never[]]);
   }
 }
 

@@ -10,6 +10,9 @@ import { R2FileWriter, R2PublicFiles } from "./adapters/r2/files";
 import { StripeGateway } from "./adapters/stripe/stripe-gateway";
 import * as d1 from "./adapters/d1/distillery";
 import { AddSupplierBill, ApproveDraft, EditDraft, ImportPosSales, RejectDraft, RunAgents } from "./core/agents/commands";
+import { D1ImportFileWriter, D1ImportFiles, D1MigrationReader, D1MigrationWriter } from "./adapters/d1/migration";
+import { SpreadsheetReader } from "./adapters/system/spreadsheet";
+import { FinishSwitch, FixImportRow, MapImport, MarkOldReadOnly, PostImport, RemoveImport, SaveFiled, StartMigration, UndoImport, UploadImport } from "./core/migration/commands";
 import { CloseMonth, MarkFiled } from "./core/close/commands";
 import { RecordEntry, ReverseEntry } from "./core/floor/commands";
 import { AddBarrels, AddFacility, AddSku, AddVessel, MoveBarrel, StartMash } from "./core/plant/commands";
@@ -200,6 +203,11 @@ function distillery(db: ReturnType<typeof drizzle<Record<string, never>>>, log: 
   const companyWriter = new d1.D1CompanyWriter(db);
   const invoices = new d1.D1InvoiceWriter(db);
   const record = new RecordEntry({ log: eventLog, periods, plant, clock });
+  const importFiles = new D1ImportFiles(db);
+  const importWriter = new D1ImportFileWriter(db);
+  const migrations = new D1MigrationReader(db);
+  const migrationWriter = new D1MigrationWriter(db);
+  const reverse = new ReverseEntry({ log: eventLog, ledger, periods, ids, clock });
   const reads = { ledger, plant, inputs, drafts, periods, clock };
   return {
     // Queries
@@ -247,7 +255,21 @@ function distillery(db: ReturnType<typeof drizzle<Record<string, never>>>, log: 
     // Ledger
     ids: () => ids.next(),
     recordEntry: record,
-    reverseEntry: new ReverseEntry({ log: eventLog, ledger, periods, ids, clock }),
+    reverseEntry: reverse,
+
+    // Moving from another system (D-043)
+    importFiles,
+    migrationReader: migrations,
+    startMigration: new StartMigration({ migrations, writer: migrationWriter, plant, clock }),
+    uploadImport: new UploadImport({ sheets: new SpreadsheetReader(), files: importWriter, migrations, ids, clock }),
+    mapImport: new MapImport({ files: importFiles, writer: importWriter }),
+    fixImportRow: new FixImportRow({ files: importFiles, writer: importWriter }),
+    removeImport: new RemoveImport({ files: importFiles, writer: importWriter }),
+    postImport: new PostImport({ files: importFiles, writer: importWriter, ledger, plant, plantWriter, record, clock }),
+    undoImport: new UndoImport({ files: importFiles, writer: importWriter, ledger, reverse, ids, clock }),
+    saveFiled: new SaveFiled({ migrations, writer: migrationWriter }),
+    markOldReadOnly: new MarkOldReadOnly({ migrations, writer: migrationWriter, clock }),
+    finishSwitch: new FinishSwitch({ migrations, writer: migrationWriter, files: importFiles, ledger, plant, clock }),
 
     // Ask's AI accounts, one per company (D-028)
     aiConnections: new D1AiConnections(db),
