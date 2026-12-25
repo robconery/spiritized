@@ -49,4 +49,31 @@ describe("given the sample distillery", () => {
       expect(agents).toEqual(["close"]);
     });
   });
+
+  describe("when more bottles sell before a removal is approved", () => {
+    let first: Draft;
+    let i: AgentInputs;
+    let again: ReturnType<typeof runAgents>;
+    beforeEach(() => {
+      i = inputs(c);
+      const found = runAgents(i).add.find((d) => d.agent === "reconciler");
+      if (!found) throw new Error("the sample has a removal to draft");
+      first = { ...found, id: "d1", orgId: c.org.id, status: "pending", editedBy: null, decidedBy: null, decidedAt: null, reason: null, createdAt: now };
+      const sale = i.pos.find((p) => p.skuId === found.params.skuId && p.soldOn.startsWith(found.month));
+      if (!sale) throw new Error("the sample has the sale behind it");
+      again = runAgents({ ...i, pos: [...i.pos, { ...sale, id: "p9", units: 2 }], drafts: [first] });
+    });
+
+    it("then the older removal is dropped, so the same bottles can't be removed twice", () => {
+      expect(again.supersede).toContain("d1");
+    });
+
+    it("then one removal for the whole gap takes its place", () => {
+      expect(again.add.filter((d) => d.agent === "reconciler")).toHaveLength(1);
+    });
+
+    it("then a refund back to the first count drafts the first removal again", () => {
+      expect(runAgents({ ...i, drafts: [{ ...first, status: "superseded" }] }).add.map((d) => d.key)).toContain(first.key);
+    });
+  });
 });

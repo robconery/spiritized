@@ -189,7 +189,8 @@ export function holderNames(plant: Plant): Map<string, string> {
  * drafts that newer work has made stale: close drafts, and removals whose sales have moved on.
  */
 export function runAgents(i: AgentInputs): { add: Candidate[]; supersede: string[] } {
-  const known = new Set(i.drafts.map((d) => d.key));
+  // A refund can bring sales back to an earlier count, so a removal that went stale may be drafted again.
+  const known = new Set(i.drafts.filter((d) => !(d.agent === "reconciler" && d.status === "superseded")).map((d) => d.key));
   const fresh: Candidate[] = [];
   const dsps = i.plant.facilities.filter((f) => f.kind === "dsp");
   const lockedMonth = (c: Candidate) => isLocked(statusOf(i.periods, c.facilityId, c.month));
