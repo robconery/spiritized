@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AiBanner, Guide } from "@/components/app/guide";
 import { AppNav, type NavItem } from "@/components/app/nav";
+import { DeviceGuard } from "@/components/app/outbox/device-guard";
 import { ReadOnlyBanner, TrialChip } from "@/components/app/plan-banner";
 import { TRIAL_DAYS } from "@/core/billing/model";
 import { Switcher } from "@/components/app/switcher";
@@ -42,6 +43,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   ];
   return (
     <div className="min-h-dvh pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">
+      <DeviceGuard userId={m.user.id} orgId={m.org.id} />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">
         Skip to content
       </a>

@@ -122,7 +122,7 @@ export function stillRunEvents(i: { ids: Ids; facilityId: string; at: Date; batc
 }
 
 /** Fill barrels from a receiver: production to storage. Each barrel gets the same wine gallons. */
-export function fillEvents(i: { ids: Ids; facilityId: string; at: Date; barrels: BarrelState[]; fromVesselId: string; wineGallonsEach: number; proof: number; spirit: string }): NewEvent[] {
+export function fillEvents(i: { ids: Ids; facilityId: string; at: Date; barrels: BarrelState[]; fromVesselId: string; wineGallonsEach: number; proof: number; spirit: string; cooperage?: "new" | "used" | null }): NewEvent[] {
   if (!i.barrels.length) throw new InvalidEntry("Pick at least one empty barrel.");
   checkGauge(i.wineGallonsEach, i.proof);
   for (const b of i.barrels) {
@@ -140,7 +140,7 @@ export function fillEvents(i: { ids: Ids; facilityId: string; at: Date; barrels:
     wineGallons: i.wineGallonsEach,
     proof: i.proof,
     proofGallons: proofGallons(i.wineGallonsEach, i.proof),
-    data: { spirit: i.spirit.trim(), barrelNumber: b.number },
+    data: { spirit: i.spirit.trim(), barrelNumber: b.number, ...(i.cooperage ? { cooperage: i.cooperage } : {}) },
   }));
 }
 

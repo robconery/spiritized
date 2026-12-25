@@ -59,7 +59,7 @@ Needs: the friend's site details. Status: todo
 ## Sprint 4: Floor app and gauging
 Goal: the distiller logs a mash, a still run and gauges on a phone, offline. → F3 (device), F4, F5
 Needs: a source for the TTB Gauging Manual tables. Status: todo
-- [ ] P-030 · Installable floor app shell with local store and outbox · doing (floor works on a phone; no offline store yet)
+- [x] P-030 · Installable floor app shell with local store and outbox · done (D-045; not yet tried on a real iPhone or Android)
   - Given airplane mode, when 500 events are entered, then each shows at once and all sync within 10 seconds of reconnecting.
 - [x] P-031 · Gauging tables as dated data; proof gallon calculation · done
   - Given wine gallons, observed proof and temperature, when gauged, then proof gallons match the table's golden cases.

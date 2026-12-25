@@ -3,12 +3,28 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import type { Actor } from "@/core/floor/commands";
 import { accessFor } from "@/core/billing/model";
-import { type Permission, allowed } from "@/core/tenancy/model";
+import { type Org, type Permission, type Role, allowed } from "@/core/tenancy/model";
 import { wire } from "@/wiring";
 import { requireUser } from "./session";
 
 export const COMPANY_COOKIE = "sp_company";
 export const FACILITY_COOKIE = "sp_facility";
+
+type Person = Awaited<ReturnType<typeof requireUser>>;
+
+/** Someone acting in one of their companies: their role there, and what the company's plan allows. */
+async function actorIn(user: Person, c: { org: Org; role: Role }) {
+  // What this company may do: read-only without an active trial or plan (D-038).
+  const access = accessFor(c.org, await wire().subscriptionFor(c.org.id), new Date());
+  const who: Actor = { orgId: c.org.id, userId: user.id, name: user.name?.trim() || user.email.split("@")[0], role: c.role, readOnly: !access.writable };
+  return { access, who };
+}
+
+/** The signed-in person as an actor in a company they name, or null when they don't belong to it. */
+export async function memberOf(user: Person, orgId: string): Promise<Actor | null> {
+  const mine = (await wire().myCompanies.forUser(user.id)).find((c) => c.org.id === orgId);
+  return mine ? (await actorIn(user, mine)).who : null;
+}
 
 /**
  * The signed-in person, the company they are working in and their role there.
@@ -27,12 +43,9 @@ export const requireMember = cache(async () => {
   const jar = await cookies();
   const wanted = jar.get(COMPANY_COOKIE)?.value;
   const current = companies.find((c) => c.org.id === wanted) ?? companies.find((c) => !c.org.sample) ?? companies[0];
-  const [plant, sub] = await Promise.all([app.plantReader.forOrg(current.org.id), app.subscriptionFor(current.org.id)]);
-  // What this company may do: read-only without an active trial or plan (D-038).
-  const access = accessFor(current.org, sub, new Date());
+  const [plant, { access, who }] = await Promise.all([app.plantReader.forOrg(current.org.id), actorIn(user, current)]);
   const wantedFacility = jar.get(FACILITY_COOKIE)?.value;
   const facility = plant.facilities.find((f) => f.id === wantedFacility && f.kind === "dsp") ?? plant.facilities.find((f) => f.kind === "dsp") ?? plant.facilities[0];
-  const who: Actor = { orgId: current.org.id, userId: user.id, name: user.name?.trim() || user.email.split("@")[0], role: current.role, readOnly: !access.writable };
   return { user, org: current.org, role: current.role, companies, plant, facility, who, access, can: (p: Permission) => allowed(who, p) };
 });
 

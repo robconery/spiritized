@@ -146,7 +146,8 @@ function stop(row: PlanRow, state: "conflict" | "unmatched", reason: string) {
   row.barrel = null;
 }
 
-const openingAt = (month: string) => new Date(`${month}-01T00:00:00.000Z`);
+/** The start of the first of the month, by the clock in Hawaii: early morning on the same day in every US time zone. */
+const openingAt = (month: string) => new Date(`${month}-01T10:00:00.000Z`);
 
 function planBarrel(row: PlanRow, read: Reader, file: FileToPlan, ctx: PlanContext) {
   const number = read.text("number").toUpperCase();
@@ -168,7 +169,7 @@ function planBarrel(row: PlanRow, read: Reader, file: FileToPlan, ctx: PlanConte
     else if (now.wineGallons > size * 1.05) stop(row, "conflict", `${now.wineGallons} gallons won't fit in a ${size} gallon barrel.`);
     if (!spirit) stop(row, "unmatched", "No spirit. TTB reports it by kind.");
     if (!filled) stop(row, "unmatched", read.text("filledOn") ? `Can't read the fill date "${read.text("filledOn")}".` : "No fill date, so its age can't be worked out.");
-    else if (filled > openingAt(ctx.month)) stop(row, "conflict", `It was filled on ${filled.toISOString().slice(0, 10)}, after the date these balances are for.`);
+    else if (filled >= openingAt(ctx.month)) stop(row, "conflict", `It was filled on ${filled.toISOString().slice(0, 10)}, after the date these balances are for.`);
   }
   if (row.state !== "ready") return;
   const id = existing?.id ?? `b_${file.id}_${row.n}`;

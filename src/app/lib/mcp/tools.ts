@@ -7,6 +7,8 @@ import { z } from "zod";
 import { describe, holderNames, workingMonth } from "@/core/agents/model";
 import { closeBlockers, closedReports, statusOf } from "@/core/close/model";
 import { bottleEvents, dumpEvents, fillEvents, gaugeEvent, happenedAt, historyOf, lossEvent, readingEvent, removalEvent, stillRunEvents, toProcessingEvent, vesselStatuses } from "@/core/floor/model";
+import { withReadings } from "@/core/floor/model/entries";
+import { gauge } from "@/core/gauging/model";
 import { ACCOUNT_LABELS, EVENT_TYPES, InvalidEntry, balances, barrelStates, caseGoods, casesHolder, dueDate, holderContents, label, monthOf, reversedIds, round2, type LedgerEvent } from "@/core/ledger/model";
 import { FACILITY_KINDS, VESSEL_KINDS, type FacilityKind, type VesselKind } from "@/core/plant/model";
 import { MAPPING, packetFields } from "@/core/reports/model";
@@ -28,6 +30,7 @@ const month = z.string().regex(/^\d{4}-\d{2}$/).describe("A month as YYYY-MM");
 const facility = z.string().optional().describe("Facility id or name. Defaults to the distillery.");
 const when = z.string().optional().describe("When it happened, ISO date or date-time. Defaults to now.");
 const gallons = z.number().positive();
+const tempF = z.number().min(1).max(100).optional().describe("Temperature when gauged, in °F. Give it with the uncorrected hydrometer proof and measured gallons, and both are corrected to 60°F with the TTB tables. Leave it out when the numbers are already corrected.");
 
 const tool = <S extends z.ZodObject>(t: { name: string; title: string; description: string; input: S; readOnly?: boolean; run: (c: McpContext, a: z.infer<S>) => Promise<unknown> }): Tool => t as unknown as Tool;
 
@@ -295,16 +298,22 @@ export const TOOLS: Tool[] = [
       fromVessel: z.string().optional().describe("The fermenter whose batch was distilled"),
       still: z.string().optional(),
       spirit: z.string().optional(),
-      cuts: z.array(z.object({ cut: z.enum(["heads", "hearts", "tails"]), wineGallons: z.number().nonnegative(), proof: z.number().nonnegative(), receiver: z.string() })).min(1),
+      cuts: z.array(z.object({ cut: z.enum(["heads", "hearts", "tails"]), wineGallons: z.number().nonnegative(), proof: z.number().nonnegative(), tempF, receiver: z.string() })).min(1),
       at: when,
     }),
     run: async (c, a) => {
       const batch = a.fromVessel ? c.plant.batches.find((b) => b.vesselId === vesselFor(c, a.fromVessel ?? "").id) : undefined;
       const still = a.still ? vesselFor(c, a.still) : undefined;
       const receivers = a.cuts.map((x) => vesselFor(c, x.receiver));
+      if (!a.cuts.some((x) => x.wineGallons > 0)) throw new InvalidEntry("Record at least one cut with its wine gallons and proof.");
+      const run = { ids: c.app.ids, facilityId: receivers[0].facilityId, at: happenedAt(a.at, c.now), batchId: batch?.id ?? null, stillId: still?.id ?? null, spirit: batch?.spirit ?? a.spirit ?? "Spirit" };
       await c.app.recordEntry.execute({
         who: c.who,
-        events: stillRunEvents({ ids: c.app.ids, facilityId: receivers[0].facilityId, at: happenedAt(a.at, c.now), batchId: batch?.id ?? null, stillId: still?.id ?? null, spirit: batch?.spirit ?? a.spirit ?? "Spirit", cuts: a.cuts.map((x, n) => ({ cut: x.cut, wineGallons: x.wineGallons, proof: x.proof, receiverId: receivers[n].id })) }),
+        events: a.cuts.flatMap((x, n) => {
+          if (!x.wineGallons) return [];
+          const g = gauge({ gallons: x.wineGallons, proof: x.proof, tempF: x.tempF ?? null });
+          return withReadings(stillRunEvents({ ...run, cuts: [{ cut: x.cut, wineGallons: g.wineGallons, proof: g.proof, receiverId: receivers[n].id }] }), g);
+        }),
       });
       await after(c);
       return { ok: true, message: "Still run recorded." };
@@ -314,12 +323,13 @@ export const TOOLS: Tool[] = [
     name: "fill_barrels",
     title: "Fill barrels",
     description: "Fills empty barrels from a receiver or tank, moving spirit from production to storage. Same wine gallons and proof in each.",
-    input: z.object({ fromVessel: z.string(), barrels: z.array(z.string()).min(1).describe("Barrel ids or numbers"), wineGallonsEach: gallons, proof: z.number().positive(), spirit: z.string(), at: when }),
+    input: z.object({ fromVessel: z.string(), barrels: z.array(z.string()).min(1).describe("Barrel ids or numbers"), wineGallonsEach: gallons, proof: z.number().positive(), tempF, cooperage: z.enum(["new", "used"]).optional().describe("New or used cooperage, for 5110.40 Part III. Left out: new unless the barrel held spirits here before."), spirit: z.string(), at: when }),
     run: async (c, a) => {
       const from = vesselFor(c, a.fromVessel);
       const ids = new Set(a.barrels.map((b) => barrelIdFor(c, b)));
       const states = barrelStates(c.plant.barrels, await events(c), c.now).filter((b) => ids.has(b.id));
-      await c.app.recordEntry.execute({ who: c.who, events: fillEvents({ ids: c.app.ids, facilityId: from.facilityId, at: happenedAt(a.at, c.now), barrels: states, fromVesselId: from.id, wineGallonsEach: a.wineGallonsEach, proof: a.proof, spirit: a.spirit }) });
+      const g = gauge({ gallons: a.wineGallonsEach, proof: a.proof, tempF: a.tempF ?? null });
+      await c.app.recordEntry.execute({ who: c.who, events: withReadings(fillEvents({ ids: c.app.ids, facilityId: from.facilityId, at: happenedAt(a.at, c.now), barrels: states, fromVesselId: from.id, wineGallonsEach: g.wineGallons, proof: g.proof, spirit: a.spirit, cooperage: a.cooperage ?? null }), g) });
       await after(c);
       return { ok: true, message: `Filled ${states.length} barrel${states.length === 1 ? "" : "s"}.` };
     },
@@ -328,12 +338,13 @@ export const TOOLS: Tool[] = [
     name: "regauge_barrel",
     title: "Regauge a barrel",
     description: "Logs a new gauge of an aging barrel. The Warehouse agent drafts the loss or gain for the back office to approve.",
-    input: z.object({ barrel: z.string(), wineGallons: gallons, proof: z.number().positive(), at: when }),
+    input: z.object({ barrel: z.string(), wineGallons: gallons, proof: z.number().positive(), tempF, at: when }),
     run: async (c, a) => {
       const id = barrelIdFor(c, a.barrel);
       const b = barrelStates(c.plant.barrels, await events(c), c.now).find((x) => x.id === id);
       if (!b) throw new InvalidEntry("No such barrel.");
-      await c.app.recordEntry.execute({ who: c.who, events: [gaugeEvent({ id: c.app.ids(), facilityId: b.facilityId, at: happenedAt(a.at, c.now), barrel: b, wineGallons: a.wineGallons, proof: a.proof })] });
+      const g = gauge({ gallons: a.wineGallons, proof: a.proof, tempF: a.tempF ?? null });
+      await c.app.recordEntry.execute({ who: c.who, events: withReadings([gaugeEvent({ id: c.app.ids(), facilityId: b.facilityId, at: happenedAt(a.at, c.now), barrel: b, wineGallons: g.wineGallons, proof: g.proof })], g) });
       await after(c);
       return { ok: true, message: `Regauge of ${b.number} logged. The Warehouse agent drafted the difference.` };
     },
@@ -342,13 +353,14 @@ export const TOOLS: Tool[] = [
     name: "dump_barrel",
     title: "Dump a barrel",
     description: "Dumps a barrel into a tank, moving it from storage to processing. Give the dump gauge if it was measured.",
-    input: z.object({ barrel: z.string(), intoVessel: z.string(), wineGallons: z.number().positive().optional(), proof: z.number().positive().optional(), at: when }),
+    input: z.object({ barrel: z.string(), intoVessel: z.string(), wineGallons: z.number().positive().optional(), proof: z.number().positive().optional(), tempF, at: when }),
     run: async (c, a) => {
       const id = barrelIdFor(c, a.barrel);
       const b = barrelStates(c.plant.barrels, await events(c), c.now).find((x) => x.id === id);
       if (!b) throw new InvalidEntry("No such barrel.");
       const into = vesselFor(c, a.intoVessel);
-      await c.app.recordEntry.execute({ who: c.who, events: dumpEvents({ ids: c.app.ids, facilityId: b.facilityId, at: happenedAt(a.at, c.now), barrel: b, intoVesselId: into.id, gauge: a.wineGallons && a.proof ? { wineGallons: a.wineGallons, proof: a.proof } : null }) });
+      const g = a.wineGallons && a.proof ? gauge({ gallons: a.wineGallons, proof: a.proof, tempF: a.tempF ?? null }) : null;
+      await c.app.recordEntry.execute({ who: c.who, events: withReadings(dumpEvents({ ids: c.app.ids, facilityId: b.facilityId, at: happenedAt(a.at, c.now), barrel: b, intoVesselId: into.id, gauge: g }), g) });
       await after(c);
       return { ok: true, message: `${b.number} dumped into ${into.name}.` };
     },
@@ -357,11 +369,12 @@ export const TOOLS: Tool[] = [
     name: "move_to_processing",
     title: "Move spirit to processing",
     description: "Moves unaged spirit from a receiver to a processing tank (production to processing).",
-    input: z.object({ fromVessel: z.string(), intoVessel: z.string(), wineGallons: gallons, proof: z.number().positive(), at: when }),
+    input: z.object({ fromVessel: z.string(), intoVessel: z.string(), wineGallons: gallons, proof: z.number().positive(), tempF, at: when }),
     run: async (c, a) => {
       const from = vesselFor(c, a.fromVessel);
       const into = vesselFor(c, a.intoVessel);
-      await c.app.recordEntry.execute({ who: c.who, events: [toProcessingEvent({ id: c.app.ids(), facilityId: from.facilityId, at: happenedAt(a.at, c.now), fromVesselId: from.id, intoVesselId: into.id, wineGallons: a.wineGallons, proof: a.proof })] });
+      const g = gauge({ gallons: a.wineGallons, proof: a.proof, tempF: a.tempF ?? null });
+      await c.app.recordEntry.execute({ who: c.who, events: withReadings([toProcessingEvent({ id: c.app.ids(), facilityId: from.facilityId, at: happenedAt(a.at, c.now), fromVesselId: from.id, intoVesselId: into.id, wineGallons: g.wineGallons, proof: g.proof })], g) });
       await after(c);
       return { ok: true, message: `Moved to ${into.name}.` };
     },

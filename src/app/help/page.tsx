@@ -158,6 +158,17 @@ export default function HelpPage() {
               <strong>Taxpaid removals</strong>: what left bond with tax paid, for the excise return.
             </li>
           </ul>
+          <h3>Without a signal</h3>
+          <p>
+            Open the floor once with a connection and it stays on that phone. After that you can open it and log work with no signal. Each entry says it is
+            waiting and sends when the phone is back online. What you type is kept too, so a dead battery doesn&apos;t cost you a half-filled form. If an
+            entry can&apos;t be posted, for example because the month was closed meanwhile, it stays on the phone with the reason.
+          </p>
+          <h3>Gauging</h3>
+          <p>
+            Type the gallons, the hydrometer proof and the temperature as you read them. {appName} corrects the proof and the volume to 60°F with Tables 1
+            and 7 of the TTB Gauging Manual and keeps your readings on the entry. If you already corrected them yourself, leave the temperature empty.
+          </p>
           <h3>Proof gallons</h3>
           <p>Every entry works out its proof gallons the same way, and keeps the inputs on the entry:</p>
           <p>

@@ -17,6 +17,7 @@ import { zip } from "./adapters/system/zip";
 import { FinishSwitch, FixImportRow, MapImport, MarkOldReadOnly, PostImport, RemoveImport, SaveFiled, StartMigration, UndoImport, UploadImport } from "./core/migration/commands";
 import { CloseMonth, MarkFiled } from "./core/close/commands";
 import { RecordEntry, ReverseEntry } from "./core/floor/commands";
+import { PostFloorEntries } from "./core/floor/commands/post-entries";
 import { AddBarrels, AddFacility, AddSku, AddVessel, MoveBarrel, StartMash } from "./core/plant/commands";
 import { SeedSample } from "./core/sample/commands";
 import { AddCustomer, ChangeCustomer, IssueInvoice, MarkInvoicePaid, SaveInvoice, VoidInvoice } from "./core/sales/commands";
@@ -198,6 +199,7 @@ function distillery(db: ReturnType<typeof drizzle<Record<string, never>>>, log: 
   const eventLog = new d1.D1EventLog(db);
   const plantWriter = new d1.D1PlantWriter(db);
   const catalog = new d1.D1CatalogWriter(db);
+  const batches = new d1.D1BatchLog(db);
   const draftWriter = new d1.D1DraftWriter(db);
   const inputsWriter = new d1.D1InputsWriter(db);
   const periodWriter = new d1.D1PeriodWriter(db);
@@ -250,7 +252,7 @@ function distillery(db: ReturnType<typeof drizzle<Record<string, never>>>, log: 
     addFacility: new AddFacility({ plant: plantWriter, ids, clock }),
     addVessel: new AddVessel({ plant: plantWriter, reader: plant, ids }),
     addBarrels: new AddBarrels({ plant: plantWriter, reader: plant, ids }),
-    startMash: new StartMash({ catalog, log: eventLog, reader: plant, ids, clock }),
+    startMash: new StartMash({ batches, log: eventLog, reader: plant, periods, ids, clock }),
     addSku: new AddSku({ catalog, reader: plant, ids }),
     moveBarrel: new MoveBarrel({ catalog }),
 
@@ -274,6 +276,9 @@ function distillery(db: ReturnType<typeof drizzle<Record<string, never>>>, log: 
     saveFiled: new SaveFiled({ migrations, writer: migrationWriter }),
     markOldReadOnly: new MarkOldReadOnly({ migrations, writer: migrationWriter, clock }),
     finishSwitch: new FinishSwitch({ migrations, writer: migrationWriter, files: importFiles, ledger, plant, clock }),
+
+    /** Floor forms, sent by the phone's outbox (P-030). */
+    postFloorEntries: new PostFloorEntries({ log: eventLog, batches, ledger, periods, plant, clock, logger: log }),
 
     // Ask's AI accounts, one per company (D-028)
     aiConnections: new D1AiConnections(db),

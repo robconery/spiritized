@@ -1,8 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useRef, useState } from "react";
 import { authClient } from "../lib/auth-client";
+import { unsentFor } from "../lib/device/outbox";
+import { forgetDevice, wipeDevice } from "../lib/device/pages";
 import { deleteAccountAction, renameAction, type FormState } from "./actions";
 
 function Message({ state }: { state: FormState }) {
@@ -102,17 +105,44 @@ export function NameForm({ name }: { name: string }) {
   );
 }
 
-export function SignOutButton() {
+/** Signs out, and clears the floor from this phone. Entries that haven't been sent are never thrown away, so it says so first. */
+export function SignOutButton({ userId }: { userId: string }) {
+  const [unsent, setUnsent] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const leave = async () => {
+    setBusy(true);
+    await authClient.signOut();
+    await forgetDevice();
+    window.location.assign("/");
+  };
+  if (unsent)
+    return (
+      <div role="group" aria-label="Sign out" className="space-y-3">
+        <p role="alert" className="text-sm text-ink-2">
+          {unsent === 1 ? "One floor entry hasn't" : `${unsent} floor entries haven't`} been sent. Open the floor to send {unsent === 1 ? "it" : "them"} first. If you sign out now, {unsent === 1 ? "it stays" : "they stay"} on this phone until you sign in here again.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/app/floor" className="btn-secondary">
+            Open the floor
+          </Link>
+          <button type="button" disabled={busy} className="btn-ghost" onClick={() => void leave()}>
+            {busy ? "Signing out…" : "Sign out anyway"}
+          </button>
+        </div>
+      </div>
+    );
   return (
     <button
       type="button"
+      disabled={busy}
       className="btn-secondary"
       onClick={async () => {
-        await authClient.signOut();
-        window.location.assign("/");
+        const n = await unsentFor(userId);
+        if (n) setUnsent(n);
+        else await leave();
       }}
     >
-      Sign out
+      {busy ? "Signing out…" : "Sign out"}
     </button>
   );
 }
@@ -120,7 +150,13 @@ export function SignOutButton() {
 export function DeleteAccountForm({ paying }: { paying: boolean }) {
   const [state, action, pending] = useActionState(deleteAccountAction, null);
   return (
-    <form action={action} className="space-y-3">
+    <form
+      action={action}
+      className="space-y-3"
+      onSubmit={(e) => {
+        if (String(new FormData(e.currentTarget).get("confirm")).trim().toLowerCase() === "delete") void wipeDevice();
+      }}
+    >
       <p className="text-sm text-ink-2">
         This removes your account and everything in it. {paying ? "Your subscription is cancelled at once. " : ""}It can&apos;t be undone.
       </p>

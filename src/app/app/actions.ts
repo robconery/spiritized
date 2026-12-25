@@ -3,8 +3,7 @@
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { bottleEvents, dumpEvents, fillEvents, gaugeEvent, happenedAt, lossEvent, readingEvent, removalEvent, stillRunEvents, toProcessingEvent, type Cut } from "@/core/floor/model";
-import { InvalidEntry, barrelStates, holderContents } from "@/core/ledger/model";
+import { InvalidEntry } from "@/core/ledger/model";
 import type { FacilityKind, VesselKind } from "@/core/plant/model";
 import type { CustomerKind, InvoiceLine } from "@/core/sales/model";
 import type { Role } from "@/core/tenancy/model";
@@ -20,13 +19,6 @@ const YEAR = 60 * 60 * 24 * 365;
 async function afterWrite(orgId: string) {
   await wire().runAgents.execute({ orgId });
   revalidatePath("/app", "layout");
-}
-
-async function context() {
-  const m = await requireMember();
-  const app = wire();
-  const events = await app.ledgerReader.forOrg(m.org.id);
-  return { m, app, events, now: app.now() };
 }
 
 function facilityOf(m: Awaited<ReturnType<typeof requireMember>>, form: FormData) {
@@ -155,155 +147,7 @@ export async function moveBarrelAction(_p: FormState, form: FormData): Promise<F
 
 // ---------------- the floor ----------------
 
-export async function startMashAction(_p: FormState, form: FormData): Promise<FormState> {
-  const { m, app, now } = await context();
-  const res = await act(
-    () =>
-      app.startMash.execute({
-        who: m.who,
-        facilityId: facilityOf(m, form),
-        vesselId: str(form, "vesselId"),
-        spirit: str(form, "spirit"),
-        recipe: optStr(form, "recipe"),
-        gallons: numOf(form, "gallons"),
-        gravity: optNum(form, "gravity"),
-        at: happenedAt(optStr(form, "at"), now),
-      }),
-    "Mash started.",
-  );
-  if (res?.ok) await afterWrite(m.org.id);
-  return res;
-}
-
-export async function readingAction(_p: FormState, form: FormData): Promise<FormState> {
-  const { m, app, now } = await context();
-  const res = await act(async () => {
-    const vesselId = str(form, "vesselId");
-    const batch = m.plant.batches.find((b) => b.vesselId === vesselId);
-    await app.recordEntry.execute({
-      who: m.who,
-      events: [
-        readingEvent({ id: app.ids(), facilityId: facilityOf(m, form), at: happenedAt(optStr(form, "at"), now), vesselId, batchId: str(form, "batchId") || batch?.id || null, gravity: optNum(form, "gravity"), tempF: optNum(form, "temp"), abv: optNum(form, "abv"), ph: optNum(form, "ph"), note: optStr(form, "note") }),
-      ],
-    });
-  }, "Reading logged.");
-  if (res?.ok) revalidatePath("/app", "layout");
-  return res;
-}
-
-export async function stillRunAction(_p: FormState, form: FormData): Promise<FormState> {
-  const { m, app, now } = await context();
-  const res = await act(async () => {
-    const cuts: Cut[] = (["heads", "hearts", "tails"] as const).map((cut) => ({ cut, wineGallons: numOf(form, `${cut}_wg`) || 0, proof: numOf(form, `${cut}_proof`) || 0, receiverId: str(form, `${cut}_to`) }));
-    const batchId = optStr(form, "batchId");
-    const batch = m.plant.batches.find((b) => b.id === batchId);
-    await app.recordEntry.execute({
-      who: m.who,
-      events: stillRunEvents({ ids: app.ids, facilityId: facilityOf(m, form), at: happenedAt(optStr(form, "at"), now), batchId, stillId: optStr(form, "stillId"), spirit: batch?.spirit ?? (str(form, "spirit") || "Spirit"), cuts }),
-    });
-  }, "Still run recorded.");
-  if (res?.ok) await afterWrite(m.org.id);
-  return res;
-}
-
-export async function fillAction(_p: FormState, form: FormData): Promise<FormState> {
-  const { m, app, events, now } = await context();
-  const res = await act(async () => {
-    const chosen = new Set(form.getAll("barrelId").map(String));
-    const states = barrelStates(m.plant.barrels, events, now).filter((b) => chosen.has(b.id));
-    await app.recordEntry.execute({
-      who: m.who,
-      events: fillEvents({ ids: app.ids, facilityId: facilityOf(m, form), at: happenedAt(optStr(form, "at"), now), barrels: states, fromVesselId: str(form, "fromVesselId"), wineGallonsEach: numOf(form, "wg"), proof: numOf(form, "proof"), spirit: str(form, "spirit") }),
-    });
-    return `Filled ${states.length} barrel${states.length === 1 ? "" : "s"}.`;
-  }, "Filled.");
-  if (res?.ok) await afterWrite(m.org.id);
-  return res;
-}
-
-export async function regaugeAction(_p: FormState, form: FormData): Promise<FormState> {
-  const { m, app, events, now } = await context();
-  const res = await act(async () => {
-    const b = barrelStates(m.plant.barrels, events, now).find((x) => x.id === str(form, "barrelId"));
-    if (!b) throw new InvalidEntry("Pick a barrel.");
-    await app.recordEntry.execute({ who: m.who, events: [gaugeEvent({ id: app.ids(), facilityId: b.facilityId, at: happenedAt(optStr(form, "at"), now), barrel: b, wineGallons: numOf(form, "wg"), proof: numOf(form, "proof") })] });
-  }, "Regauge logged. The Warehouse agent drafted the difference for the back office.");
-  if (res?.ok) await afterWrite(m.org.id);
-  return res;
-}
-
-export async function dumpAction(_p: FormState, form: FormData): Promise<FormState> {
-  const { m, app, events, now } = await context();
-  const res = await act(async () => {
-    const b = barrelStates(m.plant.barrels, events, now).find((x) => x.id === str(form, "barrelId"));
-    if (!b) throw new InvalidEntry("Pick a barrel.");
-    const wg = optNum(form, "wg");
-    const proof = optNum(form, "proof");
-    await app.recordEntry.execute({
-      who: m.who,
-      events: dumpEvents({ ids: app.ids, facilityId: b.facilityId, at: happenedAt(optStr(form, "at"), now), barrel: b, intoVesselId: str(form, "intoVesselId"), gauge: wg && proof ? { wineGallons: wg, proof } : null }),
-    });
-  }, "Barrel dumped.");
-  if (res?.ok) await afterWrite(m.org.id);
-  return res;
-}
-
-export async function toProcessingAction(_p: FormState, form: FormData): Promise<FormState> {
-  const { m, app, now } = await context();
-  const res = await act(
-    () =>
-      app.recordEntry.execute({
-        who: m.who,
-        events: [toProcessingEvent({ id: app.ids(), facilityId: facilityOf(m, form), at: happenedAt(optStr(form, "at"), now), fromVesselId: str(form, "fromVesselId"), intoVesselId: str(form, "intoVesselId"), wineGallons: numOf(form, "wg"), proof: numOf(form, "proof") })],
-      }),
-    "Moved to processing.",
-  );
-  if (res?.ok) await afterWrite(m.org.id);
-  return res;
-}
-
-export async function bottleAction(_p: FormState, form: FormData): Promise<FormState> {
-  const { m, app, events, now } = await context();
-  const res = await act(async () => {
-    const sku = m.plant.skus.find((s) => s.id === str(form, "skuId"));
-    if (!sku) throw new InvalidEntry("Pick a product.");
-    const tankId = str(form, "fromVesselId");
-    await app.recordEntry.execute({
-      who: m.who,
-      events: bottleEvents({ ids: app.ids, facilityId: facilityOf(m, form), at: happenedAt(optStr(form, "at"), now), fromVesselId: tankId, sku, units: numOf(form, "units"), tank: holderContents(events).get(tankId), lossProofGallons: optNum(form, "loss") }),
-    });
-  }, "Bottling run recorded.");
-  if (res?.ok) await afterWrite(m.org.id);
-  return res;
-}
-
-export async function removeTaxpaidAction(_p: FormState, form: FormData): Promise<FormState> {
-  const { m, app, now } = await context();
-  const res = await act(async () => {
-    const sku = m.plant.skus.find((s) => s.id === str(form, "skuId"));
-    if (!sku) throw new InvalidEntry("Pick a product.");
-    await app.recordEntry.execute({
-      who: m.who,
-      events: [removalEvent({ id: app.ids(), facilityId: facilityOf(m, form), at: happenedAt(optStr(form, "at"), now), sku, units: numOf(form, "units"), channel: str(form, "channel") || "tasting room", note: optStr(form, "note") })],
-    });
-  }, "Removal recorded.");
-  if (res?.ok) await afterWrite(m.org.id);
-  return res;
-}
-
-export async function lossAction(_p: FormState, form: FormData): Promise<FormState> {
-  const { m, app, now } = await context();
-  const res = await act(
-    () =>
-      app.recordEntry.execute({
-        who: m.who,
-        events: [lossEvent({ id: app.ids(), facilityId: facilityOf(m, form), at: happenedAt(optStr(form, "at"), now), account: (str(form, "account") || "production") as "production", holderId: optStr(form, "holderId"), proofGallons: numOf(form, "pg"), note: str(form, "note") })],
-      }),
-    "Loss recorded.",
-  );
-  if (res?.ok) await afterWrite(m.org.id);
-  return res;
-}
+// Floor forms go through the outbox on the phone and post at /app/floor/sync (P-030).
 
 export async function reverseAction(_p: FormState, form: FormData): Promise<FormState> {
   const m = await requireMember();
@@ -511,4 +355,5 @@ export async function chooseAiAction(_p: FormState, form: FormData): Promise<For
 export async function finishTourAction(): Promise<void> {
   const user = await requireUser();
   await wire().finishTour.execute({ userId: user.id });
+  revalidatePath("/app", "layout"); // so the floor page kept on the phone doesn't open the tour again
 }

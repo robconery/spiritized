@@ -10,7 +10,7 @@ import type { LedgerEvent } from "../../core/ledger/model";
 import type { EventLog } from "../../core/ledger/ports";
 import type { LedgerReader } from "../../core/ledger/queries";
 import type { Barrel, Batch, Facility, Sku, Vessel } from "../../core/plant/model";
-import type { CatalogWriter, PlantWriter } from "../../core/plant/ports";
+import type { BatchLog, CatalogWriter, PlantWriter } from "../../core/plant/ports";
 import type { PlantReader } from "../../core/plant/queries";
 import type { SampleCompany } from "../../core/sample/model";
 import type { SampleWriter } from "../../core/sample/ports";
@@ -181,12 +181,17 @@ export class D1PlantWriter implements PlantWriter {
   }
 }
 
-/** Writes: batches, products and barrel moves. */
+/** Writes: started batches. An id already stored is skipped, so a retry never doubles a batch. */
+export class D1BatchLog implements BatchLog {
+  constructor(private readonly db: Db) {}
+  async start(batches: Batch[]) {
+    if (batches.length) await this.db.batch(chunks(batches, 8).map((rows) => this.db.insert(t.batch).values(rows).onConflictDoNothing()) as [never, ...never[]]);
+  }
+}
+
+/** Writes: products and barrel moves. */
 export class D1CatalogWriter implements CatalogWriter {
   constructor(private readonly db: Db) {}
-  async addBatch(b: Batch) {
-    await this.db.insert(t.batch).values(b);
-  }
   async addSku(s: Sku) {
     await this.db.insert(t.sku).values({ ...s, createdAt: new Date() });
   }

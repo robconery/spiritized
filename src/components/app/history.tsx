@@ -36,6 +36,7 @@ export function History({ events, undone, names, canUndo, compact = false }: { e
                   {e.type === "reading" ? (
                     <span className="num text-ink-3"> · {[e.data?.gravity && `${e.data.gravity} SG`, e.data?.tempF && `${e.data.tempF}°F`, e.data?.ph && `pH ${e.data.ph}`].filter(Boolean).join(" · ")}</span>
                   ) : null}
+                  <Readings of={e} />
                   {e.note && <span className="block text-xs text-ink-3">{e.note}</span>}
                   {e.actor === "agent" || e.draftId ? <span className="block text-xs text-accent">Approved from an agent draft</span> : null}
                 </td>
@@ -58,5 +59,16 @@ export function History({ events, undone, names, canUndo, compact = false }: { e
         </tbody>
       </table>
     </div>
+  );
+}
+
+/** The instrument readings a gauge was corrected from. */
+function Readings({ of: e }: { of: LedgerEvent }) {
+  const r = e.data?.readings as { gallons: number; hydrometer: number; tempF: number } | undefined;
+  if (!r) return null;
+  return (
+    <span className="num block text-xs text-ink-3">
+      Read {r.gallons} gal at {r.hydrometer} proof, {r.tempF}°F. At 60°F: {e.wineGallons} gal at {e.proof} proof.
+    </span>
   );
 }
