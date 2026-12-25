@@ -16,6 +16,9 @@ const ICONS = {
   team: "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3 3-5 6-5s6 2 6 5M16 11a3 3 0 1 0 0-6M18 15c2 .5 3 2.5 3 5",
   books: "M4 5h7v15H4zM13 5h7v15h-7z",
   ask: "M5 5h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-4 3v-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 10h8M8 13h5",
+  // Square and QuickBooks connections, and the tasting room's shelf.
+  link: "M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-5.6-5.7L12 7M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 5.6 5.7L12 17",
+  shelf: "M4 20h16M4 11h16M8 11V7h3v4M14 11V5h3v6M7 20v-5h3v5M14 20v-4h3v4",
   connect: "M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0zM12 16v5",
 };
 
@@ -27,11 +30,14 @@ export function Icon({ name, className = "size-[18px]" }: { name: keyof typeof I
   );
 }
 
-const active = (path: string, href: string) => (href === "/app" ? path === "/app" : path.startsWith(href));
+const under = (path: string, href: string) => path === href || (href !== "/app" && path.startsWith(`${href}/`));
+/** The item for this page: the longest address it sits under, so a page inside another section lights up only its own. */
+const activeHref = (path: string, items: NavItem[]) => items.map((i) => i.href).filter((h) => under(path, h)).sort((a, b) => b.length - a.length)[0];
 
 /** The side navigation on a desk, the bottom bar on a phone. */
 export function AppNav({ items, mobile }: { items: NavItem[]; mobile: NavItem[] }) {
   const path = usePathname();
+  const here = activeHref(path, items);
   return (
     <>
       <nav aria-label="App" className="hidden lg:block">
@@ -40,7 +46,7 @@ export function AppNav({ items, mobile }: { items: NavItem[]; mobile: NavItem[] 
             <li key={i.href}>
               <Link
                 href={i.href}
-                aria-current={active(path, i.href) ? "page" : undefined}
+                aria-current={here === i.href ? "page" : undefined}
                 className="group relative flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium text-ink-2 transition-[background-color,color,box-shadow] duration-200 hover:bg-ink/[0.045] hover:text-ink aria-[current=page]:bg-card aria-[current=page]:text-ink aria-[current=page]:shadow-lift"
               >
                 <span aria-hidden className="absolute top-1/2 left-0 h-0 w-[3px] -translate-y-1/2 rounded-full bg-accent transition-[height] duration-300 ease-[var(--ease-spring)] group-aria-[current=page]:h-4" />
@@ -58,7 +64,7 @@ export function AppNav({ items, mobile }: { items: NavItem[]; mobile: NavItem[] 
             <li key={i.href}>
               <Link
                 href={i.href}
-                aria-current={active(path, i.href) ? "page" : undefined}
+                aria-current={here === i.href ? "page" : undefined}
                 className="group relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-ink-3 transition-colors active:scale-95 aria-[current=page]:text-accent"
               >
                 <span className="grid h-7 w-12 place-items-center rounded-full transition-colors duration-200 group-aria-[current=page]:bg-accent/10">

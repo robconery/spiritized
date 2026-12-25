@@ -41,6 +41,7 @@ import type { Provider } from "./core/connections/model";
 import type { SignInLink, TokenDesk } from "./core/connections/ports";
 import { BookOrders, ConfirmSquare, CountShelf, MoveToShelf, PullSales, ReadSquareCatalog, TakeSquareEvent } from "./core/square/commands";
 import { ConfirmMapping, ReadChart, RetryEntry, SyncBooks } from "./core/quickbooks/commands";
+import type { MonthlyCosts } from "./core/quickbooks/ports";
 import * as cx from "./adapters/d1/connections";
 import * as sq from "./adapters/d1/square";
 import * as qb from "./adapters/d1/quickbooks";
@@ -357,7 +358,7 @@ function connections(db: ReturnType<typeof drizzle<Record<string, never>>>, log:
   const links = new qb.D1Links(db);
   const notes = new qb.D1LinkNotes(db);
   // The costing side replaces this Null Object with the real month's cost of goods.
-  const monthlyCosts = new NoCostsYet();
+  const monthlyCosts: MonthlyCosts = new NoCostsYet();
   const sync = new SyncBooks({ access, connections: lookup, setups: books, links, claims: new qb.D1LinkClaims(db), notes, parties: qboApi, entries: qboApi, costs: monthlyCosts, sales: new d1.D1SalesReader(db), drafts: new d1.D1DraftReader(db), inputs: new d1.D1InputsReader(db), ledger, periods, plant, profile: orgProfile, writable, ids, clock });
 
   return {

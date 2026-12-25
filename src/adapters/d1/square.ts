@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, inArray, sql } from "drizzle-orm";
+import { type SQL, and, asc, desc, eq, gt, gte, inArray, lt, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type { PosSale } from "../../core/agents/model";
 import type { SaleMode, SquareItem, SquareLocation, Target } from "../../core/square/model/mapping";
@@ -87,6 +87,13 @@ export class D1BookedOrders implements BookedOrders {
   }
 }
 
+// SQLite's insert with a condition is "insert ... select ... where". Drizzle writes the columns in
+// the order schema.ts declares them, so the values below keep that order.
+const addShelfRowIf = (db: Db, r: ShelfMove, when: SQL) =>
+  db.insert(t.shelfMove).select(sql`select ${r.orgId}, ${r.id}, ${r.facilityId}, ${r.skuId}, ${r.kind}, ${r.units}, ${r.ml}, ${r.happenedOn}, ${r.orderId}, ${r.note}, ${r.recordedBy}, ${r.createdAt.getTime()} where ${when}`);
+const addPosSaleIf = (db: Db, r: PosSale, when: SQL) =>
+  db.insert(t.posSale).select(sql`select ${r.id}, ${r.orgId}, ${r.facilityId}, ${r.soldOn}, ${r.skuId}, ${r.units}, ${r.channel}, ${r.importedAt.getTime()} where ${when}`);
+
 /**
  * Writes: one order and the stock rows it makes, in one transaction. The first statement takes
  * the order's claim only when this version isn't older than the stored one. Every statement
@@ -96,26 +103,18 @@ export class D1OrderBook implements OrderBook {
   constructor(private readonly db: Db) {}
   async book({ order: o, claim, shelf, pos }: { order: BookedOrder; claim: string; shelf: ShelfMove[]; pos: PosSale[] }) {
     const ours = sql`exists (select 1 from square_order where org_id = ${o.orgId} and order_id = ${o.orderId} and claim = ${claim})`;
-    const [from, to] = [`sq:${o.orderId}:`, `sq:${o.orderId};`];
+    const O = t.squareOrder;
+    const latest = { version: o.version, state: o.state, lines: o.lines, waiting: o.waiting, claim, seenAt: o.seenAt };
     await this.db.batch([
-      this.db.run(sql`
-        insert into square_order (org_id, order_id, version, state, facility_id, mode, sold_on, booked_on, lines, waiting, claim, seen_at)
-        values (${o.orgId}, ${o.orderId}, ${o.version}, ${o.state}, ${o.facilityId}, ${o.mode}, ${o.soldOn}, ${o.bookedOn}, ${JSON.stringify(o.lines)}, ${o.waiting}, ${claim}, ${o.seenAt.getTime()})
-        on conflict (org_id, order_id) do update set version = excluded.version, state = excluded.state, lines = excluded.lines, waiting = excluded.waiting, claim = excluded.claim, seen_at = excluded.seen_at
-        where excluded.version >= square_order.version`),
-      this.db.run(sql`delete from shelf_move where org_id = ${o.orgId} and order_id = ${o.orderId} and ${ours}`),
-      this.db.run(sql`delete from pos_sale where org_id = ${o.orgId} and id >= ${from} and id < ${to} and ${ours}`),
-      ...shelf.map((r) =>
-        this.db.run(sql`
-          insert into shelf_move (org_id, id, facility_id, sku_id, kind, units, ml, happened_on, order_id, note, recorded_by, created_at)
-          select ${r.orgId}, ${r.id}, ${r.facilityId}, ${r.skuId}, ${r.kind}, ${r.units}, ${r.ml}, ${r.happenedOn}, ${r.orderId}, ${r.note}, ${r.recordedBy}, ${r.createdAt.getTime()} where ${ours}`),
-      ),
-      ...pos.map((r) =>
-        this.db.run(sql`
-          insert into pos_sale (id, org_id, facility_id, sold_on, sku_id, units, channel, imported_at)
-          select ${r.id}, ${r.orgId}, ${r.facilityId}, ${r.soldOn}, ${r.skuId}, ${r.units}, ${r.channel}, ${r.importedAt.getTime()} where ${ours}`),
-      ),
-    ] as unknown as Statements);
+      this.db
+        .insert(O)
+        .values({ orgId: o.orgId, orderId: o.orderId, facilityId: o.facilityId, mode: o.mode, soldOn: o.soldOn, bookedOn: o.bookedOn, ...latest })
+        .onConflictDoUpdate({ target: [O.orgId, O.orderId], set: latest, setWhere: sql`excluded.version >= ${O.version}` }),
+      this.db.delete(t.shelfMove).where(and(eq(t.shelfMove.orgId, o.orgId), eq(t.shelfMove.orderId, o.orderId), ours)),
+      this.db.delete(t.posSale).where(and(eq(t.posSale.orgId, o.orgId), gte(t.posSale.id, `sq:${o.orderId}:`), lt(t.posSale.id, `sq:${o.orderId};`), ours)),
+      ...shelf.map((r) => addShelfRowIf(this.db, r, ours)),
+      ...pos.map((r) => addPosSaleIf(this.db, r, ours)),
+    ]);
   }
 }
 

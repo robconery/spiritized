@@ -79,7 +79,7 @@ export function explain(code: string, detail: string, e: Pick<Entry, "kind" | "t
   const again = "then press Try again.";
   switch (code) {
     case "6140":
-      return { reason: `QuickBooks already has a ${e.kind === "invoice" ? "invoice" : e.kind === "bill" ? "bill" : "journal entry"} with this number. Someone may have typed it in.`, fix: `Delete or renumber that one in QuickBooks, ${again}` };
+      return { reason: `QuickBooks already has ${e.kind === "invoice" ? "an invoice" : e.kind === "bill" ? "a bill" : "a journal entry"} with this number. Someone may have typed it in.`, fix: `Delete or renumber that one in QuickBooks, ${again}` };
     case "6240":
       return { reason: `QuickBooks already uses the name ${e.who} for someone else.`, fix: `Rename that customer, supplier or employee in QuickBooks, ${again}` };
     case "6200":

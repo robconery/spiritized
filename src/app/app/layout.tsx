@@ -26,6 +26,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     { href: "/app/barrels", label: "Barrels", icon: "barrel" },
     ...(m.can("close") ? [{ href: "/app/close", label: "Month close", icon: "close" as const }] : []),
     ...(m.can("invoice") ? [{ href: "/app/invoices", label: "Invoices", icon: "invoice" as const }] : []),
+    // Square and QuickBooks connections, and the tasting room's shelf.
+    ...(m.plant.facilities.some((f) => f.kind === "tasting_room") ? [{ href: "/app/connections/square/shelf", label: "Tasting room", icon: "shelf" as const }] : []),
+    ...(m.can("approve") ? [{ href: "/app/connections", label: "Connections", icon: "link" as const }] : []),
     { href: "/app/ledger", label: "Ledger", icon: "ledger" },
     ...(m.can("setup") ? [{ href: "/app/setup", label: "Setup", icon: "setup" as const }] : []),
     { href: "/app/team", label: "Team", icon: "team" },
