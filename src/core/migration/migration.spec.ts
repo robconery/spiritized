@@ -77,7 +77,7 @@ Total,,,200,,,,,`;
 describe("planning a barrel sheet", () => {
   const rows = planFile(file(BARRELS), ctx());
   it("then every row is in exactly one list", () => expect(countPlan(rows)).toEqual({ ready: 2, unmatched: 2, conflict: 2, skipped: 1 }));
-  it("then a good row opens the barrel on the first of the month", () => expect(rows[0].events[0].happenedAt.toISOString()).toBe("2026-03-01T00:00:00.000Z"));
+  it("then a good row opens the barrel on the first of the month", () => expect(rows[0].events[0].happenedAt.toISOString()).toBe("2026-03-01T10:00:00.000Z"));
   it("then the barrel keeps its history", () => {
     const [b] = barrelStates(rows.flatMap((r) => (r.barrel ? [r.barrel] : [])), rows.flatMap((r) => r.events.map((e) => ({ ...e, orgId: "o1", recordedAt: e.happenedAt, recordedBy: "x", actor: "import" as const, draftId: null }))), new Date("2026-03-10T00:00:00Z"));
     expect([b.filledAt?.toISOString().slice(0, 10), b.entryProof, b.entryProofGallons, b.proofGallons, b.cooperage, b.rack]).toEqual(["2024-03-09", 120, 63.6, 60.5, "Ozark", "A-1"]);
