@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { FOUNDING_SEATS } from "@/core/billing/model";
 import { DocPage, PROSE } from "@/components/site/doc-page";
 import { CONTACT_EMAIL } from "@/components/site/site-footer";
 import { wire } from "@/wiring";
@@ -40,8 +41,12 @@ export default function TermsPage() {
 
         <h2>Payment</h2>
         <p>
-          Plans are billed monthly through Stripe. A founding price is locked for three years from the start of your subscription. You can cancel
-          any month; cancelling stops the next charge.
+          Plans are billed monthly through Stripe. You can cancel any month; cancelling stops the next charge.
+        </p>
+        <p>
+          The founding price is for the first {FOUNDING_SEATS} paying distilleries. Your place is taken when you complete checkout with a card, and the
+          price is locked for three years from the start of your subscription. If your trial ends without payment, or your subscription ends, the place
+          goes back. A distillery that comes back later pays the price open to new distilleries that day.
         </p>
         <p>
           <strong>The Proof Guarantee.</strong> Send your data and your last filed TTB reports. If we can&apos;t reproduce those reports with every

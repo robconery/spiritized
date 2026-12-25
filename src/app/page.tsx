@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FOUNDING_FEATURES, PAID_PLANS } from "@/billing/plans";
+import { FOUNDING_FEATURES, FOUNDING_PLANS, FULL_FEATURES, FULL_PLANS } from "@/billing/plans";
 import { Check, Chevron, Phone, Reconcile, Doc, Barrel, Calendar } from "@/components/site/icons";
 import { StageArt, type Art } from "@/components/app/stage-art";
 import { Vessel } from "@/components/app/vessel";
@@ -172,9 +172,17 @@ function StepVisual({ index }: { index: number }) {
   );
 }
 
-export default function Home() {
-  const { appName } = wire();
-  const from = PAID_PLANS[0]?.price;
+/** Read on every visit: the founding places left are a live count (D-041). */
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const app = wire();
+  const { appName } = app;
+  const { left, total } = await app.foundingOffer();
+  const founding = left > 0;
+  const plans = founding ? FOUNDING_PLANS : FULL_PLANS;
+  const from = plans[0]?.price;
+  const join = founding ? "Become a founding distillery" : "Start your free trial";
 
   return (
     <>
@@ -194,14 +202,14 @@ export default function Home() {
               </p>
               <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <Link href="/sign-in" className="btn-primary min-h-12 px-6 text-[15px]">
-                  Become a founding distillery
+                  {join}
                 </Link>
                 <a href="#how" className="btn min-h-12 bg-white/10 px-6 text-[15px] text-paper ring-1 ring-white/15 hover:bg-white/15">
                   See how it works
                 </a>
                 {from ? (
                   <span className="text-sm text-paper/55 sm:ml-3">
-                    7 days free, then from <span className="num text-spirit">{from}</span> a month, locked for three years.
+                    7 days free, then from <span className="num text-spirit">{from}</span> a month{founding ? ", locked for three years" : ""}.
                   </span>
                 ) : null}
               </div>
@@ -359,14 +367,27 @@ export default function Home() {
         <section id="pricing" aria-labelledby="pricing-h" className="scroll-mt-16 bg-sunk/60 py-20 sm:py-28">
           <div className={WRAP}>
             <h2 id="pricing-h" className=" font-serif text-3xl font-medium tracking-tight text-ink sm:text-[40px] sm:leading-tight">
-              Founding membership
+              {founding ? "Founding membership" : "Pricing"}
             </h2>
             <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ink-2">
-              Founding membership is for the first distilleries. You pay half of your size tier from the first month, locked for three years. Every
-              tier gets every feature; the price follows the proof gallons you produce in a year.
+              {founding
+                ? `The first ${total} paying distilleries pay half the full price, locked for three years. Every size gets every feature; the price follows the proof gallons you produce in a year.`
+                : "Every size gets every feature. The price follows the proof gallons you produce in a year."}
+            </p>
+            <p className="mt-4 text-[15px] text-ink-2">
+              {founding ? (
+                <>
+                  <b className="num font-semibold text-ink">
+                    {left} of {total}
+                  </b>{" "}
+                  founding places left. When they&apos;re taken, new distilleries pay the full price shown on each size.
+                </>
+              ) : (
+                `All ${total} founding places are taken.`
+              )}
             </p>
             <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {PAID_PLANS.map((plan, n) => (
+              {plans.map((plan, n) => (
                 <li key={plan.id} className="card-link flex gap-4 p-6">
                   <div className="flex min-w-0 flex-1 flex-col">
                     <h3 className="lbl">{plan.name}</h3>
@@ -375,16 +396,17 @@ export default function Home() {
                       <span className="font-serif text-[44px] leading-none font-semibold tracking-[-0.03em] text-ink">{plan.price}</span>
                       <span className="text-sm text-ink-3">{plan.period}</span>
                     </p>
+                    {founding && <p className="num mt-2 text-sm text-ink-3">Full price {FULL_PLANS[n]?.price}</p>}
                   </div>
-                  <Vessel fill={(n + 1) / PAID_PLANS.length} className="h-auto w-4 self-stretch" />
+                  <Vessel fill={(n + 1) / plans.length} className="h-auto w-4 self-stretch" />
                 </li>
               ))}
             </ul>
             <div className="mt-4 grid gap-8 rounded-[18px] bg-card p-6 shadow-lift sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center">
               <div>
-                <h3 className="font-semibold text-ink">Every founding tier includes</h3>
+                <h3 className="font-semibold text-ink">{founding ? "Every founding size includes" : "Every size includes"}</h3>
                 <ul className="mt-4 grid gap-x-8 gap-y-2.5 sm:grid-cols-2">
-                  {FOUNDING_FEATURES.map((f) => (
+                  {(founding ? FOUNDING_FEATURES : FULL_FEATURES).map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-[15px] text-ink-2">
                       <Check size={14} className="mt-1 shrink-0 text-good" />
                       {f}
@@ -396,7 +418,7 @@ export default function Home() {
                 </p>
               </div>
               <Link href="/sign-in" className="btn-primary w-full px-6 text-[15px] lg:w-auto">
-                Become a founding distillery
+                {join}
               </Link>
             </div>
           </div>

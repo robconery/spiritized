@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { FOUNDING_LOCK_YEARS, PLANS } from "@/billing/plans";
+import { FOUNDING_LOCK_YEARS, FOUNDING_PLANS, FULL_PLANS } from "@/billing/plans";
 import { Logo } from "@/components/site/icons";
 import { CONTACT_EMAIL } from "@/components/site/site-footer";
-import { TRIAL_DAYS } from "@/core/billing/model";
+import { HOLD_MINUTES, TRIAL_DAYS } from "@/core/billing/model";
 import { wire } from "@/wiring";
 import { requireMember } from "../lib/company";
 import { startTrialAction } from "./actions";
@@ -11,7 +11,6 @@ import { TrialCheckout } from "./checkout";
 
 export const metadata = { title: "Start your trial" };
 
-const SIZES = PLANS.filter((p) => "priceEnv" in p);
 const DAY = 86_400_000;
 const longDate = (d: Date) => d.toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "Pacific/Honolulu" });
 
@@ -22,7 +21,10 @@ export default async function Subscribe({ searchParams }: { searchParams: Promis
   if (m.access.writable) redirect("/account");
   const app = wire();
   const { plan: wanted, welcome } = await searchParams;
-  const chosen = SIZES.find((p) => p.id === wanted) ?? null;
+  // The first ten paying distilleries get the founding price; after them, the full price (D-041).
+  const offer = await app.foundingOffer(m.org.id);
+  const sizes = offer.open ? FOUNDING_PLANS : FULL_PLANS;
+  const chosen = sizes.find((p) => p.id === wanted) ?? null;
   const lapsed = m.access.state === "lapsed";
   const publishableKey = app.billingReady ? app.stripePublishableKey : null;
   // Rob's invite can give a longer trial (D-039).
@@ -44,7 +46,21 @@ export default async function Subscribe({ searchParams }: { searchParams: Promis
           <p className="mt-3 max-w-md text-ink-2 text-pretty">
             {lapsed
               ? `${m.org.name} is read-only. Everything is still there. Pick a size and it opens again today.`
-              : `Pick the size that fits the proof gallons you make in a year. Founding prices are half the regular price and locked for ${FOUNDING_LOCK_YEARS} years.`}
+              : "Pick the size that fits the proof gallons you make in a year."}
+          </p>
+          <p className="mt-3 max-w-md text-sm text-ink-2 text-pretty">
+            {offer.open ? (
+              <>
+                <b className="num font-semibold text-ink">
+                  {offer.left} of {offer.total}
+                </b>{" "}
+                founding places left. Yours is locked for {FOUNDING_LOCK_YEARS} years. After the last place, new distilleries pay the full price.
+              </>
+            ) : offer.left > 0 ? (
+              `Someone is checking out with the last founding place, so these are the full prices. If they don't finish, it opens again within ${HOLD_MINUTES} minutes.`
+            ) : (
+              `All ${offer.total} founding places are taken, so these are the full prices.`
+            )}
           </p>
 
           {!m.can("billing") ? (
@@ -54,7 +70,7 @@ export default async function Subscribe({ searchParams }: { searchParams: Promis
               <fieldset className="mt-8">
                 <legend className="lbl">Your size</legend>
                 <ul className="mt-3 grid gap-2.5">
-                  {SIZES.map((p) => {
+                  {sizes.map((p, n) => {
                     const on = chosen?.id === p.id;
                     return (
                       <li key={p.id}>
@@ -74,6 +90,7 @@ export default async function Subscribe({ searchParams }: { searchParams: Promis
                           </span>
                           <span className="num shrink-0 text-sm">
                             <b className="text-base font-semibold">{p.price}</b> <span className="text-ink-3">/ month</span>
+                            {offer.open && <span className="block text-right text-xs text-ink-3">full price {FULL_PLANS[n]?.price}</span>}
                           </span>
                         </Link>
                       </li>

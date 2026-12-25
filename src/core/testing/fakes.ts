@@ -1,6 +1,6 @@
 import type { Users } from "../account/ports";
 import type { SubscriptionRecord, SubscriptionSync } from "../billing/model";
-import type { PaymentGateway, SubscriptionLookup, SubscriptionWriter } from "../billing/ports";
+import type { FoundingSeats, PaymentGateway, SeatHolds, SubscriptionLookup, SubscriptionWriter } from "../billing/ports";
 import type { FileUpload, FileWriter } from "../files/ports";
 import type { Clock, Logger, Mail, Mailer } from "../shared/ports";
 
@@ -47,10 +47,31 @@ export class FakeSubscriptions implements SubscriptionLookup, SubscriptionWriter
   }
 }
 
+/** Founding places in memory. `taken` stands for distilleries that already finished checkout. */
+export class FakeSeats implements FoundingSeats, SeatHolds {
+  holds = new Map<string, Date>();
+  constructor(public taken = 0) {}
+  private others(now: Date, exceptOrg?: string) {
+    return [...this.holds].filter(([id, until]) => id !== exceptOrg && until > now).length;
+  }
+  async count(now: Date, exceptOrg?: string) {
+    return { taken: this.taken, held: this.others(now, exceptOrg) };
+  }
+  async heldBy(orgId: string, now: Date) {
+    return (this.holds.get(orgId) ?? new Date(0)) > now;
+  }
+  async hold(i: { orgId: string; now: Date; until: Date; seats: number }) {
+    if (this.taken + this.others(i.now, i.orgId) < i.seats) this.holds.set(i.orgId, i.until);
+  }
+  async release(orgId: string) {
+    this.holds.delete(orgId);
+  }
+}
+
 /** Records what would have gone to Stripe. */
 export class FakeGateway implements PaymentGateway {
   customersCreated: string[] = [];
-  checkouts: { customerId: string; priceId: string; trialDays: number; returnUrl: string }[] = [];
+  checkouts: { customerId: string; priceId: string; trialDays: number; returnUrl: string; expiresAt: Date | null }[] = [];
   cancelled: string[] = [];
   /** What a finished checkout session returns, by session id. */
   sessions = new Map<string, Record<string, unknown>>();
@@ -59,8 +80,8 @@ export class FakeGateway implements PaymentGateway {
     this.customersCreated.push(input.orgId);
     return `cus_${input.orgId}`;
   }
-  async embeddedCheckout(input: { customerId: string; priceId: string; trialDays: number; returnUrl: string }) {
-    this.checkouts.push({ customerId: input.customerId, priceId: input.priceId, trialDays: input.trialDays, returnUrl: input.returnUrl });
+  async embeddedCheckout(input: { customerId: string; priceId: string; trialDays: number; returnUrl: string; expiresAt: Date | null }) {
+    this.checkouts.push({ expiresAt: input.expiresAt, customerId: input.customerId, priceId: input.priceId, trialDays: input.trialDays, returnUrl: input.returnUrl });
     return `secret_${input.customerId}`;
   }
   async checkoutSubscription(sessionId: string) {

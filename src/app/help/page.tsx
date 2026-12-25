@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { FOUNDING_SEATS } from "@/core/billing/model";
 import { DocPage, Note, PROSE } from "@/components/site/doc-page";
 import { CONTACT_EMAIL } from "@/components/site/site-footer";
 import { wire } from "@/wiring";
@@ -247,7 +248,7 @@ export default function HelpPage() {
           <h2 id="bookkeepers">Bookkeepers</h2>
           <p>
             A bookkeeper signs in once and sees every distillery they serve, each with its month&apos;s state and the drafts waiting. Open one to work
-            in it. Every founding membership includes a free seat for your outside bookkeeper.
+            in it. Every plan includes a free seat for your outside bookkeeper.
           </p>
 
           <h2 id="ask">Ask your distillery</h2>
@@ -288,8 +289,9 @@ export default function HelpPage() {
 
           <h2 id="billing">Billing</h2>
           <p>
-            {appName} has four founding tiers, set by the proof gallons you produce in a year. Every tier includes every feature; the price is
-            locked for three years. See the tiers on the <a href="/#pricing">pricing section</a>.
+            {appName} has four sizes, set by the proof gallons you produce in a year. Every size includes every feature. The first {FOUNDING_SEATS}{" "}
+            paying distilleries get the founding price, locked for three years; after them, new distilleries pay the full price. Both prices and the
+            founding places left are in the <a href="/#pricing">pricing section</a>.
           </p>
           <p>
             Payments run through Stripe. {appName} never sees or stores your card number. Change your card, see invoices or cancel from your account

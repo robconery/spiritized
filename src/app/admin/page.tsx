@@ -1,16 +1,15 @@
 import Link from "next/link";
-import { PLANS, planById } from "@/billing/plans";
+import { FOUNDING_PLANS, FULL_PLANS, planById } from "@/billing/plans";
 import { ActionForm, Submit } from "@/components/app/action-form";
 import { Logo } from "@/components/site/icons";
 import { INVITE_TRIALS, overview } from "@/core/admin/model";
-import { accessFor, type AccessState } from "@/core/billing/model";
+import { accessFor, isFounding, type AccessState } from "@/core/billing/model";
 import { wire } from "@/wiring";
 import { requireAdmin } from "../lib/admin";
 import { compAction, extendAction, inviteAction, sizeAction } from "./actions";
 
 export const metadata = { title: "Admin" };
 
-const SIZES = PLANS.filter((p) => "priceEnv" in p);
 const money = (cents: number) => `$${(cents / 100).toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
 const day = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "Pacific/Honolulu" });
 
@@ -27,7 +26,7 @@ const STATE: Record<AccessState, { label: string; tone: string }> = {
 export default async function Admin() {
   const user = await requireAdmin();
   const app = wire();
-  const [companies, invites] = await Promise.all([app.adminReader.companies(), app.adminReader.invites()]);
+  const [companies, invites, offer] = await Promise.all([app.adminReader.companies(), app.adminReader.invites(), app.foundingOffer()]);
   const now = app.now();
   const o = overview(companies, now, app.planPriceCents);
   const readOnly = o.counts.unpaid + o.counts.lapsed;
@@ -54,7 +53,7 @@ export default async function Admin() {
         <p className="mt-1 text-sm text-ink-2">Every real distillery on {app.appName}. Sample distilleries aren&apos;t counted.</p>
 
         <section aria-label="Numbers" className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Stat label="Monthly revenue" value={money(o.mrrCents)} sub={`${o.counts.active} paying`} lead />
+          <Stat label="Monthly revenue" value={money(o.mrrCents)} sub={`${o.counts.active} paying · ${offer.total - offer.left} of ${offer.total} founding places taken`} lead />
           <Stat label="In trial" value={String(o.counts.trial)} sub={o.trialCents ? `${money(o.trialCents)} a month if they stay` : "None right now"} />
           <Stat label="Free" value={String(o.counts.comped)} sub="Design partners and yours" />
           <Stat label="Read-only" value={String(readOnly)} sub={`${o.counts.unpaid} never started · ${o.counts.lapsed} ended`} />
@@ -151,7 +150,7 @@ export default async function Admin() {
                               Size
                             </label>
                             <select id={`size-${c.orgId}`} name="planId" defaultValue={c.sub?.plan} className="field min-h-10 w-56 text-sm">
-                              {SIZES.map((p) => (
+                              {(isFounding(c.sub?.plan ?? "") ? FOUNDING_PLANS : FULL_PLANS).map((p) => (
                                 <option key={p.id} value={p.id}>
                                   {p.size} · {p.price}
                                 </option>

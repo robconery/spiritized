@@ -204,7 +204,8 @@ The beer production model and the 5130.9 and beer excise forms on the same ledge
 - **Who pays:** the distillery owner, one subscription per organization. Every feature in every plan; unlimited users.
 - **Trial:** 7 days free with the card taken at the start, in an embedded checkout; read-only (never deleted) if the trial is cancelled or the card fails. The sample distillery is always free (D-038).
 - **Founding Distillery membership:** half of the size tier from the first month, locked three years; includes reproduced reports before cutover, cutover done with Rob, free bookkeeper seat, barrel labels on day one. Proof Guarantee as written in `offer.md` (full refund if the last filed reports can't be reproduced with every difference explained within 14 days of complete data).
-- **Public tiers** (by annual proof gallons produced): four tiers. Prices open: Rob finds the proposed $149 to $799 range too high at the top for getting started and will set prices later `(to decide)`.
+- **Founding cap:** ten paying distilleries. A place is taken when checkout completes with a card and freed if the trial ends unpaid (D-041).
+- **Full price** (after the ten): $150, $300, $500 and $800 a month for the same four sizes.
 - **The friend:** free, as a design partner (D-007).
 - Payments on invoices at Stripe cost. No add-ons, no setup fee.
 - **Plans in `src/billing/plans.ts`** (all prices to decide): `founding-1` under 5,000 PG, `founding-2` 5,000 to 25,000, `founding-3` 25,000 to 100,000, `founding-4` over 100,000. Each unlocks the whole product; the plan only sets the price. The kit's free plan stays as the state before payment (sample distillery only).

@@ -1,5 +1,5 @@
 import type { ApplyStripeEvent } from "../billing/commands";
-import { BillingOff } from "../billing/model";
+import { BillingOff, isFounding } from "../billing/model";
 import type { SubscriptionLookup } from "../billing/ports";
 import type { Clock, IdGen, Logger, Mailer } from "../shared/ports";
 import { INVITE_TRIALS, InvalidAdminRequest, NotAdmin, cleanEmail, extendedTrialEnd, inviteMail, type AdminActor } from "./model";
@@ -78,6 +78,8 @@ export class ChangeSize {
     if (!priceId) throw new InvalidAdminRequest("That size has no Stripe price.");
     const sub = await this.d.lookup.forOrg(input.orgId);
     if (!sub?.stripeSubscriptionId || !["trialing", "active", "past_due"].includes(sub.status)) throw new InvalidAdminRequest("Only a company with a live subscription can change size.");
+    // A founding price is one of ten places (D-041): changing size keeps the kind of price a company has.
+    if (isFounding(sub.plan) !== isFounding(input.planId)) throw new InvalidAdminRequest("Pick a size at the same kind of price: founding stays founding, full stays full.");
     if (sub.plan === input.planId) throw new InvalidAdminRequest("It's already on that size.");
     const updated = await this.d.stripe.changePrice(sub.stripeSubscriptionId, priceId);
     await this.d.apply.execute({ type: "customer.subscription.updated", data: { object: updated } });

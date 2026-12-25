@@ -22,6 +22,9 @@ Needs: Rob's choices on price and name (placeholders until then; the friend is f
   - Given an address outside ADMIN_EMAILS, when it opens /admin, then it gets a 404.
   - Given an invite with a 30-day trial, when that address sets up a distillery and picks a size, then the trial runs 30 days.
   - Given a free invite, when that address sets up a distillery, then the company is comped and skips checkout.
+- [x] P-007 · Founding price capped at ten paying distilleries, full price after, live count on the site · done (→ D-041)
+  - Given one place left, when two distilleries open checkout at once, then only one gets the founding price.
+  - Given a trial that ends unpaid, when Stripe closes the subscription, then the place is free again.
 - [x] P-004 · App name and placeholder product name in one place · done
   - Given the name changes, when one config value is edited, then every page shows the new name.
 

@@ -1,26 +1,29 @@
 import type { Actor } from "../floor/commands";
-import type { Logger, Mailer } from "../shared/ports";
+import type { Clock, Logger, Mailer } from "../shared/ports";
 import { must } from "../tenancy/model";
-import { AlreadySubscribed, BillingOff, CheckoutNotFinished, TRIAL_DAYS, TRIAL_ENDING_EVENT, customerOf, syncFromEvent, trialEndingMail, type StripeEvent } from "./model";
-import type { BillingContacts, BillingPortal, Checkout, SubscriptionLookup, SubscriptionWriter } from "./ports";
+import { AlreadySubscribed, BillingOff, CHECKOUT_MINUTES, CheckoutNotFinished, FOUNDING_SEATS, FoundingFull, HOLD_MINUTES, TRIAL_DAYS, TRIAL_ENDING_EVENT, customerOf, isFounding, syncFromEvent, trialEndingMail, type StripeEvent, type SubscriptionRecord } from "./model";
+import type { BillingContacts, BillingPortal, Checkout, FoundingSeats, SeatHolds, SubscriptionLookup, SubscriptionWriter } from "./ports";
 
 /** Plan id -> Stripe price id, for plans that have one configured. */
 type PriceIds = Record<string, string>;
+
+const minutesAfter = (at: Date, minutes: number) => new Date(at.getTime() + minutes * 60_000);
 
 const PAYING = new Set(["trialing", "active", "past_due"]);
 
 /**
  * Opens an embedded checkout for a company: the owner picks a size, enters a card,
  * and the subscription starts with a free trial (D-038). Makes the company's Stripe
- * customer the first time. Resolves with the client secret the browser mounts.
+ * customer the first time. A founding price first holds one of the ten places; with none
+ * free it refuses (D-041). Resolves with the client secret the browser mounts.
  */
 export class StartCheckout {
   /** `gateway` is null when Stripe keys are missing. */
-  constructor(private readonly d: { lookup: SubscriptionLookup; subscriptions: SubscriptionWriter; gateway: Checkout | null; priceIds: PriceIds }) {}
+  constructor(private readonly d: { lookup: SubscriptionLookup; subscriptions: SubscriptionWriter; gateway: Checkout | null; priceIds: PriceIds; seats: FoundingSeats; holds: SeatHolds; clock: Clock }) {}
 
   /** `trialDays` comes from an admin invite (D-039); otherwise the standard trial. */
   async execute(input: { who: Actor; company: string; email: string; name: string; planId: string; origin: string; trialDays?: number }): Promise<string> {
-    const { gateway, lookup, subscriptions, priceIds } = this.d;
+    const { gateway, lookup, priceIds } = this.d;
     must(input.who, "billing");
     if (!gateway) throw new BillingOff();
     const priceId = priceIds[input.planId];
@@ -28,6 +31,26 @@ export class StartCheckout {
 
     const existing = await lookup.forOrg(input.who.orgId);
     if (existing && PAYING.has(existing.status)) throw new AlreadySubscribed();
+    const founding = isFounding(input.planId);
+    const now = this.d.clock.now();
+    // An earlier checkout of theirs may still be open on the same place, so only a new hold is let go on failure.
+    const alreadyHeld = founding && (await this.d.seats.heldBy(input.who.orgId, now));
+    if (founding) await this.holdSeat(input.who.orgId, now);
+    try {
+      return await this.open(input, gateway, priceId, existing, founding ? minutesAfter(now, CHECKOUT_MINUTES) : null);
+    } catch (err) {
+      if (founding && !alreadyHeld) await this.d.holds.release(input.who.orgId);
+      throw err;
+    }
+  }
+
+  private async holdSeat(orgId: string, now: Date) {
+    await this.d.holds.hold({ orgId, now, until: minutesAfter(now, HOLD_MINUTES), seats: FOUNDING_SEATS });
+    if (!(await this.d.seats.heldBy(orgId, now))) throw new FoundingFull();
+  }
+
+  private async open(input: Parameters<StartCheckout["execute"]>[0], gateway: Checkout, priceId: string, existing: SubscriptionRecord | null, expiresAt: Date | null) {
+    const { subscriptions } = this.d;
     let customerId = existing?.stripeCustomerId;
     if (!customerId) {
       customerId = await gateway.createCustomer({ orgId: input.who.orgId, company: input.company, email: input.email, name: input.name });
@@ -42,6 +65,7 @@ export class StartCheckout {
       priceId,
       trialDays,
       returnUrl: `${input.origin}/subscribe/return?session_id={CHECKOUT_SESSION_ID}`,
+      expiresAt,
     });
   }
 }
@@ -102,7 +126,7 @@ export class ApplyStripeEvent {
     if (!owner) return;
     const price = this.d.priceLabel(sub.plan) ?? "your plan's price";
     const sent = await this.d.mailer.send(
-      trialEndingMail({ to: owner.email, name: owner.name, company: owner.company, appName: this.d.appName, trialEnd: sub.trialEnd, price, accountUrl: `${this.d.appUrl}/account` }),
+      trialEndingMail({ to: owner.email, name: owner.name, company: owner.company, appName: this.d.appName, trialEnd: sub.trialEnd, price, founding: isFounding(sub.plan), accountUrl: `${this.d.appUrl}/account` }),
     );
     if (!sent) this.d.log.warn("trial reminder not sent", { orgId });
   }

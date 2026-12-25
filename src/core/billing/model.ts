@@ -21,6 +21,38 @@ export class CheckoutNotFinished extends Error {
   }
 }
 
+/** Every founding place is taken or being paid for right now. */
+export class FoundingFull extends Error {
+  constructor() {
+    super("The last founding place was just taken. You can start at the full price, and nothing was charged.");
+  }
+}
+
+/** How many paying distilleries get the founding price (D-041). */
+export const FOUNDING_SEATS = 10;
+
+export const isFounding = (planId: string) => planId.startsWith("founding-");
+
+/** How long a founding checkout stays open. Stripe's shortest is 30 minutes. */
+export const CHECKOUT_MINUTES = 31;
+/** How long a place is kept for an open checkout: past its end, so a payment made in the last minute still counts. */
+export const HOLD_MINUTES = 45;
+
+/** Founding places: taken by a trial or a paying subscription, or held by a checkout that is still open. */
+export type SeatCount = { taken: number; held: number };
+export type FoundingOffer = {
+  total: number;
+  /** Places nobody has taken yet, the number we show. */
+  left: number;
+  /** True when a new checkout can get one now: the ones left aren't all held by open checkouts. */
+  open: boolean;
+};
+
+export function foundingOffer(count: SeatCount): FoundingOffer {
+  const left = Math.max(0, FOUNDING_SEATS - count.taken);
+  return { total: FOUNDING_SEATS, left, open: left - count.held > 0 };
+}
+
 /** How long a new distillery tries Proofline before the first charge (D-038). */
 export const TRIAL_DAYS = 7;
 
@@ -161,20 +193,21 @@ export function syncFromEvent(
 }
 
 /** The reminder an owner gets three days before the trial ends and the card is charged. */
-export function trialEndingMail(input: { to: string; name: string; company: string; appName: string; trialEnd: Date; price: string; accountUrl: string }) {
+export function trialEndingMail(input: { to: string; name: string; company: string; appName: string; trialEnd: Date; price: string; founding: boolean; accountUrl: string }) {
+  const terms = input.founding ? ", at your founding price" : "";
   const day = input.trialEnd.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "Pacific/Honolulu" });
   const hi = input.name ? `Hi ${input.name},` : "Hi,";
   const subject = `Your ${input.appName} trial for ${input.company} ends ${day}`;
   const text = [
     hi,
     "",
-    `Your ${input.appName} trial for ${input.company} ends on ${day}. Your card will be charged ${input.price} a month from then, at your founding price.`,
+    `Your ${input.appName} trial for ${input.company} ends on ${day}. Your card will be charged ${input.price} a month from then${terms}.`,
     "",
     `Nothing to do if you're staying. To change your plan or cancel, open Billing: ${input.accountUrl}`,
     "",
     `Rob, ${input.appName}`,
   ].join("\n");
   const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  const html = `<p>${esc(hi)}</p><p>Your ${esc(input.appName)} trial for <b>${esc(input.company)}</b> ends on <b>${esc(day)}</b>. Your card will be charged ${esc(input.price)} a month from then, at your founding price.</p><p>Nothing to do if you're staying. To change your plan or cancel, open <a href="${esc(input.accountUrl)}">Billing</a>.</p><p>Rob, ${esc(input.appName)}</p>`;
+  const html = `<p>${esc(hi)}</p><p>Your ${esc(input.appName)} trial for <b>${esc(input.company)}</b> ends on <b>${esc(day)}</b>. Your card will be charged ${esc(input.price)} a month from then${terms}.</p><p>Nothing to do if you're staying. To change your plan or cancel, open <a href="${esc(input.accountUrl)}">Billing</a>.</p><p>Rob, ${esc(input.appName)}</p>`;
   return { to: input.to, subject, text, html };
 }

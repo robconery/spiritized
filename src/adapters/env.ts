@@ -21,6 +21,10 @@ type AppEnv = {
   STRIPE_PRICE_FOUNDING_2?: string;
   STRIPE_PRICE_FOUNDING_3?: string;
   STRIPE_PRICE_FOUNDING_4?: string;
+  STRIPE_PRICE_FULL_1?: string;
+  STRIPE_PRICE_FULL_2?: string;
+  STRIPE_PRICE_FULL_3?: string;
+  STRIPE_PRICE_FULL_4?: string;
 };
 
 export const appEnv = env as unknown as AppEnv;

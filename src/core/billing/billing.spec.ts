@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { Actor } from "../floor/commands";
 import { NotAllowed, ReadOnlyCompany, must } from "../tenancy/model";
-import { aSubscription, FakeGateway, FakeSubscriptions, RecordingLogger, RecordingMailer } from "../testing/fakes";
+import { aSubscription, FakeGateway, FakeSeats, FixedClock, FakeSubscriptions, RecordingLogger, RecordingMailer } from "../testing/fakes";
 import { ApplyStripeEvent, ConfirmCheckout, OpenBillingPortal, StartCheckout } from "./commands";
-import { AlreadySubscribed, BillingOff, CheckoutNotFinished, TRIAL_DAYS, accessFor, billingView, syncFromEvent, type StripeEvent } from "./model";
+import { AlreadySubscribed, BillingOff, CheckoutNotFinished, FOUNDING_SEATS, FoundingFull, TRIAL_DAYS, accessFor, billingView, foundingOffer, syncFromEvent, type StripeEvent } from "./model";
 import type { BillingContacts } from "./ports";
 
 const priceIds = { pro: "price_pro" };
@@ -11,7 +11,7 @@ const planFor = (id: string) => (id === "price_pro" ? "pro" : null);
 const origin = "https://app.test";
 const owner: Actor = { orgId: "o1", userId: "u1", name: "Pat", role: "owner" };
 const checkout = (subscriptions: FakeSubscriptions, gateway: FakeGateway | null, prices: Record<string, string> = priceIds) =>
-  new StartCheckout({ lookup: subscriptions, subscriptions, gateway, priceIds: prices });
+  new StartCheckout({ lookup: subscriptions, subscriptions, gateway, priceIds: prices, seats: new FakeSeats(), holds: new FakeSeats(), clock: new FixedClock(new Date("2026-12-25T00:00:00Z")) });
 const start = { who: owner, company: "Kauai Spirits", email: "pat@example.com", name: "Pat", origin, planId: "pro" };
 const contacts: BillingContacts = { ownerOf: async () => ({ email: "pat@example.com", name: "Pat", company: "Kauai Spirits" }) };
 const apply = (subscriptions: FakeSubscriptions, mailer = new RecordingMailer(), log = new RecordingLogger()) =>
@@ -259,6 +259,70 @@ describe("the plan shown on the account page", () => {
   describe("given a paid subscription", () => {
     it("then it can be managed in the portal", () => {
       expect(billingView(aSubscription(), "free").canManage).toBe(true);
+    });
+  });
+});
+
+describe("the founding price", () => {
+  const now = new Date("2026-12-25T00:00:00Z");
+  const prices = { "founding-1": "price_f1", "full-1": "price_u1" };
+  const buy = (seats: FakeSeats, gateway = new FakeGateway(), orgId = "o1", planId = "founding-1") =>
+    new StartCheckout({ lookup: new FakeSubscriptions(), subscriptions: new FakeSubscriptions(), gateway, priceIds: prices, seats, holds: seats, clock: new FixedClock(now) }).execute({
+      ...start,
+      who: { ...owner, orgId },
+      planId,
+    });
+
+  describe("given nine places are taken", () => {
+    let seats: FakeSeats;
+    beforeEach(() => {
+      seats = new FakeSeats(FOUNDING_SEATS - 1);
+    });
+    it("then the tenth distillery gets a founding checkout", async () => {
+      const gateway = new FakeGateway();
+      await buy(seats, gateway);
+      expect(gateway.checkouts[0].priceId).toBe("price_f1");
+    });
+    it("then a second distillery is refused while the first is checking out", async () => {
+      await buy(seats);
+      await expect(buy(seats, new FakeGateway(), "o2")).rejects.toBeInstanceOf(FoundingFull);
+    });
+    it("then the first can reopen its own checkout", async () => {
+      await buy(seats);
+      await expect(buy(seats)).resolves.toBeTruthy();
+    });
+    it("then the checkout closes before the hold does", async () => {
+      const gateway = new FakeGateway();
+      await buy(seats, gateway);
+      expect(Number(gateway.checkouts[0].expiresAt)).toBeLessThan(Number(seats.holds.get("o1")));
+    });
+    it("then the place is let go when Stripe fails", async () => {
+      const gateway = new FakeGateway();
+      gateway.embeddedCheckout = async () => {
+        throw new Error("Stripe is down");
+      };
+      await buy(seats, gateway).catch(() => {});
+      expect(seats.holds.size).toBe(0);
+    });
+  });
+
+  describe("given all ten are taken", () => {
+    it("then a founding checkout is refused", async () => {
+      await expect(buy(new FakeSeats(FOUNDING_SEATS))).rejects.toBeInstanceOf(FoundingFull);
+    });
+    it("then the full price still sells", async () => {
+      const gateway = new FakeGateway();
+      await buy(new FakeSeats(FOUNDING_SEATS), gateway, "o1", "full-1");
+      expect(gateway.checkouts[0].priceId).toBe("price_u1");
+    });
+  });
+
+  describe("given one place left and someone checking out with it", () => {
+    it("then it still shows as left", () => {
+      expect(foundingOffer({ taken: 9, held: 1 }).left).toBe(1);
+    });
+    it("then nobody else can start on it", () => {
+      expect(foundingOffer({ taken: 9, held: 1 }).open).toBe(false);
     });
   });
 });

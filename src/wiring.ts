@@ -1,7 +1,7 @@
 import { drizzle } from "drizzle-orm/d1";
 import { createAuth, oauthProviders } from "./adapters/auth/auth";
 import { D1AdminReader, D1CompWriter, D1InviteLookup, D1InviteWriter } from "./adapters/d1/admin";
-import { D1BillingContacts, D1BillingSummary, D1SubscriptionLookup, D1SubscriptionWriter } from "./adapters/d1/billing";
+import { D1BillingContacts, D1BillingSummary, D1FoundingSeats, D1SeatHolds, D1SubscriptionLookup, D1SubscriptionWriter } from "./adapters/d1/billing";
 import { D1CodeThrottle, D1TourLog, D1TourSeen, D1Users } from "./adapters/d1/users";
 import { mailer } from "./adapters/email/mailer";
 import { appEnv, appName, secret } from "./adapters/env";
@@ -33,6 +33,7 @@ import { type AiProvider, type AskSource, activeOf } from "./core/ai/model";
 import { ChooseAi, ConnectAi, DisconnectAi } from "./core/ai/commands";
 import type { ChatModel } from "./core/chat/ports";
 import { AcceptAdminInvite, ChangeSize, ExtendTrial, InviteDistillery, SetComped } from "./core/admin/commands";
+import { foundingOffer } from "./core/billing/model";
 import { ApplyStripeEvent, ConfirmCheckout, OpenBillingPortal, StartCheckout } from "./core/billing/commands";
 
 /** The admin emails, lower case. */
@@ -86,6 +87,7 @@ export function wire() {
   const gateway = stripeKey ? new StripeGateway(stripeKey) : null;
   const lookup = new D1SubscriptionLookup(db);
   const subscriptions = new D1SubscriptionWriter(db);
+  const seats = new D1FoundingSeats(db);
   const users = new D1Users(db);
   const prices = priceIds();
   const log = new ConsoleLogger();
@@ -137,7 +139,9 @@ export function wire() {
     subscriptionFor: (orgId: string) => lookup.forOrg(orgId),
     /** True for an email in ADMIN_EMAILS: Rob's own companies never pay (D-038). */
     isAdminEmail: isAdmin,
-    startCheckout: new StartCheckout({ lookup, subscriptions, gateway, priceIds: prices }),
+    startCheckout: new StartCheckout({ lookup, subscriptions, gateway, priceIds: prices, seats, holds: new D1SeatHolds(db), clock: new SystemClock() }),
+    /** Query: founding places left (D-041). Pass a company to ignore the place its own open checkout holds. */
+    foundingOffer: async (orgId?: string) => foundingOffer(await seats.count(new Date(), orgId)),
     openBillingPortal: new OpenBillingPortal({ lookup, gateway }),
     applyStripeEvent: stripeEvents,
     confirmCheckout: new ConfirmCheckout({ gateway, apply: stripeEvents }),

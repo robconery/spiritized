@@ -83,6 +83,12 @@ export const subscription = sqliteTable(
   (t) => [index("subscription_customer_idx").on(t.stripeCustomerId), index("subscription_paid_by_idx").on(t.paidBy)],
 );
 
+/** A founding place kept for a company while its checkout is open (D-041). A finished checkout counts through `subscription`. */
+export const foundingHold = sqliteTable("founding_hold", {
+  orgId: text("org_id").primaryKey(),
+  expiresAt: ts("expires_at").notNull(),
+});
+
 // ---------- Distillery (one organization = one company, many facilities) ----------
 // Every row below carries org_id, and every query filters by it (tenant isolation).
 

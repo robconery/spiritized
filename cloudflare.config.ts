@@ -40,6 +40,11 @@ export default defineConfig({
       STRIPE_PRICE_FOUNDING_2: bindings.secret(),
       STRIPE_PRICE_FOUNDING_3: bindings.secret(),
       STRIPE_PRICE_FOUNDING_4: bindings.secret(),
+      // The same four sizes at the full price, for everyone after the ten founding places (D-041).
+      STRIPE_PRICE_FULL_1: bindings.secret(),
+      STRIPE_PRICE_FULL_2: bindings.secret(),
+      STRIPE_PRICE_FULL_3: bindings.secret(),
+      STRIPE_PRICE_FULL_4: bindings.secret(),
     },
   }),
 });

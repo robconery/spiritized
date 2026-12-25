@@ -1,7 +1,7 @@
 import { Header } from "@/components/header";
 import Link from "next/link";
 import { FOUNDING_LOCK_YEARS, planById } from "@/billing/plans";
-import { TRIAL_DAYS } from "@/core/billing/model";
+import { TRIAL_DAYS, isFounding } from "@/core/billing/model";
 import { wire } from "@/wiring";
 import { requireMember } from "../lib/company";
 import { portalAction } from "./actions";
@@ -101,7 +101,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
                       <p className="mt-1 text-sm text-ink-2">
                         {billing.cancelAtPeriodEnd
                           ? `Cancelled. ${org.name} turns read-only on ${date(billing.trialEnd)}.`
-                          : `Your card is charged ${plan.price} on ${date(billing.trialEnd)}, then every month. Founding price locked for ${FOUNDING_LOCK_YEARS} years.`}
+                          : `Your card is charged ${plan.price} on ${date(billing.trialEnd)}, then every month.${isFounding(plan.id) ? ` Founding price locked for ${FOUNDING_LOCK_YEARS} years.` : ""}`}
                       </p>
                     )}
                     {access.state === "active" && billing.renewsAt && (

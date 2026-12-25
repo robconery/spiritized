@@ -2,9 +2,9 @@
  * The plans, in one place. The landing page, the account page and checkout read from here.
  *
  * One subscription per distillery. Every plan unlocks the whole product; the plan
- * only sets the price, by annual proof gallons produced (D-002). Founding members
- * pay half of their tier from the first month, locked for three years.
- * Prices are proposals until Rob sets them (D-010).
+ * only sets the price, by annual proof gallons produced (D-002). The first ten paying
+ * distilleries take a founding place and pay half, locked for three years; everyone
+ * after them pays the full price of the same size (D-041).
  *
  * To turn a plan on in Stripe:
  *   1. Make a product and a recurring monthly price in Stripe and copy its price id (price_...).
@@ -14,7 +14,15 @@
  */
 export type PlanId = (typeof PLANS)[number]["id"];
 
-export type PriceEnv = "STRIPE_PRICE_FOUNDING_1" | "STRIPE_PRICE_FOUNDING_2" | "STRIPE_PRICE_FOUNDING_3" | "STRIPE_PRICE_FOUNDING_4";
+export type PriceEnv =
+  | "STRIPE_PRICE_FOUNDING_1"
+  | "STRIPE_PRICE_FOUNDING_2"
+  | "STRIPE_PRICE_FOUNDING_3"
+  | "STRIPE_PRICE_FOUNDING_4"
+  | "STRIPE_PRICE_FULL_1"
+  | "STRIPE_PRICE_FULL_2"
+  | "STRIPE_PRICE_FULL_3"
+  | "STRIPE_PRICE_FULL_4";
 
 export type Plan = {
   id: string;
@@ -37,6 +45,9 @@ export const FOUNDING_FEATURES = [
   "Free bookkeeper seat",
   "Barrel labels on day one",
 ] as const;
+
+/** What every plan at the full price includes. */
+export const FULL_FEATURES = ["Every feature, unlimited users", "Your last filed reports reproduced first", "Free bookkeeper seat", "Barrel labels on day one"] as const;
 
 /** How long a founding price stays locked. */
 export const FOUNDING_LOCK_YEARS = 3;
@@ -86,12 +97,51 @@ export const PLANS = [
     features: FOUNDING_FEATURES,
     priceEnv: "STRIPE_PRICE_FOUNDING_4",
   },
+  {
+    id: "full-1",
+    name: "Full price",
+    size: "Under 5,000 PG a year",
+    price: "$150",
+    period: "per month",
+    features: FULL_FEATURES,
+    priceEnv: "STRIPE_PRICE_FULL_1",
+  },
+  {
+    id: "full-2",
+    name: "Full price",
+    size: "5,000 to 25,000 PG a year",
+    price: "$300",
+    period: "per month",
+    features: FULL_FEATURES,
+    priceEnv: "STRIPE_PRICE_FULL_2",
+  },
+  {
+    id: "full-3",
+    name: "Full price",
+    size: "25,000 to 100,000 PG a year",
+    price: "$500",
+    period: "per month",
+    features: FULL_FEATURES,
+    priceEnv: "STRIPE_PRICE_FULL_3",
+  },
+  {
+    id: "full-4",
+    name: "Full price",
+    size: "Over 100,000 PG a year",
+    price: "$800",
+    period: "per month",
+    features: FULL_FEATURES,
+    priceEnv: "STRIPE_PRICE_FULL_4",
+  },
 ] as const satisfies readonly Plan[];
 
 export const FREE_PLAN: Plan = PLANS[0];
 
-/** The paid tiers, for the pricing table. */
-export const PAID_PLANS: readonly Plan[] = PLANS.filter((p) => p.id !== FREE_PLAN.id);
+/** The founding price of each size, smallest first. */
+export const FOUNDING_PLANS: readonly Plan[] = PLANS.filter((p) => p.id.startsWith("founding-"));
+
+/** The full price of each size, in the same order. */
+export const FULL_PLANS: readonly Plan[] = PLANS.filter((p) => p.id.startsWith("full-"));
 
 export function planById(id: string): Plan {
   return PLANS.find((p) => p.id === id) ?? FREE_PLAN;

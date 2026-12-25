@@ -33,7 +33,7 @@ export class StripeGateway implements PaymentGateway {
     return c.id;
   }
 
-  async embeddedCheckout(input: { customerId: string; orgId: string; userId: string; priceId: string; trialDays: number; returnUrl: string }) {
+  async embeddedCheckout(input: { customerId: string; orgId: string; userId: string; priceId: string; trialDays: number; returnUrl: string; expiresAt: Date | null }) {
     const s = await this.call<{ client_secret: string }>("POST", "/checkout/sessions", {
       mode: "subscription",
       ui_mode: "embedded_page",
@@ -50,6 +50,7 @@ export class StripeGateway implements PaymentGateway {
       "allowed_payment_method_types[1]": "link",
       allow_promotion_codes: "true",
       return_url: input.returnUrl,
+      ...(input.expiresAt ? { expires_at: String(Math.floor(input.expiresAt.getTime() / 1000)) } : {}),
     });
     return s.client_secret;
   }
