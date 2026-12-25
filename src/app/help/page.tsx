@@ -257,6 +257,13 @@ export default function HelpPage() {
             Enter a supplier invoice by typing its lines: item, quantity, unit price. Capture turns it into a receipt draft for you to approve.
           </p>
 
+          <h3>Taking your data out</h3>
+          <p>
+            Open <b>Account</b> and choose <b>Export everything</b>. You get one zip file with the ledger, barrels, reports, products, customers and
+            invoices as spreadsheets, plus the same records in one JSON file for another system. The owner and the back office can do it any time, also
+            after the plan ends.
+          </p>
+
           <h2 id="bookkeepers">Bookkeepers</h2>
           <p>
             A bookkeeper signs in once and sees every distillery they serve, each with its month&apos;s state and the drafts waiting. Open one to work

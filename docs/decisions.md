@@ -284,3 +284,9 @@ Append-only. Newest at the bottom.
 **Why:** Rob on Dec 25: "I'd rather add the unbuilt stuff." No real Ekos export has been seen yet, so the reader is general and tested on made-up files.
 **Alternatives:** A fixed Ekos template (unknown until the design partner's export arrives). Posting replays to a second company (leaves junk data behind).
 **Touches:** src/core/migration/, src/adapters/d1/migration.ts, src/adapters/system/spreadsheet.ts, src/db/schema.ts, migrations/0010, src/app/app/switch/, next.config.ts (6 MB action limit)
+
+## D-044 · 2026-12-25 · feature
+**Status:** accepted
+**Decision:** "Export everything" on the Account page downloads one zip: the ledger with names, barrels, what is on hand, every report line by month, a sheet per kind of stored record, and all records as one JSON file. Owner and back office can do it, on any plan and on none: `export` is a permission of its own that read-only never takes away. Nothing is deleted when a plan ends, so a cancelled company keeps read access and the export, well past the 12 months the site promises. Secrets (sign-ins, API keys, tokens, card details) stay out. A test fails when a new table of a company is neither exported nor left out on purpose.
+**Why:** Rob on Dec 25: "I'd rather add the unbuilt stuff." The home page promises a full export any time.
+**Touches:** src/core/export/, src/core/tenancy/model.ts, src/adapters/d1/export.ts, src/adapters/system/zip.ts, src/app/app/export/route.ts, src/app/account/page.tsx

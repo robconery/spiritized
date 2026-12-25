@@ -11,7 +11,9 @@ import { StripeGateway } from "./adapters/stripe/stripe-gateway";
 import * as d1 from "./adapters/d1/distillery";
 import { AddSupplierBill, ApproveDraft, EditDraft, ImportPosSales, RejectDraft, RunAgents } from "./core/agents/commands";
 import { D1ImportFileWriter, D1ImportFiles, D1MigrationReader, D1MigrationWriter } from "./adapters/d1/migration";
+import { D1RecordsReader } from "./adapters/d1/export";
 import { SpreadsheetReader } from "./adapters/system/spreadsheet";
+import { zip } from "./adapters/system/zip";
 import { FinishSwitch, FixImportRow, MapImport, MarkOldReadOnly, PostImport, RemoveImport, SaveFiled, StartMigration, UndoImport, UploadImport } from "./core/migration/commands";
 import { CloseMonth, MarkFiled } from "./core/close/commands";
 import { RecordEntry, ReverseEntry } from "./core/floor/commands";
@@ -259,6 +261,8 @@ function distillery(db: ReturnType<typeof drizzle<Record<string, never>>>, log: 
 
     // Moving from another system (D-043)
     importFiles,
+    recordsReader: new D1RecordsReader(db),
+    zip,
     migrationReader: migrations,
     startMigration: new StartMigration({ migrations, writer: migrationWriter, plant, clock }),
     uploadImport: new UploadImport({ sheets: new SpreadsheetReader(), files: importWriter, migrations, ids, clock }),

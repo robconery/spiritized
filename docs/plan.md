@@ -197,7 +197,7 @@ Status: todo
 ## Sprint 14: Admin, export, API and self-serve
 Goal: the product stands on its own for founding distilleries two to ten. → F15
 Status: todo
-- [ ] P-130 · Full export of events and projections, also after cancelling · todo
+- [x] P-130 · Full export of events and projections, also after cancelling · done (D-044)
 - [ ] P-131 · Audit log of every write and export · todo
 - [ ] P-132 · Public API with OpenAPI and scoped keys · todo
 - [x] P-133 · MCP server over the same operations · done (→ D-021, D-022)

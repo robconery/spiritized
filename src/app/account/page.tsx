@@ -36,6 +36,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   const plan = planById(billing.planId);
   const note = BILLING_NOTES[(await searchParams).billing ?? ""];
   const owner = m.can("billing");
+  const canExport = m.can("export");
 
   return (
     <>
@@ -125,6 +126,19 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
               )}
             </div>
           </Section>
+
+          {canExport && (
+            <Section title="Your data" hint="On any plan, and after you cancel.">
+              <div className="card flex flex-wrap items-center justify-between gap-4 p-5">
+                <p className="max-w-md text-sm text-ink-2">
+                  Download everything {org.name} has here: the ledger, barrels, reports, products, customers and invoices, as spreadsheets and one JSON file.
+                </p>
+                <a href="/app/export" download className="btn-secondary">
+                  Export everything
+                </a>
+              </div>
+            </Section>
+          )}
 
           <Section title="Session">
             <SignOutButton />

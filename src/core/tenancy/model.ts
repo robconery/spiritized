@@ -13,11 +13,11 @@ export type Membership = { orgId: string; userId: string; role: Role; createdAt:
 export type Invite = { id: string; orgId: string; email: string; role: Role; invitedBy: string; createdAt: Date; acceptedAt: Date | null };
 
 /** Something someone wants to do. Checked on the server for every action. */
-export type Permission = "log" | "approve" | "close" | "invoice" | "setup" | "team" | "billing";
+export type Permission = "log" | "approve" | "close" | "invoice" | "setup" | "team" | "billing" | "export";
 
 const GRANTS: Record<Role, Permission[]> = {
-  owner: ["log", "approve", "close", "invoice", "setup", "team", "billing"],
-  bookkeeper: ["log", "approve", "close", "invoice"],
+  owner: ["log", "approve", "close", "invoice", "setup", "team", "billing", "export"],
+  bookkeeper: ["log", "approve", "close", "invoice", "export"],
   staff: ["log"],
 };
 
@@ -35,7 +35,7 @@ export class ReadOnlyCompany extends Error {
   }
 }
 
-/** What a read-only company can no longer do. Team and billing stay open so the owner can fix it. */
+/** What a read-only company can no longer do. Team and billing stay open so the owner can fix it, and a full export always works (D-044). */
 export const WRITE_PERMISSIONS: ReadonlySet<Permission> = new Set(["log", "approve", "close", "invoice", "setup"]);
 
 /** Who is acting: their role, and whether their company is read-only. */
