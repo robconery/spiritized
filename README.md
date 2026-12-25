@@ -99,6 +99,8 @@ More: [the idea pipeline](docs/guides/idea-pipeline.md) · [building with Claude
 | [GitHub and Google sign-in](docs/guides/oauth.md) | Add the social sign-in buttons |
 | [Billing with Stripe](docs/guides/billing.md) | Plans, checkout, the portal, the webhook, and adding a plan |
 | [Ask: chat with your distillery](docs/guides/ask.md) | Turn on Claude for the in-app chat |
+| [Square](docs/guides/square.md) | Tasting-room sales come off your stock: the Square app, webhook and secrets |
+| [QuickBooks Online](docs/guides/quickbooks.md) | Send invoices, bills and month-end entries: the Intuit app, review and secrets |
 | [Files and uploads](docs/guides/storage.md) | Store uploads in R2 and serve them from `/files` |
 | [Deploy to Cloudflare](docs/guides/deploy.md) | First deploy, secrets, migrations and a custom domain |
 | [How the code is built](docs/guides/architecture.md) | Core, adapters, wiring, and where a new feature goes |

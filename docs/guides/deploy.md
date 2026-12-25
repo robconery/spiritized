@@ -37,7 +37,7 @@ In the commands below, `<your-app-name>` is the `name` you set in `cloudflare.co
    STRIPE_PRICE_FOUNDING_3=
    STRIPE_PRICE_FOUNDING_4=
    ```
-   Leave out the ones you don't use yet. Use a new `BETTER_AUTH_SECRET`, not the one from `.dev.vars`. `BETTER_AUTH_URL` has no trailing slash. If you don't have a domain yet, deploy once, then set it to your `*.workers.dev` URL (see step 6).
+   Add every other name declared with `bindings.secret()` in `cloudflare.config.ts` too, blank if you don't use it yet. A deploy stops when one is missing. Use a new `BETTER_AUTH_SECRET`, not the one from `.dev.vars`. `BETTER_AUTH_URL` has no trailing slash. If you don't have a domain yet, deploy once, then set it to your `*.workers.dev` URL (see step 6).
 
 3. **Build and deploy:**
    ```bash
@@ -79,6 +79,24 @@ for n in 1 2 3 4; do bunx wrangler secret put STRIPE_PRICE_FOUNDING_$n --name <y
 ```
 
 It asks for the value. Every secret the app reads must also be declared with `bindings.secret()` in `cloudflare.config.ts` and listed, with no value, in `.dev.vars.example`.
+
+### Square and QuickBooks secrets
+
+Seven secrets came with the [Square](square.md) and [QuickBooks](quickbooks.md) connections. They have to exist before the first deploy that includes them, or the deploy stops with "The following required secrets have not been set". Blank values are fine and keep a connection off. To set them all blank, write a file Git ignores, `.dev.vars.connections`:
+
+```
+SQUARE_ENV=
+SQUARE_APP_ID=
+SQUARE_APP_SECRET=
+SQUARE_WEBHOOK_SIGNATURE_KEY=
+QBO_ENV=
+QBO_CLIENT_ID=
+QBO_CLIENT_SECRET=
+```
+
+Then `bun run build && bunx cf deploy --secrets-file .dev.vars.connections`, and delete the file. The other secrets stay as they are.
+
+The Worker also runs on a timer every five minutes to catch up with both. It is set in `cloudflare.config.ts` and goes live with the deploy.
 
 ## Database changes
 
