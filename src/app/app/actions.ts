@@ -355,4 +355,5 @@ export async function chooseAiAction(_p: FormState, form: FormData): Promise<For
 export async function finishTourAction(): Promise<void> {
   const user = await requireUser();
   await wire().finishTour.execute({ userId: user.id });
+  revalidatePath("/app", "layout"); // so the floor page kept on the phone doesn't open the tour again
 }

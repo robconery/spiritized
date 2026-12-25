@@ -78,9 +78,10 @@ export function heldBy(entries: OutboxEntry[]) {
 
 const valuesOf = (fields: Field[], name: string) => fields.filter(([k]) => k === name).map(([, v]) => v);
 
-/** One short line for the list. `names` turns ids into what the form showed. */
+/** One short line for the list, barrels first. `names` turns ids into what the form showed. */
 export function summarize(fields: Field[], names: Map<string, string>): string {
   const parts = new Map<string, string[]>();
-  for (const [k, v] of fields) if (v.trim() && k !== "facilityId") parts.set(k, [...(parts.get(k) ?? []), names.get(`${k}=${v}`) ?? names.get(v) ?? v]);
+  const barrelsFirst = [...fields].sort(([a], [b]) => Number(b === "barrelId") - Number(a === "barrelId"));
+  for (const [k, v] of barrelsFirst) if (v.trim() && k !== "facilityId") parts.set(k, [...(parts.get(k) ?? []), names.get(`${k}=${v}`) ?? names.get(v) ?? v]);
   return [...parts].map(([k, v]) => `${names.has(`label:${k}`) ? `${names.get(`label:${k}`)} ` : ""}${v.length > 4 ? `${v.slice(0, 3).join(", ")} and ${v.length - 3} more` : v.join(", ")}`).join(" · ");
 }

@@ -14,10 +14,10 @@ const clock = (iso: string) => {
 };
 const count = (n: number) => `${n} ${n === 1 ? "entry" : "entries"}`;
 
-function line(o: OutboxState, waiting: number): string {
+function line(o: OutboxState, waiting: number, look: number): string {
   if (!o.ready) return "Checking the connection";
   if (o.signedOut) return waiting ? `You're signed out. ${count(waiting)} waiting to send.` : "You're signed out.";
-  if (o.online) return waiting ? `Online. Sending ${count(waiting)}.` : "Online. Everything is sent.";
+  if (o.online) return waiting ? `Online. Sending ${count(waiting)}.` : look ? `Online. ${look === 1 ? "One entry needs" : `${look} entries need`} a look.` : "Online. Everything is sent.";
   const why = o.serverDown ? "Can't reach the server." : "No connection.";
   return waiting ? `${why} ${count(waiting)} waiting to send.` : `${why} Keep logging, it saves on this phone.`;
 }
@@ -43,13 +43,13 @@ export function FloorStatus({ userId, orgId, renderedAt }: { userId: string; org
     router.refresh();
   }, [o.stale, router]);
 
-  const calm = o.online && !o.signedOut;
+  const calm = o.online && !o.signedOut && !look.length;
   return (
     <>
       <div className="mt-5 flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1 rounded-[14px] bg-white/[0.05] px-4 py-2.5 text-sm ring-1 ring-white/10">
         <p role="status" className="flex min-w-0 items-center gap-2.5 font-medium text-paper">
           <span aria-hidden className={`size-2 shrink-0 rounded-full ${!o.ready ? "bg-paper/40" : calm ? "bg-[#8fbf7a]" : "bg-spirit"}`} />
-          {line(o, waiting)}
+          {line(o, waiting, look.length)}
         </p>
         {(o.lastSent || !o.online) && (
           <p className="num text-paper/60 sm:ml-auto">
