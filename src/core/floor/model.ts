@@ -15,6 +15,7 @@ import {
   round2,
 } from "../ledger/model";
 import type { Sku } from "../plant/model";
+import { MATERIALS, type MaterialId } from "../reports/model/forms";
 
 type Ids = () => string;
 const blank = (id: string, facilityId: string, at: Date): Omit<NewEvent, "type"> => ({
@@ -43,9 +44,25 @@ const num = (v: unknown, what: string) => {
 };
 export const optionalNum = (v: unknown) => (v === null || v === undefined || String(v).trim() === "" ? null : num(v, "That value"));
 
-export function mashEvent(i: { id: string; facilityId: string; at: Date; batchId: string; vesselId: string; gallons: number; gravity: number | null; recipe: string | null }): NewEvent {
+/** Pounds of each grain, gallons of molasses: 5110.40 Part VI. */
+export type Materials = Partial<Record<MaterialId, number>>;
+
+/** Reads the amounts typed for a mash. Blank means none; anything else must be a positive number. */
+export function materialsOf(read: (id: MaterialId) => string): Materials {
+  const out: Materials = {};
+  for (const id of Object.keys(MATERIALS) as MaterialId[]) {
+    const raw = read(id).replace(/,/g, "").trim();
+    if (!raw) continue;
+    const n = Number(raw);
+    if (!Number.isFinite(n) || n < 0 || n > 1_000_000) throw new InvalidEntry(`${MATERIALS[id].label} must be a number of ${MATERIALS[id].unit === "lb" ? "pounds" : "gallons"}.`);
+    if (n > 0) out[id] = n;
+  }
+  return out;
+}
+
+export function mashEvent(i: { id: string; facilityId: string; at: Date; batchId: string; vesselId: string; gallons: number; gravity: number | null; recipe: string | null; spirit?: string | null; materials?: Materials | null }): NewEvent {
   if (!(i.gallons > 0)) throw new InvalidEntry("How many gallons went into the fermenter?");
-  return { ...blank(i.id, i.facilityId, i.at), type: "mashed", toHolder: null, batchId: i.batchId, data: { vesselId: i.vesselId, gallons: i.gallons, gravity: i.gravity, recipe: i.recipe } };
+  return { ...blank(i.id, i.facilityId, i.at), type: "mashed", toHolder: null, batchId: i.batchId, data: { vesselId: i.vesselId, gallons: i.gallons, gravity: i.gravity, recipe: i.recipe, ...(i.spirit ? { spirit: i.spirit } : {}), ...(i.materials && Object.keys(i.materials).length ? { materials: i.materials } : {}) } };
 }
 
 export function readingEvent(i: { id: string; facilityId: string; at: Date; vesselId: string; batchId: string | null; gravity: number | null; tempF: number | null; abv: number | null; ph: number | null; note: string | null }): NewEvent {

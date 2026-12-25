@@ -28,6 +28,12 @@ export function statusOf(periods: Period[], facilityId: string, month: string): 
   return periods.find((p) => p.facilityId === facilityId && p.month === month)?.status ?? "open";
 }
 
+/** The reports a closed month was closed with, when they were kept on the current form lines. A later change to the mapping never changes them. */
+export function closedReports(p: Period | undefined): MonthReports | null {
+  const packet = p?.packet as { mapping?: unknown; reports?: MonthReports } | null | undefined;
+  return p && isLocked(p.status) && packet?.mapping && packet.reports ? packet.reports : null;
+}
+
 export const isLocked = (s: PeriodStatus) => s === "closed" || s === "filed";
 
 export function cleanConfirmation(c: string): string {

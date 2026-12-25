@@ -22,7 +22,7 @@ export default async function Inbox({ searchParams }: { searchParams: Promise<{ 
   const status = facility && month ? statusOf(i.periods, facility.id, month) : "open";
   const facEvents = facility ? i.events.filter((e) => e.facilityId === facility.id) : [];
   const reports = facility && month ? monthReports(i.events, facility.id, month) : null;
-  const ytd = reports ? (reports.reports.find((r) => r.id === "5000.24")?.lines[1]?.value ?? 0) + reports.taxpaidPg : 0;
+  const ytd = reports ? reports.ytdBeforePg + reports.taxpaidPg : 0;
   const pending = i.drafts.filter((d) => d.status === "pending").sort((a, b) => order(a.agent) - order(b.agent));
   const decided = i.drafts.filter((d) => d.status === "approved" || d.status === "rejected").slice(0, 6);
   const days = month ? daysUntilDue(month, i.now) : 0;

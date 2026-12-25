@@ -249,7 +249,7 @@ export function describe(d: Draft, i: AgentInputs): DraftView {
       source: `Point-of-sale import, ${sales.length} sale${sales.length === 1 ? "" : "s"} in ${monthLabel(d.month, "short")}`,
       rowsHead: ["Date", "Product", "Bottles", "Channel"],
       rows: sales.slice(-12).map((p) => ({ cells: [p.soldOn, s?.code ?? "", String(p.units), p.channel] })),
-      proposal: [`Remove ${units} × ${s?.name ?? "bottles"} taxpaid on ${d.params.soldOn}`, `${fmt(pg)} PG from processing to removed taxpaid (5110.28 line 6, 5000.24 line 1)`],
+      proposal: [`Remove ${units} × ${s?.name ?? "bottles"} taxpaid on ${d.params.soldOn}`, `${fmt(pg)} PG from processing to removed taxpaid (5110.28 line 33, 5000.24 line 9)`],
       fields: [{ key: "units", label: "Bottles to remove", value: units, unit: "bottles", step: "1", min: 1, max: Number(d.params.posUnits) }],
       flagged: false,
       chart: null,
@@ -315,7 +315,7 @@ export function describe(d: Draft, i: AgentInputs): DraftView {
         }),
       ],
       proposal: [
-        diff <= 0 ? `Post a storage loss of ${fmt(-diff)} PG on barrel ${b?.number ?? ""} (5110.11 line 6)` : `Post a storage gain of ${fmt(diff)} PG on barrel ${b?.number ?? ""} (5110.11 line 3)`,
+        diff <= 0 ? `Post a storage loss of ${fmt(-diff)} PG on barrel ${b?.number ?? ""} (5110.11 line 22)` : `Post a storage gain of ${fmt(diff)} PG on barrel ${b?.number ?? ""} (5110.11 line 5)`,
         flagged ? "Or reject to recheck the barrel before accepting." : "",
       ].filter(Boolean),
       fields: [
@@ -339,7 +339,7 @@ export function describe(d: Draft, i: AgentInputs): DraftView {
     rowsHead: ["Report", "Line", "Value", "Check"],
     rows: reports.reports.flatMap((r) =>
       r.lines
-        .filter((l) => l.total || l.flag || l.no === 1 || l.unit === "usd")
+        .filter((l) => (l.total && l.part !== "IV") || l.flag || l.no === "1" && l.part === "I" || l.no === "9" && l.unit === "usd")
         .map((l) => ({ cells: [r.id, `${l.no}. ${l.label}`, l.unit === "usd" ? money(Math.round(l.value * 100)) : fmt(l.value), l.flag ? "Flagged" : r.balanced ? "Balances" : "Off"], hot: Boolean(l.flag) || !r.balanced })),
     ),
     proposal: ["Mark the month ready to close with the four report drafts attached", "Then close it to lock the entries and make the filing packet. You file in Pay.gov."],

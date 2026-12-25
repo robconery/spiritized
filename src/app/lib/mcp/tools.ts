@@ -5,11 +5,11 @@
  */
 import { z } from "zod";
 import { describe, holderNames, workingMonth } from "@/core/agents/model";
-import { closeBlockers, statusOf } from "@/core/close/model";
+import { closeBlockers, closedReports, statusOf } from "@/core/close/model";
 import { bottleEvents, dumpEvents, fillEvents, gaugeEvent, happenedAt, historyOf, lossEvent, readingEvent, removalEvent, stillRunEvents, toProcessingEvent, vesselStatuses } from "@/core/floor/model";
 import { ACCOUNT_LABELS, EVENT_TYPES, InvalidEntry, balances, barrelStates, caseGoods, casesHolder, dueDate, holderContents, label, monthOf, reversedIds, round2, type LedgerEvent } from "@/core/ledger/model";
 import { FACILITY_KINDS, VESSEL_KINDS, type FacilityKind, type VesselKind } from "@/core/plant/model";
-import { packetFields } from "@/core/reports/model";
+import { MAPPING, packetFields } from "@/core/reports/model";
 import { CUSTOMER_KINDS, type CustomerKind, invoiceNumber, invoiceTotal, isOverdue } from "@/core/sales/model";
 import { ROLES, type Role } from "@/core/tenancy/model";
 import { barrelIdFor, facilityFor, type McpContext, skuFor, vesselFor } from "./context";
@@ -186,9 +186,10 @@ export const TOOLS: Tool[] = [
       const f = facilityFor(c, a.facility);
       const i = await inputs(c);
       const m = a.month ?? workingMonth(i.events, i.periods, f.id, c.now);
-      const { reasons, reports } = closeBlockers({ events: i.events, names: holderNames(c.plant), drafts: i.drafts, periods: i.periods, facilityId: f.id, month: m, now: c.now });
+      const { reasons, reports: live } = closeBlockers({ events: i.events, names: holderNames(c.plant), drafts: i.drafts, periods: i.periods, facilityId: f.id, month: m, now: c.now });
       const status = statusOf(i.periods, f.id, m);
       const period = i.periods.find((p) => p.facilityId === f.id && p.month === m);
+      const reports = closedReports(period) ?? live;
       return {
         facility: f.name,
         month: m,
@@ -197,7 +198,14 @@ export const TOOLS: Tool[] = [
         exciseDue: reports.exciseDue,
         canClose: status !== "closed" && status !== "filed" && reasons.length === 0,
         blockers: status === "closed" || status === "filed" ? [] : reasons,
-        reports: reports.reports.map((r) => ({ form: r.id, title: r.title, balanced: r.balanced, lines: r.lines.map((l) => ({ no: l.no, label: l.label, value: l.value, unit: l.unit, flag: l.flag })) })),
+        formLinesReviewedBy: MAPPING.reviewedBy ?? "No one yet: expert review pending. Have a distilled spirits compliance expert check the lines before filing from them.",
+        reports: reports.reports.map((r) => ({
+          form: r.revision,
+          title: r.title,
+          balanced: r.balanced,
+          lines: r.lines.filter((l) => l.value !== 0 || l.cells || l.flag).map((l) => ({ part: l.part, no: l.no, label: l.label, value: l.value, unit: l.unit, flag: l.flag, byKind: l.cells?.map((x) => ({ box: x.id, label: x.label, value: x.value })) })),
+          linesNotListed: "zero",
+        })),
         filingPacket: status === "closed" || status === "filed" ? packetFields(reports) : undefined,
         filed: period?.confirmation ? { on: period.filedAt?.toISOString(), confirmation: period.confirmation } : undefined,
       };

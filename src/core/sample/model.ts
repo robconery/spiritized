@@ -105,7 +105,7 @@ export function sampleCompany(i: { ids: () => string; now: Date; userId: string;
     const wg = b.sizeGal === 30 ? 29 : 51 - (n % 5) * 0.8;
     post(openingEvent({ id: i.ids(), facilityId: dsp, at: open, account: "storage", holderId: b.id, wineGallons: wg, proof: 118 + (n % 7), data: { spirit: n % 6 === 5 ? "Rye whiskey" : "Bourbon whiskey", filledAt: filled.toISOString() } }), "Opening balance", "import");
   });
-  post(openingEvent({ id: i.ids(), facilityId: dsp, at: open, account: "processing", holderId: pt2.id, wineGallons: 60, proof: 80 }), "Opening balance", "import");
+  post(openingEvent({ id: i.ids(), facilityId: dsp, at: open, account: "processing", holderId: pt2.id, wineGallons: 60, proof: 80, data: { spirit: "Silver rum" } }), "Opening balance", "import");
 
   const customers: Customer[] = [
     { id: id("c"), orgId, name: "Makai Spirits Distribution", kind: "distributor", email: "orders@makai-spirits.example", phone: null, address: "Sand Island Access Rd, Honolulu", terms: 30, createdAt: created },
@@ -131,7 +131,7 @@ export function sampleCompany(i: { ids: () => string; now: Date; userId: string;
       const yy = monthStart(m).getUTCFullYear() % 100;
       batches.push({ id: batchId, orgId, facilityId: dsp, code: `${yy}-${String(batchSeq).padStart(3, "0")}`, spirit, recipe: spirit.includes("rum") ? "Molasses wash, 1 batch" : "70% corn, 20% rye, 10% malted barley", vesselId: vessel.id, gallons: 520, startedAt: at(m, day), createdBy: "Grant" });
       batchSeq++;
-      post(mashEvent({ id: i.ids(), facilityId: dsp, at: at(m, day), batchId, vesselId: vessel.id, gallons: 520, gravity: 1.072, recipe: null }));
+      post(mashEvent({ id: i.ids(), facilityId: dsp, at: at(m, day), batchId, vesselId: vessel.id, gallons: 520, gravity: 1.072, recipe: null, spirit, materials: spirit.includes("rum") ? { molasses: 95 } : { corn: 840, rye: 240, malt: 120 } }));
       post(readingEvent({ id: i.ids(), facilityId: dsp, at: at(m, day + 2), vesselId: vessel.id, batchId, gravity: 1.03, tempF: 84, abv: null, ph: 4.6, note: null }));
       post(readingEvent({ id: i.ids(), facilityId: dsp, at: at(m, day + 5), vesselId: vessel.id, batchId, gravity: 1.002, tempF: 80, abv: 9.1, ph: 4.1, note: null }));
       const rx = spirit.includes("rum") ? rumRx : whiskeyRx;
@@ -283,7 +283,7 @@ export function sampleCompany(i: { ids: () => string; now: Date; userId: string;
   ].forEach((b) => {
     const batchId = id("m");
     batches.push({ id: batchId, orgId, facilityId: dsp, code: `${monthStart(thisMonth).getUTCFullYear() % 100}-${String(batchSeq++).padStart(3, "0")}`, spirit: b.spirit, recipe: b.spirit.includes("rum") ? "Molasses wash" : "70% corn, 20% rye, 10% malted barley", vesselId: b.vessel.id, gallons: 520, startedAt: at(thisMonth, b.day), createdBy: "Grant" });
-    post(mashEvent({ id: i.ids(), facilityId: dsp, at: at(thisMonth, b.day, 0), batchId, vesselId: b.vessel.id, gallons: 520, gravity: 1.07, recipe: null }));
+    post(mashEvent({ id: i.ids(), facilityId: dsp, at: at(thisMonth, b.day, 0), batchId, vesselId: b.vessel.id, gallons: 520, gravity: 1.07, recipe: null, spirit: b.spirit, materials: b.spirit.includes("rum") ? { molasses: 95 } : { corn: 840, rye: 240, malt: 120 } }));
     if (b.day < today - 1) post(readingEvent({ id: i.ids(), facilityId: dsp, at: at(thisMonth, b.day + 2, 0), vesselId: b.vessel.id, batchId, gravity: 1.024, tempF: 83, abv: null, ph: 4.4, note: "Krausen dropping" }));
   });
   void barrelCursor;

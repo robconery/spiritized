@@ -2,7 +2,7 @@ import type { DraftReader } from "../agents/queries";
 import type { Actor } from "../floor/commands";
 import type { LedgerReader } from "../ledger/queries";
 import type { PlantReader } from "../plant/queries";
-import { packetFields } from "../reports/model";
+import { MAPPING, packetFields } from "../reports/model";
 import type { Clock } from "../shared/ports";
 import { must } from "../tenancy/model";
 import { holderNames } from "../agents/model";
@@ -25,7 +25,7 @@ export class CloseMonth {
     const now = this.d.clock.now();
     const { reasons, reports } = closeBlockers({ events, names: holderNames(plant), drafts, periods, facilityId: input.facilityId, month: input.month, now });
     if (reasons.length) throw new CannotClose(reasons);
-    await this.d.writer.close(input.who.orgId, input.facilityId, input.month, input.who.name, now, { reports, fields: packetFields(reports), closedBy: input.who.name, closedAt: now.toISOString() });
+    await this.d.writer.close(input.who.orgId, input.facilityId, input.month, input.who.name, now, { mapping: MAPPING, reports, fields: packetFields(reports), closedBy: input.who.name, closedAt: now.toISOString() });
   }
 }
 

@@ -1,4 +1,4 @@
-import { mashEvent } from "../floor/model";
+import { type Materials, mashEvent } from "../floor/model";
 import { InvalidEntry } from "../ledger/model";
 import type { EventLog } from "../ledger/ports";
 import type { Clock, IdGen } from "../shared/ports";
@@ -70,7 +70,7 @@ export class AddBarrels {
 /** Starts a mash in a fermenter: a batch and its first ledger entry. */
 export class StartMash {
   constructor(private readonly d: { catalog: CatalogWriter; log: EventLog; reader: PlantReader; ids: IdGen; clock: Clock }) {}
-  async execute(input: { who: Who; facilityId: string; vesselId: string; spirit: string; recipe: string | null; gallons: number; gravity: number | null; at: Date }): Promise<string> {
+  async execute(input: { who: Who; facilityId: string; vesselId: string; spirit: string; recipe: string | null; gallons: number; gravity: number | null; at: Date; materials?: Materials }): Promise<string> {
     must(input.who, "log");
     const plant = await this.d.reader.forOrg(input.who.orgId);
     const vessel = plant.vessels.find((v) => v.id === input.vesselId && v.facilityId === input.facilityId);
@@ -82,7 +82,7 @@ export class StartMash {
     const code = `${year}-${String(seq).padStart(3, "0")}`;
     const id = `m_${this.d.ids.next()}`;
     await this.d.catalog.addBatch({ id, orgId: input.who.orgId, facilityId: input.facilityId, code, spirit: input.spirit.trim(), recipe: input.recipe?.trim() || null, vesselId: vessel.id, gallons: input.gallons, startedAt: input.at, createdBy: input.who.name });
-    const ev = mashEvent({ id: this.d.ids.next(), facilityId: input.facilityId, at: input.at, batchId: id, vesselId: vessel.id, gallons: input.gallons, gravity: input.gravity, recipe: input.recipe });
+    const ev = mashEvent({ id: this.d.ids.next(), facilityId: input.facilityId, at: input.at, batchId: id, vesselId: vessel.id, gallons: input.gallons, gravity: input.gravity, recipe: input.recipe, spirit: input.spirit.trim(), materials: input.materials });
     await this.d.log.append([{ ...ev, orgId: input.who.orgId, recordedAt: this.d.clock.now(), recordedBy: input.who.name, actor: "person", draftId: null }]);
     return id;
   }
