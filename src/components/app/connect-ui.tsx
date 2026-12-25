@@ -42,7 +42,7 @@ export function NotSwitchedOn({ name, meanwhile }: { name: string; meanwhile: Re
       <h2 id="off-h" className="mt-4 font-serif text-[22px] leading-tight font-semibold tracking-[-0.015em]">
         {name} isn&apos;t switched on yet
       </h2>
-      <p className="mt-2 text-sm leading-relaxed text-ink-2">Proofline is still being approved by {name}. A Connect button shows up here once that&apos;s done. You don&apos;t have to do anything.</p>
+      <p className="mt-2 text-sm leading-relaxed text-ink-2">The {name} connection is built and waiting to be turned on. A Connect button shows up here once it is. You don&apos;t have to do anything.</p>
       <div className="mt-4 border-t border-line pt-4 text-sm leading-relaxed text-ink-2">{meanwhile}</div>
     </section>
   );

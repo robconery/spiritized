@@ -31,6 +31,8 @@ export default async function Shelf({ searchParams }: { searchParams: Promise<{ 
   const total = lines.reduce((s, l) => s + l.bottles, 0);
   const canLog = m.can("log");
   const today = app.now().toISOString().slice(0, 10);
+  // The size only matters when two products share a name.
+  const label = (s: (typeof m.plant.skus)[number]) => (m.plant.skus.filter((x) => x.name === s.name).length > 1 ? `${s.name} ${s.sizeMl} mL` : s.name);
   const skuName = new Map(m.plant.skus.map((s) => [s.id, s.name]));
 
   return (
@@ -49,7 +51,7 @@ export default async function Shelf({ searchParams }: { searchParams: Promise<{ 
         </Notice>
       )}
 
-      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-6">
           <section aria-label="On the shelf" className="card overflow-hidden">
             {lines.length ? (
@@ -104,7 +106,7 @@ export default async function Shelf({ searchParams }: { searchParams: Promise<{ 
             ) : (
               <div className="p-5 sm:p-6">
                 <Empty art="bottle" title={m.plant.skus.length ? "Nothing on the shelf yet" : "Add your products first"}>
-                  {fromBond ? "Open bottles show here once Square sells a pour." : m.plant.skus.length ? "Move bottles out of bond and they show up here. Already have some in the tasting room? Move them with the date they left bond." : "Products are what gets bottled, moved and sold. An owner adds them in Setup."}
+                  {fromBond ? "Open bottles show here once Square sells a pour." : m.plant.skus.length ? "Move bottles out of bond and they show up here. Already have some there with their removal recorded? Count them instead, so the tax isn't paid twice." : "Products are what gets bottled, moved and sold. An owner adds them in Setup."}
                 </Empty>
               </div>
             )}
@@ -159,7 +161,7 @@ export default async function Shelf({ searchParams }: { searchParams: Promise<{ 
                   <select name="skuId" defaultValue={wanted} className="field">
                     {m.plant.skus.map((s) => (
                       <option key={s.id} value={s.id}>
-                        {s.name}, {s.sizeMl} mL · {bond.get(casesHolder(from.id, s.id)) ?? 0} in bond
+                        {label(s)}, {bond.get(casesHolder(from.id, s.id)) ?? 0} in bond
                       </option>
                     ))}
                   </select>
@@ -168,7 +170,7 @@ export default async function Shelf({ searchParams }: { searchParams: Promise<{ 
                   <Field label="Bottles">
                     <input name="units" type="number" min="1" step="1" required inputMode="numeric" className="field num" />
                   </Field>
-                  <Field label="Day it left">
+                  <Field label="Day it left" hint="Blank means today">
                     <input name="at" type="date" max={today} className="field num" />
                   </Field>
                 </div>
@@ -204,6 +206,46 @@ export default async function Shelf({ searchParams }: { searchParams: Promise<{ 
               </ActionForm>
             </section>
           ) : null}
+          {canLog && !fromBond && homes.length > 0 && m.plant.skus.length > 0 && (
+            <details className="card px-5">
+              <summary className="flex min-h-13 cursor-pointer list-none items-center text-sm font-medium [&::-webkit-details-marker]:hidden">Count bottles already here</summary>
+              <p className="text-[13px] leading-relaxed text-ink-3">For bottles whose taxpaid removal is already recorded. This sets the shelf and adds no tax.</p>
+              <ActionForm action={countShelfAction} className="mt-3 space-y-3 pb-5">
+                {homes.length > 1 ? (
+                  <Field label="Where">
+                    <select name="facilityId" className="field">
+                      {homes.map((f) => (
+                        <option key={f.id} value={f.id}>
+                          {f.name}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                ) : (
+                  <input type="hidden" name="facilityId" value={homes[0].id} />
+                )}
+                <Field label="Product">
+                  <select name="skuId" className="field">
+                    {m.plant.skus.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {label(s)}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label="Sealed bottles">
+                    <input name="bottles" type="number" min="0" step="1" required inputMode="numeric" className="field num" />
+                  </Field>
+                  <Field label="Open one, mL left">
+                    <input name="openMl" type="number" min="0" step="1" inputMode="numeric" className="field num" />
+                  </Field>
+                </div>
+                <input type="hidden" name="note" value="Starting count" />
+                <Submit className="btn-secondary w-full">Save count</Submit>
+              </ActionForm>
+            </details>
+          )}
           {canLog && !fromBond && lines.length > 0 && <p className="px-1 text-xs leading-relaxed text-ink-3">Moved the wrong number? Undo the move on the Ledger and both the shelf and the excise go back.</p>}
         </aside>
       </div>
